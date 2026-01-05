@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -39,3 +39,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Wallet keypairs - NEVER COMMIT THESE
+backend/wallets/*.json
+backend/wallets/*.key
+**/wallets/*.json
+**/wallets/*.key
+
+# Exclude research and other private folders
+research/
+backend/.env
+backend/.env*
+deployment/
+
+# Exclude build logs and deployment artifacts
+build_error*.log
+*.tar.gz
+deploy_to_server.ps1
+fathom_deploy.tar.gz
+
+
