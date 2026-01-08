@@ -318,8 +318,8 @@ export class DiscordService {
                 return;
             }
 
-            // Concierge mode - respond to all messages in general channels
-            // We ensure it's a guild text channel before checking names
+            // Concierge mode - DISABLED per user request (only respond to mentions)
+            /*
             if (this.config?.conciergeMode &&
                 message.inGuild() &&
                 message.channel.isTextBased() &&
@@ -335,12 +335,13 @@ export class DiscordService {
                     return;
                 }
             }
+            */
         } catch (error: any) {
             console.error('[DiscordService] Error in handleMessage:', error.message);
             // Try to send error message to user if possible
             try {
                 if (message.channel.isTextBased()) {
-                    await message.reply('⚠️ An error occurred processing your message. Please try again.').catch(() => {});
+                    await message.reply('⚠️ An error occurred processing your message. Please try again.').catch(() => { });
                 }
             } catch {
                 // Ignore errors sending error message
@@ -385,9 +386,9 @@ export class DiscordService {
             // Try to send error message
             try {
                 if (error.message.includes('timeout')) {
-                    await message.reply('⏱️ Response timeout. Please try again.').catch(() => {});
+                    await message.reply('⏱️ Response timeout. Please try again.').catch(() => { });
                 } else {
-                    await message.reply('⚠️ Unable to process request. Please try again later.').catch(() => {});
+                    await message.reply('⚠️ Unable to process request. Please try again later.').catch(() => { });
                 }
             } catch {
                 // Ignore errors sending error message

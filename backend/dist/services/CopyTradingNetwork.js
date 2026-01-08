@@ -7,12 +7,14 @@ const SolanaWalletManager_1 = require("./SolanaWalletManager");
 class CopyTradingNetwork extends events_1.EventEmitter {
     signalService;
     copyTrader;
+    curatorService;
     trades = new Map();
     traderStats = new Map();
     MAX_TRADE_HISTORY = 5000;
-    constructor(signalService, rpcUrl) {
+    constructor(signalService, rpcUrl, curatorService) {
         super();
         this.signalService = signalService;
+        this.curatorService = curatorService;
         const walletManager = new SolanaWalletManager_1.SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader_1.CopyTrader(walletManager);
         // Listen for new signals
@@ -51,7 +53,7 @@ class CopyTradingNetwork extends events_1.EventEmitter {
         try {
             copyTrade.status = 'EXECUTING';
             // --- TRADING LOGIC PAUSED FOR SOLANA MIGRATION ---
-            // The CopyTrader service was simplified. 
+            // The CopyTrader service was simplified.
             // We will mock a successful trade here for the network simulation.
             /*
             // Get quote from Jupiter
@@ -120,6 +122,11 @@ class CopyTradingNetwork extends events_1.EventEmitter {
         }
         trade.result = { profit, isWin };
         this.updateTraderStats(trade.wallet, profit, isWin);
+        // Update curator stats if signal has curator
+        const signal = this.signalService.getSignal(trade.signalId);
+        if (signal?.curatorWallet && this.curatorService) {
+            await this.curatorService.updateCuratorStats(signal.curatorWallet, profit, isWin);
+        }
         this.emit('tradeResult', trade);
     }
     /**

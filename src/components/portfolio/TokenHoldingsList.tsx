@@ -20,29 +20,37 @@ export default function TokenHoldingsList({
     onRefresh
 }: TokenHoldingsListProps) {
     const [tokenBurning, setTokenBurning] = useState<TokenAsset | null>(null);
-    const [filter, setFilter] = useState<'ALL' | 'SOL' | 'EVM'>('ALL');
+    const [showTrash, setShowTrash] = useState(false);
 
-    const filteredTokens = tokens.filter(t => filter === 'ALL' || t.chain === filter);
+    const filteredTokens = tokens.filter(t => {
+        // Filter by Trash (Low Value) unless toggled
+        // Always show ETH/USDC/FTHM regardless of value
+        const isImportant = ['native-base-eth', 'USDC', 'FTHM'].includes(t.symbol) ||
+            ['USDC', 'native-base-eth'].includes(t.mint);
+
+        // DUST THRESHOLD: $1.00
+        if (!showTrash && !isImportant && (t.valueUsd || 0) < 1.00) return false;
+
+        return true;
+    });
 
     return (
         <>
             <div className={`bg-white/5 rounded-xl border border-white/10 p-4 backdrop-blur-sm flex flex-col h-full ${className}`}>
                 <div className="flex items-center justify-between mb-4 flex-shrink-0">
                     <h3 className="text-sm font-mono text-gray-400 uppercase">{title}</h3>
-                    <div className="flex gap-1">
-                        {/* Filter Tabs */}
-                        {(['ALL', 'SOL', 'EVM'] as const).map((f) => (
-                            <button
-                                key={f}
-                                onClick={() => setFilter(f)}
-                                className={`px-2 py-1 text-[10px] font-mono rounded border transition-colors ${filter === f
-                                        ? 'bg-electric-blue/20 border-electric-blue text-electric-blue'
-                                        : 'bg-transparent border-transparent text-gray-500 hover:text-white'
-                                    }`}
-                            >
-                                {f}
-                            </button>
-                        ))}
+                    <div className="flex gap-2">
+                        {/* Trash Toggle */}
+                        <button
+                            onClick={() => setShowTrash(!showTrash)}
+                            className={`px-2 py-1 text-[10px] font-mono rounded border transition-colors flex items-center gap-1 ${showTrash
+                                    ? 'bg-red-900/40 border-red-500 text-red-200'
+                                    : 'bg-transparent border-white/10 text-gray-500 hover:text-white'
+                                }`}
+                            title={showTrash ? "Hide Dust (< $1.00)" : "Show Dust (< $1.00)"}
+                        >
+                            {showTrash ? 'HIDE DUST' : 'SHOW DUST'}
+                        </button>
                     </div>
                 </div>
 
@@ -73,13 +81,11 @@ export default function TokenHoldingsList({
                                                 {token.symbol[0]?.toUpperCase() || "?"}
                                             </div>
                                         )}
-                                        {/* Chain Badge */}
-                                        <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border border-black ${token.chain === 'SOL' ? 'bg-[#9945FF]' : 'bg-[#627EEA]'}`} title={token.chain} />
                                     </div>
 
                                     <div className="flex flex-col min-w-0">
                                         <span className="font-mono text-sm font-semibold truncate">{token.symbol}</span>
-                                        {token.valueUsd && (
+                                        {token.valueUsd !== undefined && (
                                             <span className="font-mono text-xs text-gray-500 truncate">
                                                 ${token.valueUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </span>
@@ -99,7 +105,7 @@ export default function TokenHoldingsList({
                                             setTokenBurning(token);
                                         }}
                                         className="opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-500/20 rounded-full text-red-500 hover:text-red-400"
-                                        title="Incinerate"
+                                        title={token.chain === 'EVM' ? "Send to Abyss (Dead Address)" : "Incinerate Token"}
                                     >
                                         🔥
                                     </button>
@@ -127,4 +133,3 @@ export default function TokenHoldingsList({
         </>
     );
 }
-

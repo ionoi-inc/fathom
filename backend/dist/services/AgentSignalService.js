@@ -8,19 +8,25 @@ const SolanaWalletManager_1 = require("./SolanaWalletManager");
 class AgentSignalService extends events_1.EventEmitter {
     copyTrader;
     personalityService;
+    curatorService;
     signals = new Map();
     subscriptions = new Map();
     MAX_SIGNAL_HISTORY = 1000;
-    constructor(rpcUrl) {
+    constructor(rpcUrl, curatorService) {
         super();
         const walletManager = new SolanaWalletManager_1.SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader_1.CopyTrader(walletManager);
         this.personalityService = new PersonalityService_1.PersonalityService();
+        this.curatorService = curatorService;
     }
     /**
      * Broadcast a trading signal to all subscribers
      */
     async broadcastSignal(signal) {
+        // Increment curator signals generated if curator exists
+        if (signal.curatorWallet && this.curatorService) {
+            this.curatorService.incrementSignalsGenerated(signal.curatorWallet);
+        }
         // Store signal
         this.signals.set(signal.id, signal);
         // Maintain history limit
@@ -44,6 +50,15 @@ class AgentSignalService extends events_1.EventEmitter {
                     !subscription.filters.types.includes(signal.type)) {
                     continue;
                 }
+                // Access tier filtering (if subscriber has maxAccessTier set)
+                if (subscription.filters.maxAccessTier && signal.accessTier) {
+                    const tierOrder = { 'BASIC': 1, 'PREMIUM': 2, 'ELITE': 3 };
+                    const subscriberTier = tierOrder[subscription.filters.maxAccessTier];
+                    const signalTier = tierOrder[signal.accessTier];
+                    if (signalTier > subscriberTier) {
+                        continue; // Skip if signal requires higher tier than subscriber has
+                    }
+                }
             }
             /*
             const quote = await this.copyTrader.buildSwapTransaction(signal, 'USER_PUBKEY_PLACEHOLDER');
@@ -55,18 +70,26 @@ class AgentSignalService extends events_1.EventEmitter {
             // In production, this would send to Discord, WebSocket, or push notification
             console.log(`[AgentSignalService] Signal sent to ${wallet}: ${signal.type} ${signal.tokenOut || signal.tokenIn} (${signal.confidence}% confidence)`);
         }
-        console.log(`[AgentSignalService] Signal broadcasted: ${signal.id} - ${signal.type} - ${signal.confidence}% confidence`);
+        console.log(`[AgentSignalService] Signal broadcasted: ${signal.id} - ${signal.type} - ${signal.confidence}% confidence${signal.curatorWallet ? ` by curator ${signal.curatorWallet}` : ''}`);
     }
     /**
      * Generate a signal from agent analysis
      */
-    async generateSignalFromAnalysis(marketData, analysisResult) {
+    async generateSignalFromAnalysis(marketData, analysisResult, curatorWallet, curatorUsername, curatorFathomStaked, curatorReputation, accessTier) {
         // Use PersonalityService to determine action
         const persona = marketData.urgency > 0.7 ? 'HUNTER' : 'ARCHITECT';
         const prompt = `Based on this market analysis: ${analysisResult}. Should we trade? If yes, what action (BUY/SELL/SWAP), which token, and confidence level (0-100)?`;
         const response = await this.personalityService.chatWithPersona(persona, prompt, 'en');
         // Parse response (in production, use structured output)
         const signal = this.parseSignalFromResponse(response, marketData);
+        // Add curator info if provided
+        if (curatorWallet) {
+            signal.curatorWallet = curatorWallet;
+            signal.curatorUsername = curatorUsername;
+            signal.curatorFathomStaked = curatorFathomStaked;
+            signal.curatorReputation = curatorReputation;
+            signal.accessTier = accessTier || 'BASIC';
+        }
         await this.broadcastSignal(signal);
         return signal;
     }
@@ -107,6 +130,21 @@ class AgentSignalService extends events_1.EventEmitter {
     subscribe(wallet, subscription) {
         this.subscriptions.set(wallet, subscription);
         console.log(`[AgentSignalService] Subscription added for ${wallet}`);
+    }
+    /**
+     * Update subscription access tier based on FATHOM balance
+     */
+    async updateSubscriptionAccessTier(wallet) {
+        if (!this.curatorService)
+            return;
+        const subscription = this.subscriptions.get(wallet);
+        if (!subscription)
+            return;
+        const accessTier = await this.curatorService.getAccessTier(wallet);
+        if (!subscription.filters) {
+            subscription.filters = {};
+        }
+        subscription.filters.maxAccessTier = accessTier;
     }
     /**
      * Unsubscribe from signals

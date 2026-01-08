@@ -56,7 +56,7 @@ class FeeTracker {
                 totalFees: 0,
                 copyTradingFees: 0,
                 agentTradingFees: 0,
-                pumpfunFees: 0,
+                nftSalesFees: 0,
                 history: [],
                 milestones: {
                     current: 0,
@@ -68,12 +68,20 @@ class FeeTracker {
         }
         try {
             const data = JSON.parse(fs.readFileSync(FEE_HISTORY_FILE, 'utf-8'));
-            // Ensure all fields exist
+            // Ensure all fields exist and recalculate totalFees to fix any discrepancies
+            const copyTradingFees = data.copyTradingFees || 0;
+            const agentTradingFees = data.agentTradingFees || 0;
+            const nftSalesFees = data.nftSalesFees || 0;
+            const calculatedTotal = copyTradingFees + agentTradingFees + nftSalesFees;
+            // If stored totalFees doesn't match calculated, use calculated value
+            const totalFees = (data.totalFees && Math.abs(data.totalFees - calculatedTotal) < 0.01)
+                ? data.totalFees
+                : calculatedTotal;
             return {
-                totalFees: data.totalFees || 0,
-                copyTradingFees: data.copyTradingFees || 0,
-                agentTradingFees: data.agentTradingFees || 0,
-                pumpfunFees: data.pumpfunFees || 0,
+                totalFees,
+                copyTradingFees,
+                agentTradingFees,
+                nftSalesFees,
                 history: data.history || [],
                 milestones: data.milestones || {
                     current: 0,
@@ -89,7 +97,7 @@ class FeeTracker {
                 totalFees: 0,
                 copyTradingFees: 0,
                 agentTradingFees: 0,
-                pumpfunFees: 0,
+                nftSalesFees: 0,
                 history: [],
                 milestones: {
                     current: 0,
@@ -149,7 +157,7 @@ class FeeTracker {
      */
     addCopyTradingFees(amount) {
         this.feeData.copyTradingFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
@@ -159,17 +167,17 @@ class FeeTracker {
      */
     addAgentTradingFees(amount) {
         this.feeData.agentTradingFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
     }
     /**
-     * Add fees from PumpFun launch
+     * Add fees from NFT sales (50% of 2M FATHOM mint price goes to treasury)
      */
-    addPumpfunFees(amount) {
-        this.feeData.pumpfunFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+    addNFTSalesFees(amount) {
+        this.feeData.nftSalesFees += amount;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
@@ -183,7 +191,7 @@ class FeeTracker {
             total: this.feeData.totalFees,
             copyTrading: this.feeData.copyTradingFees,
             agent: this.feeData.agentTradingFees,
-            pumpfun: this.feeData.pumpfunFees
+            nftSales: this.feeData.nftSalesFees
         };
         this.feeData.history.push(entry);
         // Keep only last 1000 entries
@@ -217,7 +225,6 @@ class FeeTracker {
         // when they detect fee accumulation
         // Example: Check copy trading service for profits
         // Example: Check agent trading for profits
-        // Example: Check PumpFun transactions for fees
         console.log('[FeeTracker] Checking fees...');
         // This will be implemented when we have actual fee sources to check
     }

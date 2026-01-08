@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "ERC721AStorage",
+  "sourceName": "erc721a-upgradeable/contracts/ERC721AStorage.sol",
+  "abi": [],
+  "bytecode": "0x60808060405234601757603a9081601d823930815050f35b600080fdfe600080fdfea264697066735822122035ea71fad956078a2ea01730e72dfc9072769e7ca40f8cd4e69d86f0d4b9c30f64736f6c63430008160033",
+  "deployedBytecode": "0x600080fdfea264697066735822122035ea71fad956078a2ea01730e72dfc9072769e7ca40f8cd4e69d86f0d4b9c30f64736f6c63430008160033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

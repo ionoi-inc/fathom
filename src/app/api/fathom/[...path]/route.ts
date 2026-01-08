@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Backend URL - stored in ONE place (environment variable)
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
+// Backend URL (never derive from Next.js dev server port)
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5101';
 
 /**
  * Proxy route for /api/fathom/* endpoints
@@ -29,22 +29,28 @@ export async function GET(
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[Proxy] Backend error: ${response.status} ${response.statusText}`, errorText);
+      const errorText = await response.text().catch(() => '');
+      console.error(`[Proxy] Backend error: ${response.status} ${response.statusText}`);
+      // Limit error text to prevent serialization issues
+      const safeError = errorText.length > 500 ? errorText.substring(0, 500) + '...' : errorText;
       return NextResponse.json(
-        { error: 'Backend unavailable', status: response.status, details: errorText },
+        { error: 'Backend unavailable', status: response.status, details: safeError },
         { status: response.status }
       );
     }
 
     const data = await response.json();
     console.log(`[Proxy] Successfully proxied fathom request`);
-    console.log(`[Proxy] Response data:`, JSON.stringify(data, null, 2));
+    // Don't log full response data (can be huge and cause serialization issues)
+    console.log(`[Proxy] Response received (${JSON.stringify(data).length} chars)`);
     return NextResponse.json(data);
   } catch (error) {
-    console.error('[Proxy] Failed to proxy request:', error);
+    // Safely handle error serialization
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('[Proxy] Failed to proxy GET request:', errorMessage);
+    const safeError = errorMessage.length > 500 ? errorMessage.substring(0, 500) + '...' : errorMessage;
     return NextResponse.json(
-      { error: 'Backend unavailable', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Backend unavailable', details: safeError },
       { status: 503 }
     );
   }
@@ -72,9 +78,11 @@ export async function POST(
     });
 
     if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
       console.error(`[Proxy] Backend error: ${response.status} ${response.statusText}`);
+      const safeError = errorText.length > 500 ? errorText.substring(0, 500) + '...' : errorText;
       return NextResponse.json(
-        { error: 'Backend unavailable', status: response.status },
+        { error: 'Backend unavailable', status: response.status, details: safeError },
         { status: response.status }
       );
     }
@@ -82,9 +90,12 @@ export async function POST(
     const data = await response.json();
     return NextResponse.json(data);
   } catch (error) {
-    console.error('[Proxy] Failed to proxy request:', error);
+    // Safely handle error serialization
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('[Proxy] Failed to proxy POST request:', errorMessage);
+    const safeError = errorMessage.length > 500 ? errorMessage.substring(0, 500) + '...' : errorMessage;
     return NextResponse.json(
-      { error: 'Backend unavailable', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Backend unavailable', details: safeError },
       { status: 503 }
     );
   }
@@ -112,9 +123,11 @@ export async function DELETE(
     });
 
     if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
       console.error(`[Proxy] Backend error: ${response.status} ${response.statusText}`);
+      const safeError = errorText.length > 500 ? errorText.substring(0, 500) + '...' : errorText;
       return NextResponse.json(
-        { error: 'Backend unavailable', status: response.status },
+        { error: 'Backend unavailable', status: response.status, details: safeError },
         { status: response.status }
       );
     }
@@ -122,9 +135,12 @@ export async function DELETE(
     const data = await response.json();
     return NextResponse.json(data);
   } catch (error) {
-    console.error('[Proxy] Failed to proxy DELETE request:', error);
+    // Safely handle error serialization
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('[Proxy] Failed to proxy DELETE request:', errorMessage);
+    const safeError = errorMessage.length > 500 ? errorMessage.substring(0, 500) + '...' : errorMessage;
     return NextResponse.json(
-      { error: 'Backend unavailable', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Backend unavailable', details: safeError },
       { status: 503 }
     );
   }

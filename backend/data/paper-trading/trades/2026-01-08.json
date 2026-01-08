@@ -1,0 +1,70 @@
+[
+  {
+    "id": "03d7652a-9715-44cf-af6e-4a63b8b6ea26",
+    "timestamp": 1767836628187,
+    "agent": "HUNTER",
+    "action": "BUY",
+    "entryPrice": 2.035e-7,
+    "amount": 491400491.4004914,
+    "usdValue": 100,
+    "reason": "Strong 20d momentum (+438.0%); Strong 60d momentum (+1281.9%); Momentum accelerating; Volume surge (522% of avg); RSI in bullish zone (60.4); Price above 20-SMA (+210.8%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 4.379731523632113,
+        "momentum_60d": 12.818854323819306,
+        "momentum_acceleration_20d": 10.560410440260192,
+        "momentum_252d": -10.907576269831399,
+        "volume_momentum_20d": 5.222758485269785,
+        "volume_momentum_60d": 7.407050424752071,
+        "volume_price_trend": 0.22874279978253184,
+        "volatility_20d": 26.158638583162823,
+        "volatility_60d": 25.012704001678728,
+        "max_drawdown": 25.247277439947847,
+        "average_volume": 10191.043482096602,
+        "liquidity_score": 20.611462608925795,
+        "price_vs_sma20": 2.108467731480479,
+        "price_vs_sma60": 6.44699242441662,
+        "rsi": 60.39456356084175
+      },
+      "score": 50.27562596687775
+    }
+  },
+  {
+    "id": "ff2cb972-3478-4b70-ac2f-828a1334a2f9",
+    "timestamp": 1767836628230,
+    "agent": "ARCHITECT",
+    "action": "BUY",
+    "entryPrice": 2.035e-7,
+    "amount": 484373464.37346435,
+    "usdValue": 98.57,
+    "reason": "Strong 20d momentum (+438.0%); Strong 60d momentum (+1281.9%); Momentum accelerating; Volume surge (522% of avg); RSI in bullish zone (60.4); Price above 20-SMA (+210.8%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 4.379731523632113,
+        "momentum_60d": 12.818854323819306,
+        "momentum_acceleration_20d": 10.560410440260192,
+        "momentum_252d": -10.907576269831399,
+        "volume_momentum_20d": 5.222758485269785,
+        "volume_momentum_60d": 7.407050424752071,
+        "volume_price_trend": 0.22874279978253184,
+        "volatility_20d": 26.158638583162823,
+        "volatility_60d": 25.012704001678728,
+        "max_drawdown": 25.247277439947847,
+        "average_volume": 10191.043482096602,
+        "liquidity_score": 20.611462608925795,
+        "price_vs_sma20": 2.108467731480479,
+        "price_vs_sma60": 6.44699242441662,
+        "rsi": 60.39456356084175
+      },
+      "score": 50.27562596687775
+    }
+  }
+]

@@ -8,13 +8,13 @@ interface FeeData {
     totalFees: number;
     copyTradingFees: number;
     agentTradingFees: number;
-    pumpfunFees: number;
+    nftSalesFees: number;
     history: Array<{
         timestamp: number;
         total: number;
         copyTrading: number;
         agent: number;
-        pumpfun: number;
+        nftSales: number;
     }>;
     milestones: {
         current: number;
@@ -71,22 +71,22 @@ export default function FeeTracker() {
     }
 
     // Prepare chart data (last 30 entries or all if less)
-    const chartData = feeData.history.slice(-30).map(entry => ({
-        time: new Date(entry.timestamp).toLocaleDateString(),
-        total: entry.total,
-        copyTrading: entry.copyTrading,
-        agent: entry.agent,
-        pumpfun: entry.pumpfun
+    const chartData = (feeData.history ?? []).slice(-30).map(entry => ({
+        time: new Date(entry.timestamp ?? 0).toLocaleDateString(),
+        total: entry.total ?? 0,
+        copyTrading: entry.copyTrading ?? 0,
+        agent: entry.agent ?? 0,
+        nftSales: entry.nftSales ?? 0
     }));
 
     // Pie chart data
     const pieData = [
-        { name: 'Copy Trading', value: feeData.copyTradingFees },
-        { name: 'Agent Trading', value: feeData.agentTradingFees },
-        { name: 'PumpFun', value: feeData.pumpfunFees }
+        { name: 'Copy Trading', value: feeData.copyTradingFees ?? 0 },
+        { name: 'Agent Trading', value: feeData.agentTradingFees ?? 0 },
+        { name: 'NFT Sales', value: feeData.nftSalesFees ?? 0 }
     ].filter(item => item.value > 0);
 
-    const COLORS = ['#00f3ff', '#10b981', '#f59e0b'];
+    const COLORS = ['#00f3ff', '#10b981', '#a855f7'];
 
     return (
         <div className="bg-gradient-to-br from-burn-orange/10 to-red-500/10 border border-burn-orange/30 p-6 rounded-lg">
@@ -96,14 +96,18 @@ export default function FeeTracker() {
             <div className="mb-6">
                 <div className="bg-black/40 border border-white/10 p-4 rounded mb-4">
                     <p className="text-sm text-gray-400 uppercase mb-2">Total Accumulated Fees</p>
-                    <p className="text-4xl font-bold text-burn-orange">${feeData.totalFees.toFixed(2)}</p>
+                    <p className="text-4xl font-bold text-burn-orange">${(feeData.totalFees ?? 0).toFixed(2)}</p>
                     <p className="text-xs text-gray-400 mt-2">
-                        Purchasing Power: ${feeData.purchasingPower.toFixed(2)}
+                        Purchasing Power: ${(feeData.purchasingPower ?? 0).toFixed(2)}
                     </p>
                 </div>
 
                 {/* Milestone Progress */}
-                <MilestoneProgress milestones={feeData.milestones} />
+                <MilestoneProgress milestones={{
+                    current: feeData.milestones?.current ?? 0,
+                    next: feeData.milestones?.next ?? 0,
+                    progress: feeData.milestones?.progress ?? 0
+                }} />
             </div>
 
             {/* Fee Breakdown */}
@@ -141,15 +145,15 @@ export default function FeeTracker() {
                 <div className="mt-4 space-y-2">
                     <div className="flex justify-between items-center text-sm">
                         <span className="text-gray-400">Copy Trading:</span>
-                        <span className="text-electric-blue font-bold">${feeData.copyTradingFees.toFixed(2)}</span>
+                        <span className="text-electric-blue font-bold">${(feeData.copyTradingFees ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
                         <span className="text-gray-400">Agent Trading:</span>
-                        <span className="text-green-400 font-bold">${feeData.agentTradingFees.toFixed(2)}</span>
+                        <span className="text-green-400 font-bold">${(feeData.agentTradingFees ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-400">PumpFun Launch:</span>
-                        <span className="text-burn-orange font-bold">${feeData.pumpfunFees.toFixed(2)}</span>
+                        <span className="text-gray-400">NFT Sales:</span>
+                        <span className="text-purple-400 font-bold">${(feeData.nftSalesFees ?? 0).toFixed(2)}</span>
                     </div>
                 </div>
             </div>
@@ -171,7 +175,7 @@ export default function FeeTracker() {
                                 <Line type="monotone" dataKey="total" stroke="#f59e0b" strokeWidth={2} />
                                 <Line type="monotone" dataKey="copyTrading" stroke="#00f3ff" strokeWidth={1} />
                                 <Line type="monotone" dataKey="agent" stroke="#10b981" strokeWidth={1} />
-                                <Line type="monotone" dataKey="pumpfun" stroke="#f59e0b" strokeWidth={1} />
+                                <Line type="monotone" dataKey="nftSales" stroke="#a855f7" strokeWidth={1} />
                             </LineChart>
                         </ResponsiveContainer>
                     </div>

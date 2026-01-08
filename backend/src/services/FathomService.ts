@@ -3,6 +3,7 @@ import { IdentityService } from './IdentityService';
 import { CopyTradeService } from './evm/CopyTradeService';
 import { EVMSellScheduler } from './evm/EVMSellScheduler';
 import { EVMExecutionService } from './evm/EVMExecutionService';
+import { SupabaseService } from './SupabaseService';
 
 import { EventEmitter } from 'events';
 import fs from 'fs';
@@ -16,10 +17,17 @@ export class FathomService extends EventEmitter {
     private brain: CopyTradeService;
     private scheduler: EVMSellScheduler;
     private targets: Set<string | number> = new Set(); // FIDs or Usernames
+    private supabaseService: SupabaseService;
 
     constructor() {
         super();
-        this.loadTargets(); // Load persisted targets
+        try {
+            this.supabaseService = new SupabaseService();
+        } catch (e) {
+            console.warn('⚠️ Supabase not configured, falling back to file storage:', (e as Error).message);
+            this.supabaseService = null as any;
+        }
+        this.loadTargets(); // Load persisted targets (now from Supabase if available)
         this.monitor = new BaseMonitoringService();
         this.brain = new CopyTradeService();
         // The Brain has the Tracker, so we share it? Or better, Brain exposes it.
@@ -56,37 +64,96 @@ export class FathomService extends EventEmitter {
         return Array.from(this.targets);
     }
 
-    public addTarget(fidOrUsername: string | number) {
-        this.targets.add(fidOrUsername);
-        this.saveTargets();
-        // Also immediately sync this new target to monitor if running
-        this.syncTargets();
+    /**
+     * Get the BaseMonitoringService instance
+     */
+    public getMonitor(): BaseMonitoringService {
+        return this.monitor;
     }
 
-    public removeTarget(fidOrUsername: string | number) {
+    public async addTarget(fidOrUsername: string | number) {
+        this.targets.add(fidOrUsername);
+        const username = typeof fidOrUsername === 'string' ? fidOrUsername : fidOrUsername.toString();
+
+        // Save to Supabase if available
+        if (this.supabaseService) {
+            try {
+                await this.supabaseService.saveUsernameTarget({
+                    username,
+                    fid: typeof fidOrUsername === 'number' ? fidOrUsername : undefined,
+                    active: true
+                });
+            } catch (e) {
+                console.error("Failed to save target to Supabase, falling back to file:", e);
+                this.saveTargetsToFile(); // Fallback to file storage
+            }
+        } else {
+            this.saveTargetsToFile(); // Fallback to file storage
+        }
+
+        // Also immediately sync this new target to monitor if running
+        await this.syncTargets();
+    }
+
+    public async removeTarget(fidOrUsername: string | number) {
         this.targets.delete(fidOrUsername);
-        this.saveTargets();
+        const username = typeof fidOrUsername === 'string' ? fidOrUsername : fidOrUsername.toString();
+
+        // Remove from Supabase if available
+        if (this.supabaseService) {
+            try {
+                await this.supabaseService.deleteUsernameTarget(username);
+            } catch (e) {
+                console.error("Failed to remove target from Supabase, falling back to file:", e);
+                this.saveTargetsToFile(); // Fallback to file storage
+            }
+        } else {
+            this.saveTargetsToFile(); // Fallback to file storage
+        }
+
         // Note: We don't remove wallets from monitor here - they'll be cleaned up on next sync
         // or we could add explicit removal logic if needed
     }
 
-    private loadTargets() {
+    private async loadTargets() {
+        // Try to load from Supabase first
+        if (this.supabaseService) {
+            try {
+                const supabaseTargets = await this.supabaseService.getActiveUsernameTargets();
+                if (supabaseTargets.length > 0) {
+                    console.log(`🌊 Loaded ${supabaseTargets.length} targets from Supabase`);
+                    supabaseTargets.forEach((target: any) => {
+                        if (target.username) {
+                            // Prefer FID if available, otherwise use username
+                            const identifier = target.fid || target.username;
+                            this.targets.add(identifier);
+                        }
+                    });
+                    return; // Successfully loaded from Supabase
+                }
+            } catch (e) {
+                console.warn("Failed to load targets from Supabase, falling back to file:", (e as Error).message);
+            }
+        }
+
+        // Fallback to file storage
         if (!fs.existsSync(TARGETS_FILE)) return;
         try {
             const data = fs.readFileSync(TARGETS_FILE, 'utf-8');
             const arr = JSON.parse(data);
             arr.forEach((t: string | number) => this.targets.add(t));
+            console.log(`🌊 Loaded ${arr.length} targets from file storage`);
         } catch (e) {
-            console.error("Failed to load targets", e);
+            console.error("Failed to load targets from file", e);
         }
     }
 
-    private saveTargets() {
+    private saveTargetsToFile() {
         try {
             if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
             fs.writeFileSync(TARGETS_FILE, JSON.stringify(Array.from(this.targets), null, 2));
         } catch (e) {
-            console.error("Failed to save targets", e);
+            console.error("Failed to save targets to file", e);
         }
     }
 
@@ -96,14 +163,16 @@ export class FathomService extends EventEmitter {
             return;
         }
 
-        console.log(`🌊 Resolving ${this.targets.size} targets to wallets...`);
+        console.log(`🌊 Resolving ${this.targets.size} targets to EVM wallets...`);
 
         for (const target of this.targets) {
             const wallets = await IdentityService.resolveFidToWallets(target);
             if (wallets.length > 0) {
-                console.log(`   > Target ${target}: Found ${wallets.length} wallets.`);
-                for (const w of wallets) {
-                    this.monitor.addTarget(w);
+                // Filter for EVM addresses only (0x...)
+                const evmAddresses = wallets.filter(w => w.startsWith('0x'));
+                console.log(`   > Target ${target}: Found ${evmAddresses.length} EVM wallets (${wallets.length} total wallets).`);
+                for (const addr of evmAddresses) {
+                    this.monitor.addTarget(addr);
                 }
             } else {
                 console.warn(`   > Target ${target}: No verified wallets found.`);

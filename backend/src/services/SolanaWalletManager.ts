@@ -32,8 +32,12 @@ export class SolanaWalletManager {
 
             let secretKey: Uint8Array;
             if (privateKeyString.includes('[')) {
-                // Array format
+                // Array format [123, 45, ...]
                 secretKey = Uint8Array.from(JSON.parse(privateKeyString));
+            } else if (privateKeyString.startsWith('0x')) {
+                // Hex format (0x...)
+                const hex = privateKeyString.slice(2);
+                secretKey = Uint8Array.from(Buffer.from(hex, 'hex'));
             } else {
                 // Base58 format
                 secretKey = bs58.decode(privateKeyString);

@@ -10,10 +10,12 @@ export default function AgentTabs() {
 
     const tabs = [
         { id: 'copy-trade', label: 'COPY TRADE', path: `/${locale}/copy-trade` },
+        { id: 'intelligence', label: 'INTELLIGENCE', path: `/${locale}/copy-trade/intelligence` },
         { id: 'factors', label: 'FACTOR ANALYSIS', path: `/${locale}/copy-trade/factors` },
         { id: 'sentiment', label: 'SENTIMENT', path: `/${locale}/copy-trade/sentiment` },
         { id: 'backtest', label: 'BACKTEST', path: `/${locale}/copy-trade/backtest` },
         { id: 'risk', label: 'RISK', path: `/${locale}/copy-trade/risk` },
+        { id: 'curators', label: 'CURATORS', path: `/${locale}/copy-trade/curators` },
     ];
 
     const isActive = (tabPath: string, tabId: string) => {
@@ -31,11 +33,10 @@ export default function AgentTabs() {
                     <Link
                         key={tab.id}
                         href={tab.path}
-                        className={`px-4 py-3 text-sm font-mono transition-colors whitespace-nowrap relative ${
-                            active
+                        className={`px-4 py-3 text-sm font-mono transition-colors whitespace-nowrap relative ${active
                                 ? 'text-electric-blue'
                                 : 'text-gray-400 hover:text-white'
-                        }`}
+                            }`}
                     >
                         {tab.label}
                         {active && (

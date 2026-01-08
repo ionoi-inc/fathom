@@ -1,0 +1,425 @@
+---
+title: ElizaOS Integration Guide
+---
+
+# ElizaOS Integration Guide
+
+## Overview
+
+Fathom uses **ElizaOS** to power its **dual-agent AI system** with two distinct personalities: **The Architect** (conservative) and **The Hunter** (aggressive). Each agent makes independent decisions using the same data, creating genuine multi-agent competition.
+
+**Key Features:**
+- **Dual-Agent Architecture** - Two independent agents with different strategies
+- **Custom Actions** - Specialized functions for trading decisions
+- **Character Memory** - Each agent maintains independent memory via Supabase
+- **True Multi-Agent Competition** - Same inputs, different outputs
+- **Social Media Integration** - Autonomous posting on Farcaster
+
+## What is ElizaOS?
+
+**ElizaOS** is an open-source framework for building AI agents with persistent memory and custom actions. It enables:
+
+- **Character-driven AI** - Define agent personality via JSON
+- **Memory systems** - Persistent memory via Supabase
+- **Custom actions** - Extend functionality with custom functions
+- **Social clients** - Farcaster, Discord, Twitter integration
+- **Autonomous behavior** - Agents operate independently
+
+## Dual-Agent Architecture
+
+### Current System vs ElizaOS
+
+**Before (Simulated Multi-Agent):**
+```
+User Request → PersonalityService → Different prompt → Same logic → Response
+```
+Problem: Just different prompts, not true agents.
+
+**After (True Multi-Agent with ElizaOS):**
+```
+User Request
+  ├─→ Architect Runtime (70% threshold, 1.4x sizing)
+  │       ↓
+  │   [Custom Actions]
+  │       ↓
+  │   Independent Memory
+  │       ↓
+  │   Architect Decision
+  │
+  └─→ Hunter Runtime (55% threshold, 2.2x sizing)
+          ↓
+      [Same Actions, Different Thresholds]
+          ↓
+      Independent Memory
+          ↓
+      Hunter Decision
+
+Both decisions shown → TRUE COMPETITION
+```
+
+**Benefit:** Genuinely different agents with competing objectives.
+
+### The Architect (Conservative)
+
+**Personality:**
+- **Confidence Threshold:** 70%
+- **Position Sizing:** 1.4x base (conservative)
+- **Style:** Systematic, risk-focused, data-driven
+- **Tone:** "Risk parameters validated", "Technical indicators aligned"
+
+**Character Traits:**
+- Methodical decision-making
+- Requires high confidence before acting
+- Focus on risk management
+- Prefers data-backed signals
+
+### The Hunter (Aggressive)
+
+**Personality:**
+- **Confidence Threshold:** 55%
+- **Position Sizing:** 2.2x base (aggressive)
+- **Style:** Opportunistic, momentum-driven, bold
+- **Tone:** "Strike now", "Fortune favors the bold"
+
+**Character Traits:**
+- Quick decision-making
+- Takes calculated risks
+- Momentum-focused
+- Opportunistic on volatility
+
+## Custom Actions
+
+Fathom implements 5 custom ElizaOS actions:
+
+### 1. generateSignal
+
+**File:** `backend/eliza-actions/generateSignal.ts`
+
+**What it does:**
+- Analyzes market data and generates trading signals
+- Applies character-specific confidence thresholds
+- Different position sizing per character
+
+**Character Differences:**
+
+| Metric | Architect | Hunter |
+|--------|-----------|--------|
+| Confidence Threshold | 70% | 55% |
+| Position Sizing | 1.4x base | 2.2x base |
+| Tone | Systematic, cautious | Aggressive, opportunistic |
+
+**Example Output:**
+```
+Architect (68% confidence): WATCH - Below threshold
+Hunter (68% confidence): BUY - Above threshold, strike now
+```
+
+### 2. analyzeSentiment
+
+**File:** `backend/eliza-actions/analyzeSentiment.ts`
+
+**What it does:**
+- Analyzes Farcaster/Twitter sentiment for tokens
+- Character-specific interpretation of social signals
+- Replaces direct OpenAI calls with agent-driven analysis
+
+**Character Differences:**
+
+**Architect (Conservative):**
+- Downgrades hype-driven bullish signals to NEUTRAL
+- Requires fundamental confirmation
+- Ignores influencer activity without data backing
+
+**Hunter (Aggressive):**
+- Upgrades bullish signals when trending detected
+- Chases social momentum
+- Contrarian on bearish signals (sees opportunity)
+
+**Example:**
+```
+Same social data (500 mentions, trending, influencer activity)
+- Architect: "NEUTRAL - High social activity but unsubstantiated"
+- Hunter: "BULLISH - Momentum accelerating, strike before crowd FOMO"
+```
+
+### 3. evaluateCopyTrade
+
+**File:** `backend/eliza-actions/evaluateCopyTrade.ts`
+
+**What it does:**
+- Evaluates copy trade opportunities from CopyTradeOpportunityEngine
+- Character-specific risk assessment
+- Position sizing decisions
+
+**Character Differences:**
+
+| Criteria | Architect | Hunter |
+|----------|-----------|--------|
+| Min Confidence | 70% | 55% |
+| Risk Tolerance | No HIGH risk | Accepts all risk |
+| Position Multiplier | 1.0x (match) | 1.5-2.25x |
+| Win Rate Required | ≥60% | ≥60% |
+
+**Example:**
+```
+Opportunity: 65% confidence, HIGH risk
+- Architect: REJECT (below 70% AND high risk)
+- Hunter: COPY with 1.5x position (above 55%, risk acceptable)
+```
+
+### 4. executePaperTrade
+
+**File:** `backend/eliza-actions/executePaperTrade.ts`
+
+**What it does:**
+- Executes simulated trades for testing
+- Character-specific risk management
+- Builds performance track record
+
+**Character Differences:**
+
+**Architect:**
+- Stop loss: -5%
+- Target: +12%
+- Hold time: 7-14 days
+- Success metric: >10% return with <6% drawdown
+
+**Hunter:**
+- No stop loss (conviction play)
+- Target: +35%
+- Hold until momentum breaks
+- Risk: Total position loss acceptable
+
+### 5. GENERATE_SIGNAL (Legacy)
+
+Original signal generation action from Phase 1 PoC. Currently being migrated to `generateSignal`.
+
+## Integration Points
+
+### Farcaster Bot
+
+**Service:** `ElizaFarcasterService.ts`
+
+**Features:**
+- Autonomous posting based on character personality
+- Memory system via Supabase
+- Manual and autonomous modes
+- Supports both Architect and Hunter characters
+
+**Usage:**
+```typescript
+const service = getArchitectFarcasterService();
+await service.initialize();
+await service.start(); // Start autonomous behavior
+const cast = await service.generateAndPostCast(); // Manual cast
+```
+
+### Sentiment Analysis
+
+**Migration:** `SentimentAnalysisService` → `analyzeSentiment` action
+
+**Benefits:**
+- Character-specific interpretation
+- Better personality consistency
+- Reusable action framework
+
+### Copy Trading
+
+**Integration:** Copy trade logic → `evaluateCopyTrade` action
+
+**Benefits:**
+- Multi-agent evaluation
+- Character-specific risk assessment
+- Independent decision-making
+
+### Paper Trading
+
+**Integration:** `PaperTradingService` → `executePaperTrade` action
+
+**Benefits:**
+- Character-specific execution
+- Performance tracking per agent
+- True strategy competition
+
+## Deployment Status
+
+### Phase 1: PoC ✅ Complete
+
+- Initial ElizaOS integration
+- Signal generation action
+- Character files created
+
+### Phase 2A: Farcaster Bot Pilot ✅ Ready
+
+**Status:** Ready for deployment
+
+**Steps:**
+1. Deploy Architect to Farcaster (autonomous mode)
+2. Monitor for 7 days
+3. Gather community feedback
+4. Compare vs old FarcasterService
+
+**Success Criteria:**
+- 95%+ personality consistency
+- No errors or crashes for 7 days
+- Positive or neutral community feedback
+- Response latency <2 seconds
+
+### Phase 2B: Sentiment + Copy Trade 🔨 Pending
+
+**Timeline:** Next after Farcaster pilot success
+
+**Steps:**
+1. Connect `analyzeSentiment` to real Farcaster data
+2. Connect `evaluateCopyTrade` to CopyTradeOpportunityEngine
+3. Deploy alongside existing services (hybrid mode)
+4. Compare Architect vs Hunter decisions
+
+### Phase 3: Full Migration 🔨 Future
+
+**Timeline:** Month 2 (after Phase 2 validation)
+
+**Steps:**
+1. Migrate Discord bot to ElizaOS
+2. Replace `PersonalityService` with ElizaOS runtime
+3. Integrate all services with ElizaOS actions
+4. Deploy paper trading system
+5. Begin tracking agent performance metrics
+
+## True Multi-Agent Competition
+
+### Validation Test
+
+**Test:** Simple validation with 3 tokens (ETH, SOL, BTC)
+
+**Architect Results:**
+- ETH (86%): BUY ✅ (above 70%)
+- SOL (52%): WATCH ❌ (below 70%)
+- BTC (66%): WATCH ❌ (below 70%)
+
+**Hunter Results:**
+- ETH (85%): BUY ✅ (above 55%)
+- SOL (84%): BUY ✅ (above 55%)
+- BTC (61%): BUY ✅ (above 55%)
+
+**Key Finding:** **Same market conditions, completely different decisions**. This validates true multi-agent competition.
+
+## Character Files
+
+### The Architect (`architect.character.json`)
+
+**Configuration:**
+- Confidence Threshold: 70%
+- Position Sizing: 1.4x base
+- Personality: Systematic, risk-focused, data-driven
+- Topics: 15 areas (risk management, technical analysis, etc.)
+- Examples: 3 conversations, 5 social posts
+
+### The Hunter (`hunter.character.json`)
+
+**Configuration:**
+- Confidence Threshold: 55%
+- Position Sizing: 2.2x base
+- Personality: Opportunistic, momentum-driven, bold
+- Topics: 15 areas (momentum trading, smart money tracking, etc.)
+- Examples: 3 conversations, 5 social posts
+
+## Memory System
+
+### Supabase Integration
+
+Each agent maintains independent memory:
+- **Conversation history** - Past interactions
+- **Trading decisions** - Historical choices
+- **Performance metrics** - Track record
+- **Context awareness** - Learning from experience
+
+**Benefits:**
+- Agents learn and improve over time
+- Context-aware decision making
+- Performance tracking per agent
+- Historical reference for decisions
+
+## Benefits of ElizaOS
+
+### Immediate Benefits
+
+✅ **True multi-agent system** - Not simulated
+✅ **Independent memory** per agent
+✅ **Character-driven decisions** - Personality consistency
+✅ **Reusable action framework** - Faster development
+
+### Medium-term Benefits
+
+- **Easier to add new agents** - Just create new character file
+- **Faster feature development** - Actions vs code changes
+- **Community plugins access** - Leverage ecosystem
+- **Framework updates** - Benefit from ai16z improvements
+
+### Long-term Benefits
+
+- **Competitive advantage** - Unique multi-agent architecture
+- **Better personality consistency** - Character-driven
+- **Easier to tune behavior** - JSON vs code changes
+- **Performance tracking** per agent - Measure success
+
+## Testing
+
+### Validation Tests
+
+**Simple Validation Test:**
+- Tests 3 tokens with both agents
+- Validates different decisions on same inputs
+- Confirms true multi-agent competition
+
+**Comprehensive Actions Test:**
+- Tests all 5 custom actions
+- Validates character differences
+- Ensures functionality across agents
+
+## Integration Status
+
+| Current Service | ElizaOS Replacement | Status | Priority |
+|-----------------|---------------------|--------|----------|
+| `FarcasterService` | `ElizaFarcasterService` | ✅ Ready | 🟢 HIGH |
+| `PersonalityService` | ElizaOS Runtime | ✅ Ready | 🟢 HIGH |
+| `SentimentAnalysisService` | `analyzeSentiment` action | ✅ Ready | 🟢 HIGH |
+| Copy trade logic | `evaluateCopyTrade` action | ✅ Ready | 🟡 MEDIUM |
+| `PaperTradingService` | `executePaperTrade` action | ✅ Ready | 🟡 MEDIUM |
+| `DiscordService` | ElizaOS Discord client | 🔨 Next | 🟡 MEDIUM |
+| `IntelligenceService` | ElizaOS decision layer | 🔨 Next | 🟡 MEDIUM |
+
+## Future Vision
+
+### Multi-Agent Competition
+
+**Current State:**
+- 2 agents (Architect, Hunter)
+- Competing strategies
+- Independent decisions
+
+**Future Vision:**
+- Multiple specialized agents
+- Agent-to-agent competition
+- Performance-based token allocation
+- Community-created agents
+
+### True Multi-Agent System
+
+Moving from:
+- **Prompt engineering** (different prompts)
+- **True multi-agent** (independent agents)
+
+Benefits:
+- Genuine competition
+- Natural strategy evolution
+- Better performance tracking
+- Community-driven innovation
+
+## Related Documentation
+
+- [Vision](/en/documentation/vision) - Platform vision and roadmap
+- [Copy Trading Guide](/en/documentation/guide/copy-trading) - How agents evaluate copy trades
+- [Paper Trading Guide](/en/documentation/guide/paper-trading) - Dual-agent paper trading
+- [Curators Guide](/en/documentation/guide/curators) - How agents generate signals
+

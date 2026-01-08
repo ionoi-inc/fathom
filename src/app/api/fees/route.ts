@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
+// Backend URL (never derive from Next.js dev server port)
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5101';
 
 export async function GET() {
     try {

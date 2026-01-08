@@ -5,7 +5,7 @@ export interface FeeData {
     totalFees: number;
     copyTradingFees: number;
     agentTradingFees: number;
-    pumpfunFees: number;
+    nftSalesFees: number;
     history: FeeHistoryEntry[];
     milestones: MilestoneData;
     lastUpdated: number;
@@ -16,7 +16,7 @@ export interface FeeHistoryEntry {
     total: number;
     copyTrading: number;
     agent: number;
-    pumpfun: number;
+    nftSales: number;
 }
 
 export interface MilestoneData {
@@ -49,7 +49,7 @@ export class FeeTracker {
                 totalFees: 0,
                 copyTradingFees: 0,
                 agentTradingFees: 0,
-                pumpfunFees: 0,
+                nftSalesFees: 0,
                 history: [],
                 milestones: {
                     current: 0,
@@ -62,12 +62,22 @@ export class FeeTracker {
 
         try {
             const data = JSON.parse(fs.readFileSync(FEE_HISTORY_FILE, 'utf-8'));
-            // Ensure all fields exist
+            // Ensure all fields exist and recalculate totalFees to fix any discrepancies
+            const copyTradingFees = data.copyTradingFees || 0;
+            const agentTradingFees = data.agentTradingFees || 0;
+            const nftSalesFees = data.nftSalesFees || 0;
+            const calculatedTotal = copyTradingFees + agentTradingFees + nftSalesFees;
+
+            // If stored totalFees doesn't match calculated, use calculated value
+            const totalFees = (data.totalFees && Math.abs(data.totalFees - calculatedTotal) < 0.01)
+                ? data.totalFees
+                : calculatedTotal;
+
             return {
-                totalFees: data.totalFees || 0,
-                copyTradingFees: data.copyTradingFees || 0,
-                agentTradingFees: data.agentTradingFees || 0,
-                pumpfunFees: data.pumpfunFees || 0,
+                totalFees,
+                copyTradingFees,
+                agentTradingFees,
+                nftSalesFees,
                 history: data.history || [],
                 milestones: data.milestones || {
                     current: 0,
@@ -82,7 +92,7 @@ export class FeeTracker {
                 totalFees: 0,
                 copyTradingFees: 0,
                 agentTradingFees: 0,
-                pumpfunFees: 0,
+                nftSalesFees: 0,
                 history: [],
                 milestones: {
                     current: 0,
@@ -147,7 +157,7 @@ export class FeeTracker {
      */
     public addCopyTradingFees(amount: number): void {
         this.feeData.copyTradingFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
@@ -158,18 +168,18 @@ export class FeeTracker {
      */
     public addAgentTradingFees(amount: number): void {
         this.feeData.agentTradingFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
     }
 
     /**
-     * Add fees from PumpFun launch
+     * Add fees from NFT sales (50% of 2M FATHOM mint price goes to treasury)
      */
-    public addPumpfunFees(amount: number): void {
-        this.feeData.pumpfunFees += amount;
-        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.pumpfunFees;
+    public addNFTSalesFees(amount: number): void {
+        this.feeData.nftSalesFees += amount;
+        this.feeData.totalFees = this.feeData.copyTradingFees + this.feeData.agentTradingFees + this.feeData.nftSalesFees;
         this.updateMilestones();
         this.addHistoryEntry();
         this.saveFeeData();
@@ -184,7 +194,7 @@ export class FeeTracker {
             total: this.feeData.totalFees,
             copyTrading: this.feeData.copyTradingFees,
             agent: this.feeData.agentTradingFees,
-            pumpfun: this.feeData.pumpfunFees
+            nftSales: this.feeData.nftSalesFees
         };
 
         this.feeData.history.push(entry);
@@ -225,7 +235,6 @@ export class FeeTracker {
 
         // Example: Check copy trading service for profits
         // Example: Check agent trading for profits
-        // Example: Check PumpFun transactions for fees
 
         console.log('[FeeTracker] Checking fees...');
         // This will be implemented when we have actual fee sources to check

@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { CopyTrader } from './CopyTrader';
 import { PersonalityService } from './PersonalityService';
+import { CuratorService } from './CuratorService';
 
 export interface TradingSignal {
     id: string;
@@ -13,6 +14,11 @@ export interface TradingSignal {
     reason: string;
     source: 'AGENT' | 'BABYLON' | 'COMMUNITY';
     metadata?: Record<string, any>;
+    curatorWallet?: string;        // Wallet of curator who generated signal
+    curatorUsername?: string;      // Username for display
+    curatorFathomStaked?: number;   // FATHOM staked (for access tier)
+    curatorReputation?: number;    // Current reputation score
+    accessTier?: 'BASIC' | 'PREMIUM' | 'ELITE'; // Signal access tier
 }
 
 export interface SignalSubscription {
@@ -21,6 +27,7 @@ export interface SignalSubscription {
     filters?: {
         minConfidence?: number;
         types?: string[];
+        maxAccessTier?: 'BASIC' | 'PREMIUM' | 'ELITE'; // Subscriber's access tier
     };
 }
 
@@ -29,21 +36,28 @@ import { SolanaWalletManager } from './SolanaWalletManager';
 export class AgentSignalService extends EventEmitter {
     private copyTrader: CopyTrader;
     private personalityService: PersonalityService;
+    private curatorService?: CuratorService;
     private signals: Map<string, TradingSignal> = new Map();
     private subscriptions: Map<string, SignalSubscription> = new Map();
     private readonly MAX_SIGNAL_HISTORY = 1000;
 
-    constructor(rpcUrl: string) {
+    constructor(rpcUrl: string, curatorService?: CuratorService) {
         super();
         const walletManager = new SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader(walletManager);
         this.personalityService = new PersonalityService();
+        this.curatorService = curatorService;
     }
 
     /**
      * Broadcast a trading signal to all subscribers
      */
     async broadcastSignal(signal: TradingSignal): Promise<void> {
+        // Increment curator signals generated if curator exists
+        if (signal.curatorWallet && this.curatorService) {
+            this.curatorService.incrementSignalsGenerated(signal.curatorWallet);
+        }
+
         // Store signal
         this.signals.set(signal.id, signal);
 
@@ -70,6 +84,16 @@ export class AgentSignalService extends EventEmitter {
                     !subscription.filters.types.includes(signal.type)) {
                     continue;
                 }
+
+                // Access tier filtering (if subscriber has maxAccessTier set)
+                if (subscription.filters.maxAccessTier && signal.accessTier) {
+                    const tierOrder = { 'BASIC': 1, 'PREMIUM': 2, 'ELITE': 3 };
+                    const subscriberTier = tierOrder[subscription.filters.maxAccessTier];
+                    const signalTier = tierOrder[signal.accessTier];
+                    if (signalTier > subscriberTier) {
+                        continue; // Skip if signal requires higher tier than subscriber has
+                    }
+                }
             }
 
             /*
@@ -83,7 +107,7 @@ export class AgentSignalService extends EventEmitter {
             console.log(`[AgentSignalService] Signal sent to ${wallet}: ${signal.type} ${signal.tokenOut || signal.tokenIn} (${signal.confidence}% confidence)`);
         }
 
-        console.log(`[AgentSignalService] Signal broadcasted: ${signal.id} - ${signal.type} - ${signal.confidence}% confidence`);
+        console.log(`[AgentSignalService] Signal broadcasted: ${signal.id} - ${signal.type} - ${signal.confidence}% confidence${signal.curatorWallet ? ` by curator ${signal.curatorWallet}` : ''}`);
     }
 
     /**
@@ -91,7 +115,12 @@ export class AgentSignalService extends EventEmitter {
      */
     async generateSignalFromAnalysis(
         marketData: any,
-        analysisResult: string
+        analysisResult: string,
+        curatorWallet?: string,
+        curatorUsername?: string,
+        curatorFathomStaked?: number,
+        curatorReputation?: number,
+        accessTier?: 'BASIC' | 'PREMIUM' | 'ELITE'
     ): Promise<TradingSignal> {
         // Use PersonalityService to determine action
         const persona = marketData.urgency > 0.7 ? 'HUNTER' : 'ARCHITECT';
@@ -105,6 +134,15 @@ export class AgentSignalService extends EventEmitter {
 
         // Parse response (in production, use structured output)
         const signal = this.parseSignalFromResponse(response, marketData);
+
+        // Add curator info if provided
+        if (curatorWallet) {
+            signal.curatorWallet = curatorWallet;
+            signal.curatorUsername = curatorUsername;
+            signal.curatorFathomStaked = curatorFathomStaked;
+            signal.curatorReputation = curatorReputation;
+            signal.accessTier = accessTier || 'BASIC';
+        }
 
         await this.broadcastSignal(signal);
         return signal;
@@ -150,6 +188,22 @@ export class AgentSignalService extends EventEmitter {
     subscribe(wallet: string, subscription: SignalSubscription): void {
         this.subscriptions.set(wallet, subscription);
         console.log(`[AgentSignalService] Subscription added for ${wallet}`);
+    }
+
+    /**
+     * Update subscription access tier based on FATHOM balance
+     */
+    async updateSubscriptionAccessTier(wallet: string): Promise<void> {
+        if (!this.curatorService) return;
+
+        const subscription = this.subscriptions.get(wallet);
+        if (!subscription) return;
+
+        const accessTier = await this.curatorService.getAccessTier(wallet);
+        if (!subscription.filters) {
+            subscription.filters = {};
+        }
+        subscription.filters.maxAccessTier = accessTier;
     }
 
     /**

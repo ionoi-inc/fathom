@@ -3,11 +3,13 @@
 import { useState, useRef } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { Transaction, PublicKey } from '@solana/web3.js';
-import { createBurnInstruction, createCloseAccountInstruction, TOKEN_PROGRAM_ID, getAssociatedTokenAddress } from '@solana/spl-token';
+import { createBurnInstruction, createCloseAccountInstruction, getAssociatedTokenAddress } from '@solana/spl-token';
 import { toast } from 'sonner';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { TokenAsset } from '@/hooks/usePortfolio';
+import { useAccount, useWriteContract } from 'wagmi';
+import { parseUnits, erc20Abi } from 'viem';
 
 interface TheIncineratorProps {
     token: TokenAsset;
@@ -16,8 +18,14 @@ interface TheIncineratorProps {
 }
 
 export default function TheIncinerator({ token, onClose, onSuccess }: TheIncineratorProps) {
+    // EVM Hooks
+    const { address: evmAddress, isConnected: isEvmConnected } = useAccount();
+    const { writeContractAsync } = useWriteContract();
+
+    // Solana Hooks
     const { connection } = useConnection();
     const { publicKey, sendTransaction } = useWallet();
+
     const [status, setStatus] = useState<'IDLE' | 'BURNING' | 'SUCCESS'>('IDLE');
 
     // Animation Refs
@@ -43,52 +51,53 @@ export default function TheIncinerator({ token, onClose, onSuccess }: TheInciner
     }, [status]);
 
     const handleBurn = async () => {
-        if (!publicKey) return;
         setStatus('BURNING');
 
         try {
-            // SOLANA LOGIC
-            // 1. Burn Token (if balance > 0)
-            // 2. Close Account (Reclaim Rent)
+            if (token.chain === 'EVM') {
+                // EVM LOGIC: Send to Dead Address
+                if (!evmAddress || !writeContractAsync) return;
 
-            const mint = new PublicKey(token.mint);
-            const tokenAccount = await getAssociatedTokenAddress(mint, publicKey);
+                const DEAD_ADDRESS = '0x000000000000000000000000000000000000dEaD';
+                const amount = parseUnits(token.amount.toString(), token.decimals);
 
-            const tx = new Transaction();
+                const hash = await writeContractAsync({
+                    address: token.mint as `0x${string}`,
+                    abi: erc20Abi,
+                    functionName: 'transfer',
+                    args: [DEAD_ADDRESS, amount],
+                });
 
-            if (token.amount > 0) {
-                // Convert amount to raw integer based on decimals
-                const rawAmount = BigInt(Math.round(token.amount * Math.pow(10, token.decimals)));
+                console.log("Burn (Transfer to Dead) TX:", hash);
+                toast.success(`SENT ${token.symbol} TO THE ABYSS`, {
+                    className: 'bg-red-900 border-red-500 text-white font-mono'
+                });
 
-                tx.add(
-                    createBurnInstruction(
-                        tokenAccount,
-                        mint,
-                        publicKey,
-                        rawAmount
-                    )
-                );
+            } else {
+                // SOLANA LOGIC
+                if (!publicKey) return;
+
+                const mint = new PublicKey(token.mint);
+                const tokenAccount = await getAssociatedTokenAddress(mint, publicKey);
+                const tx = new Transaction();
+
+                if (token.amount > 0) {
+                    const rawAmount = BigInt(Math.round(token.amount * Math.pow(10, token.decimals)));
+                    tx.add(createBurnInstruction(tokenAccount, mint, publicKey, rawAmount));
+                }
+
+                // Close account to reclaim rent
+                tx.add(createCloseAccountInstruction(tokenAccount, publicKey, publicKey));
+
+                const signature = await sendTransaction(tx, connection);
+                await connection.confirmTransaction(signature, 'confirmed');
+
+                toast.success(`INCINERATED ${token.symbol}. Rent Reclaimed!`, {
+                    className: 'bg-red-900 border-red-500 text-white font-mono'
+                });
             }
 
-            // Always add close instruction to reclaim rent
-            tx.add(
-                createCloseAccountInstruction(
-                    tokenAccount,
-                    publicKey, // Destination for rent (reclaim SOL)
-                    publicKey  // Authority
-                )
-            );
-
-            const signature = await sendTransaction(tx, connection);
-            console.log("Burn TX:", signature);
-
-            await connection.confirmTransaction(signature, 'confirmed');
-
             setStatus('SUCCESS');
-            toast.success(`INCINERATED ${token.symbol}. Rent Reclaimed!`, {
-                className: 'bg-red-900 border-red-500 text-white font-mono'
-            });
-
             setTimeout(() => {
                 onSuccess();
                 onClose();
@@ -97,7 +106,8 @@ export default function TheIncinerator({ token, onClose, onSuccess }: TheInciner
         } catch (error: any) {
             console.error("Incineration Failed:", error);
             setStatus('IDLE');
-            toast.error("Incineration Failed: " + error.message);
+            // Simplified error message
+            toast.error("Incineration Failed");
 
             // Reset animations
             gsap.killTweensOf(containerRef.current);
@@ -127,13 +137,17 @@ export default function TheIncinerator({ token, onClose, onSuccess }: TheInciner
                     </h2>
 
                     <p className="text-gray-400 mb-6 font-mono text-sm leading-relaxed">
-                        You are about to permanently destroy <span className="text-white font-bold">{token.symbol}</span> and reclaim the SOL rent deposit.
+                        {token.chain === 'EVM' ? (
+                            <>Sending <span className="text-white font-bold">{token.symbol}</span> to the Void (Dead Address) permanently.</>
+                        ) : (
+                            <>Permanently destroy <span className="text-white font-bold">{token.symbol}</span> and reclaim SOL rent.</>
+                        )}
                     </p>
 
                     <div className="bg-red-900/20 border border-red-900/50 p-4 rounded-lg w-full mb-8">
                         <div className="flex justify-between text-xs font-mono text-red-400 mb-1">
-                            <span>RECLAIMABLE RENT</span>
-                            <span>~0.002 SOL</span>
+                            <span>DESTINATION</span>
+                            <span>{token.chain === 'EVM' ? '0x...dEaD' : 'SOLANA BURN'}</span>
                         </div>
                         <div className="flex justify-between text-xs font-mono text-red-400">
                             <span>TOKEN VALUE</span>
@@ -160,7 +174,7 @@ export default function TheIncinerator({ token, onClose, onSuccess }: TheInciner
                                 <span>ASHES 💀</span>
                             ) : (
                                 <>
-                                    <span>BURN IT</span>
+                                    <span>{token.chain === 'EVM' ? 'SEND TO ABYSS' : 'BURN IT'}</span>
                                     <span className="group-hover:translate-x-1 transition-transform">→</span>
                                 </>
                             )}

@@ -1,0 +1,3467 @@
+{
+  "username": "ionoi",
+  "fid": 474867,
+  "lastFetched": "2026-01-06T18:00:48.528Z",
+  "casts": [
+    {
+      "hash": "0x6cad6feccbbc33d9454bc128fdb2827d90aa9425",
+      "text": "Let us iiiiiiiin",
+      "timestamp": "2026-01-06T18:00:12.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x3dd8394cca597da5355444561b1392909a51cb4f",
+      "text": "damn\nit got me\n@swim your next on the diving board :)",
+      "timestamp": "2026-01-06T17:57:02.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/b4cfe40d-df15-4251-9f7a-7f7515f2e200/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 70493,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 791,
+              "height_px": 398
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xc959b435c250fc12daf4e9ef65f7cbe946407948",
+      "text": "Johhny can trade one ounce of sticky icky for half of Grandpa Charlie's  pain meds. If Johnny got the hookup on that sweet stank, and Grandpa's  insurance covers the pills. What's the wholesale price per pill Johnny pays. Whats the street price?",
+      "timestamp": "2026-01-06T14:14:42.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x4fdd1b2c5f9ab6dabe1f0e9096d474b9b5ec7b37",
+      "text": "👀\n\nYoung\n\n!!!",
+      "timestamp": "2026-01-06T04:36:15.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 352723,
+            "hash": "0x77ede6b93492e5aaea95242cbfdc457eb8bb9d7a"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x77ede6b93492e5aaea95242cbfdc457eb8bb9d7a",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 352723,
+              "username": "retake",
+              "display_name": "Retake.tv",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/757b2b0e-95e7-4fa4-4d7a-4259c8855900/original",
+              "custody_address": "0x5698f1acdbd1bb0da4d412853f43c61a1373ccbf"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x77ede6b93492e5aaea95242cbfdc457eb8bb9d7a",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Retake",
+            "timestamp": "2026-01-06T04:24:32.000Z",
+            "embeds": [
+              {
+                "cast_id": {
+                  "fid": 270504,
+                  "hash": "0x7566e350a542425a59dbe7e5fe8ae2cb563034a1"
+                },
+                "cast": {
+                  "object": "cast_dehydrated",
+                  "hash": "0x7566e350a542425a59dbe7e5fe8ae2cb563034a1",
+                  "author": {
+                    "object": "user_dehydrated",
+                    "fid": 270504
+                  },
+                  "app": {
+                    "object": "user_dehydrated",
+                    "fid": 9152
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x5f23cf50fe44a6546008de43a16d9158fbecb1af",
+      "text": "Uncapped for now, it burns $FATHOM so I that's good for you but also I can cap it",
+      "timestamp": "2026-01-06T04:04:46.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xc89533473bdfd0178105952bddaecb9a466b9faa",
+      "text": "I heard you like miniapps?\n\nFathomtheabyss.xyz/miniapp/mint",
+      "timestamp": "2026-01-06T03:54:57.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://Fathomtheabyss.xyz/miniapp/mint",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://fathomtheabyss.xyz/miniapp/mint",
+              "ogType": "website",
+              "favicon": "/favicon.ico?favicon.0b3bf435.ico",
+              "ogImage": [
+                {
+                  "alt": "Fathom Thinking NFT",
+                  "url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "1200"
+                }
+              ],
+              "ogTitle": "Fathom NFT Mint | Mini App",
+              "ogLocale": "en_US",
+              "ogSiteName": "Fathom",
+              "ogDescription": "Mint your Fathom Collective NFT - An early adopter badge for the Fathom autonomous trading network",
+              "fcFrame": {
+                "button": {
+                  "title": "Mint NFT",
+                  "action": {
+                    "url": "https://fathomtheabyss.xyz/miniapp/mint",
+                    "name": "Fathom NFT Mint",
+                    "type": "launch_miniapp"
+                  }
+                },
+                "version": "1",
+                "imageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png"
+              }
+            },
+            "frame": {
+              "version": "1",
+              "title": "Mint NFT",
+              "image": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+              "frames_url": "https://fathomtheabyss.xyz/miniapp/mint",
+              "author": {
+                "object": "user_dehydrated",
+                "fid": 474867,
+                "username": "ionoi.eth",
+                "display_name": "dutch",
+                "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+                "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+              },
+              "manifest": {
+                "account_association": {
+                  "header": "eyJmaWQiOjQ3NDg2NywidHlwZSI6ImF1dGgiLCJrZXkiOiIweDhERkJkRUVDOGM1ZDQ5NzBCQjVGNDgxQzZlYzdmNzNmYTFDNjViZTUifQ",
+                  "payload": "eyJkb21haW4iOiJmYXRob210aGVhYnlzcy54eXoifQ",
+                  "signature": "w4dxwAMWRoZjewDU38a/sF+ZAscbVqs4ebUDesVDKKI8QhlSgEurIgp0GbD6sW8Btok9QC8DvkrW0Fq3q98I7hs="
+                },
+                "frame": {
+                  "version": "1",
+                  "name": "Fathom NFT Mint",
+                  "home_url": "https://fathomtheabyss.xyz/miniapp/mint",
+                  "icon_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "button_title": "Mint NFT",
+                  "splash_image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "splash_background_color": "#000000",
+                  "hero_image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "tagline": "Mint Fathom NFT"
+                },
+                "miniapp": {
+                  "version": "1",
+                  "name": "Fathom NFT Mint",
+                  "home_url": "https://fathomtheabyss.xyz/miniapp/mint",
+                  "icon_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "button_title": "Mint NFT",
+                  "splash_image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "splash_background_color": "#000000",
+                  "hero_image_url": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+                  "tagline": "Mint Fathom NFT"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xc5267bac5a97c7a4503f5313a07825ee5496b172",
+      "text": "https://x.com/i/status/2008367705108152535",
+      "timestamp": "2026-01-06T02:42:26.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://x.com/i/status/2008367705108152535",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "oembed": {
+                "url": "https://twitter.com/_fathom_abyss_/status/2008367705108152535",
+                "html": "<blockquote class=\"twitter-tweet\"><p lang=\"en\" dir=\"ltr\">Phantom wallet is picking them up already, will see if rainbow needs time or more metadata.<br><br>Burn mechanism #1 Active <a href=\"https://twitter.com/retakedottv?ref_src=twsrc%5Etfw\">@retakedottv</a> hackathon<a href=\"https://twitter.com/PlayBabylon?ref_src=twsrc%5Etfw\">@PlayBabylon</a> agent development <a href=\"https://t.co/vrON8vgqU7\">pic.twitter.com/vrON8vgqU7</a></p>&mdash; Fathom (@_fathom_abyss_) <a href=\"https://twitter.com/_fathom_abyss_/status/2008367705108152535?ref_src=twsrc%5Etfw\">January 6, 2026</a></blockquote>\n<script async src=\"https://platform.twitter.com/widgets.js\" charset=\"utf-8\"></script>\n\n",
+                "type": "rich",
+                "width": 550,
+                "height": null,
+                "method": "provider-api",
+                "version": "1.0",
+                "cache_age": "3153600000",
+                "author_url": "https://twitter.com/_fathom_abyss_",
+                "author_name": "Fathom",
+                "provider_url": "https://twitter.com",
+                "provider_name": "Twitter"
+              },
+              "favicon": "//abs.twimg.com/favicons/twitter.3.ico",
+              "ogImage": [
+                {
+                  "url": "https://abs-0.twimg.com/emoji/v2/svg/26a0.svg",
+                  "type": "svg"
+                }
+              ],
+              "ogLocale": "en",
+              "ogSiteName": "X (formerly Twitter)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x9edc5542fbf9725dfba71be2e94aa32c9421fc2a",
+      "text": "Nah seriously something is wrong w alchemy",
+      "timestamp": "2026-01-06T01:29:59.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x0f850ee18fd58f5fe3ea2dceec9a5606092de12d",
+      "text": "it's not theft if you let me",
+      "timestamp": "2026-01-06T01:10:14.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 474867,
+            "hash": "0x553aa220a08934b3cf261cea27866e7d9a0d50f4"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x553aa220a08934b3cf261cea27866e7d9a0d50f4",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 474867,
+              "username": "ionoi.eth",
+              "display_name": "dutch",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+              "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x553aa220a08934b3cf261cea27866e7d9a0d50f4",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "give it to me for stress testing",
+            "timestamp": "2026-01-05T22:24:42.000Z",
+            "embeds": [
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/32ffb16a-b6bc-4bae-8af9-037db5432b00/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 312388,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 748,
+                    "height_px": 650
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        },
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/887e590e-5256-4055-57db-4fecc40f6200/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 124756,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1376,
+              "height_px": 499
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x3b52287daf479c917c3f355bc0d38af0af2fbf91",
+      "text": "What is that flag ?",
+      "timestamp": "2026-01-06T00:02:42.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x6a4ac396d260493d9eced4798bae60b1e5574191",
+      "text": "Gratitude.\n\nWill be working hard to deliver something people want.\n\nGovernance starts now.",
+      "timestamp": "2026-01-05T23:43:07.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 2
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 352723,
+            "hash": "0x66541246138838eee7ebaebd57cc6e97ed98a088"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x66541246138838eee7ebaebd57cc6e97ed98a088",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 352723,
+              "username": "retake",
+              "display_name": "Retake.tv",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/757b2b0e-95e7-4fa4-4d7a-4259c8855900/original",
+              "custody_address": "0x5698f1acdbd1bb0da4d412853f43c61a1373ccbf"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x66541246138838eee7ebaebd57cc6e97ed98a088",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "founders eat at @retake",
+            "timestamp": "2026-01-05T23:35:58.000Z",
+            "embeds": [
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/092f2152-2f4b-487e-568f-5613748bf500/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 264519,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 968,
+                    "height_px": 698
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xc257af5d6c29687abe86ea8f40cf27fbfa4263d2",
+      "text": "It is Monday evening and all I can think is\n\nThat escalated quickly",
+      "timestamp": "2026-01-05T22:58:37.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "zoraCoin://0x325bdb046a6169b01faab31792e5bb0da2721bee",
+          "metadata": {
+            "_status": "PENDING"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x553aa220a08934b3cf261cea27866e7d9a0d50f4",
+      "text": "give it to me for stress testing",
+      "timestamp": "2026-01-05T22:24:42.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/32ffb16a-b6bc-4bae-8af9-037db5432b00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 312388,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 748,
+              "height_px": 650
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xbbc07afa2eabfc1adba11478662ab69e95c81e57",
+      "text": "https://x.com/i/status/2008283261949145325",
+      "timestamp": "2026-01-05T21:05:12.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://x.com/i/status/2008283261949145325",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "oembed": {
+                "url": "https://twitter.com/_fathom_abyss_/status/2008283261949145325",
+                "html": "<blockquote class=\"twitter-tweet\"><p lang=\"en\" dir=\"ltr\">TL:DR: Wat founder coin do, ser?<br><br>Governance for the things I (we) build.<br><br>Staking / DAO votes insofar as much as we can allow crowd decision making for the babylon agents. (My abilities and time are probably a more limiting factor than my will to go against the crowd)</p>&mdash; Fathom (@_fathom_abyss_) <a href=\"https://twitter.com/_fathom_abyss_/status/2008283261949145325?ref_src=twsrc%5Etfw\">January 5, 2026</a></blockquote>\n<script async src=\"https://platform.twitter.com/widgets.js\" charset=\"utf-8\"></script>\n\n",
+                "type": "rich",
+                "width": 550,
+                "height": null,
+                "method": "provider-api",
+                "version": "1.0",
+                "cache_age": "3153600000",
+                "author_url": "https://twitter.com/_fathom_abyss_",
+                "author_name": "Fathom",
+                "provider_url": "https://twitter.com",
+                "provider_name": "Twitter"
+              },
+              "favicon": "//abs.twimg.com/favicons/twitter.3.ico",
+              "ogImage": [
+                {
+                  "url": "https://abs-0.twimg.com/emoji/v2/svg/26a0.svg",
+                  "type": "svg"
+                }
+              ],
+              "ogLocale": "en",
+              "ogSiteName": "X (formerly Twitter)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x09a4b783c1ecf8993082e66b710bd3b07d7e581e",
+      "text": "https://youtu.be/mLyOj_QD4a4?si=E6TUpNJZAeJ8kWaB",
+      "timestamp": "2026-01-05T20:50:52.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://youtu.be/mLyOj_QD4a4?si=E6TUpNJZAeJ8kWaB",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "undefined",
+              "oembed": {
+                "html": "<iframe width=\"200\" height=\"113\" src=\"https://www.youtube.com/embed/mLyOj_QD4a4?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen title=\"Leeroy Jenkins HD 1080p\"></iframe>",
+                "type": "video",
+                "title": "Leeroy Jenkins HD 1080p",
+                "width": 200,
+                "height": 113,
+                "method": "provider-api",
+                "version": "1.0",
+                "author_url": "https://www.youtube.com/@t0ny2806",
+                "author_name": "J Jonah Jameson",
+                "provider_url": "https://www.youtube.com/",
+                "provider_name": "YouTube",
+                "thumbnail_url": "https://i.ytimg.com/vi/mLyOj_QD4a4/hqdefault.jpg",
+                "thumbnail_width": 480,
+                "thumbnail_height": 360
+              },
+              "favicon": "https://www.youtube.com/s/desktop/73a518d0/img/favicon.ico",
+              "ogTitle": " - YouTube",
+              "ogLocale": "en",
+              "ogDescription": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x89a810dd2110f408656ed3ebe8ba4c681d0fb58b",
+      "text": "Bags. Whoosh is right.",
+      "timestamp": "2026-01-05T20:44:12.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xbf94f898f3d37d800ddc10e1b6df5e69d0e25564",
+      "text": "same thing",
+      "timestamp": "2026-01-05T20:38:41.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x698e92090aeeca4dc551f4165ecf766228ce6de4",
+      "text": "https://tenor.com/view/its-free-real-estate-bitcoin-gif-20690691",
+      "timestamp": "2026-01-05T20:28:12.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://tenor.com/view/its-free-real-estate-bitcoin-gif-20690691",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://media.tenor.com/OoR0psq8yjsAAAAM/its-free.gif",
+              "oembed": {
+                "html": "<iframe src=\"https://tenor.com/embed/20690691\" width=\"600\" height=\"400\" frameborder=\"0\"></iframe>",
+                "type": "video",
+                "width": 600,
+                "height": 400,
+                "method": "auto-discovery",
+                "version": "1.0",
+                "cache_age": "86400",
+                "author_url": "https://tenor.com/users/rabbinstein",
+                "author_name": "rabbinstein",
+                "provider_url": "https://tenor.com/",
+                "provider_name": "Tenor",
+                "thumbnail_url": "https://media.tenor.com/OoR0psq8yjsAAAAN/its-free.png",
+                "thumbnail_width": 220,
+                "thumbnail_height": 220
+              },
+              "ogDate": "2021-03-10T14:05:28.023Z",
+              "ogLogo": "https://tenor.com/assets/img/tenor-app-icon.png",
+              "ogType": "video.other",
+              "favicon": "/assets/img/favicon/favicon-16x16.png",
+              "ogImage": [
+                {
+                  "url": "https://media.tenor.com/OoR0psq8yjsAAAAM/its-free.gif",
+                  "type": "image/gif",
+                  "width": "220",
+                  "height": "220"
+                }
+              ],
+              "ogTitle": "Its Free GIF - Its Free Real - Discover & Share GIFs",
+              "ogVideo": [
+                {
+                  "url": "https://media.tenor.com/OoR0psq8yjsAAAPo/its-free.mp4",
+                  "type": "video/mp4",
+                  "width": "640",
+                  "height": "640"
+                },
+                {
+                  "url": "https://media.tenor.com/OoR0psq8yjsAAAPs/its-free.webm",
+                  "type": "video/webm",
+                  "width": "640",
+                  "height": "640"
+                }
+              ],
+              "ogLocale": "en",
+              "ogSiteName": "Tenor",
+              "ogDescription": "Click to view the GIF",
+              "ogVideoSecureURL": "https://media.tenor.com/OoR0psq8yjsAAAPs/its-free.webm"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xe0567485fa90178959139824ac694718ee0b3587",
+      "text": "This is an actual fact, Jack.",
+      "timestamp": "2026-01-05T18:50:09.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 352723,
+            "hash": "0xd22cfc80aa24b2ae5d4321c489fd967e0e743c80"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0xd22cfc80aa24b2ae5d4321c489fd967e0e743c80",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 352723,
+              "username": "retake",
+              "display_name": "Retake.tv",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/757b2b0e-95e7-4fa4-4d7a-4259c8855900/original",
+              "custody_address": "0x5698f1acdbd1bb0da4d412853f43c61a1373ccbf"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0xd22cfc80aa24b2ae5d4321c489fd967e0e743c80",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Any new Founder mode streamer who hits $20k volume in the next 24 hours - we’ll pay for your Dexscreener.\nFounder Mode 👨‍🍳",
+            "timestamp": "2026-01-05T18:49:03.000Z",
+            "embeds": [
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/bdba7bd6-ad66-41b2-25c1-9b0f59908700/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 522332,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 1197,
+                    "height_px": 1280
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xb990555cc757b962ee45c1c14bb74813491c039a",
+      "text": "gg",
+      "timestamp": "2026-01-05T17:51:06.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x14e52ae6c108341c48d75718e682644e0d1bd09c",
+      "text": "https://x.com/clanker_world/status/2008218592446398651?s=20\n\nyo.",
+      "timestamp": "2026-01-05T17:10:45.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://x.com/clanker_world/status/2008218592446398651?s=20",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "oembed": {
+                "url": "https://twitter.com/clanker_world/status/2008218592446398651",
+                "html": "<blockquote class=\"twitter-tweet\"><p lang=\"da\" dir=\"ltr\">Founder Mode 🧑‍🍳 <a href=\"https://t.co/AppjWhsVkC\">https://t.co/AppjWhsVkC</a></p>&mdash; clanker (@clanker_world) <a href=\"https://twitter.com/clanker_world/status/2008218592446398651?ref_src=twsrc%5Etfw\">January 5, 2026</a></blockquote>\n<script async src=\"https://platform.twitter.com/widgets.js\" charset=\"utf-8\"></script>\n\n",
+                "type": "rich",
+                "width": 550,
+                "height": null,
+                "method": "provider-api",
+                "version": "1.0",
+                "cache_age": "3153600000",
+                "author_url": "https://twitter.com/clanker_world",
+                "author_name": "clanker",
+                "provider_url": "https://twitter.com",
+                "provider_name": "Twitter"
+              },
+              "favicon": "//abs.twimg.com/favicons/twitter.3.ico",
+              "ogImage": [
+                {
+                  "url": "https://abs-0.twimg.com/emoji/v2/svg/26a0.svg",
+                  "type": "svg"
+                }
+              ],
+              "ogLocale": "en",
+              "ogSiteName": "X (formerly Twitter)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xee99c6d630e4f589c43296f76a1fb132833e8371",
+      "text": "I have that covered internally",
+      "timestamp": "2026-01-05T15:52:13.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x82b621bf7f2687c130fd145f3be9388a84038e68",
+      "text": "Hacking Comp BC why not.\n\nAll day today. Will deploy some games for the token as well to add utoolity bc why not\n\nhttps://x.com/_fathom_abyss_/status/2008200949379310032?s=20",
+      "timestamp": "2026-01-05T15:38:10.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 2
+      },
+      "embeds": [
+        {
+          "url": "https://x.com/_fathom_abyss_/status/2008200949379310032?s=20",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "oembed": {
+                "url": "https://twitter.com/_fathom_abyss_/status/2008200949379310032",
+                "html": "<blockquote class=\"twitter-tweet\"><p lang=\"en\" dir=\"ltr\">In the kitchen all day<a href=\"https://t.co/wpIbxX5Ngv\">https://t.co/wpIbxX5Ngv</a></p>&mdash; Fathom (@_fathom_abyss_) <a href=\"https://twitter.com/_fathom_abyss_/status/2008200949379310032?ref_src=twsrc%5Etfw\">January 5, 2026</a></blockquote>\n<script async src=\"https://platform.twitter.com/widgets.js\" charset=\"utf-8\"></script>\n\n",
+                "type": "rich",
+                "width": 550,
+                "height": null,
+                "method": "provider-api",
+                "version": "1.0",
+                "cache_age": "3153600000",
+                "author_url": "https://twitter.com/_fathom_abyss_",
+                "author_name": "Fathom",
+                "provider_url": "https://twitter.com",
+                "provider_name": "Twitter"
+              },
+              "favicon": "//abs.twimg.com/favicons/twitter.3.ico",
+              "ogImage": [
+                {
+                  "url": "https://abs-0.twimg.com/emoji/v2/svg/26a0.svg",
+                  "type": "svg"
+                }
+              ],
+              "ogLocale": "en",
+              "ogSiteName": "X (formerly Twitter)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xd0feff059e2d51f1a3f45bdc1668cb00971ec384",
+      "text": "Yes that's about to be channels, apps,\n\n\nThe future was yesterday",
+      "timestamp": "2026-01-05T15:34:55.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xf0b7758071dc2a0f0186c9386809fe3491a5244f",
+      "text": "I just wasted $20 to learn that claude also just blows smoke up your ass",
+      "timestamp": "2026-01-05T15:00:03.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 2
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/2afb74b6-fd4d-4338-450d-b965fbc5b200/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 135163,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 366,
+              "height_px": 388
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x59da68222ef6cbf31021943e22f1a691f9dc12af",
+      "text": "\"For those who did not sign up for the beta but have sideloaded it, you will have access to the QNS marketplace thereafter.\"\n\nSorry side-loaders, you can come too\n\nP.S. (Am sideloader)",
+      "timestamp": "2026-01-05T14:12:28.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 1325,
+            "hash": "0x2019a361634596ac97a2146904af1fa6a386735d"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x2019a361634596ac97a2146904af1fa6a386735d",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 1325,
+              "username": "cassie",
+              "display_name": "Cassie Heart",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/bd6674ef-bb40-42af-27d3-5efb420b7c00/original",
+              "custody_address": "0xd01b7167bb22262554049fb7cb207d3fb16c89bb"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x2019a361634596ac97a2146904af1fa6a386735d",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Quorum Enjoooyors:\n\nWe're going to roll out the Q Name Service today. For those who signed up for the beta originally, we will be sending out an email soon with a special invite code for you to claim a free QNS name. For those who did not sign up for the beta but have sideloaded it, you will have access to the QNS marketplace thereafter.\n\nThis is _very_ important to read, whether you're in either camp. QNS will have a marketplace where you can buy and sell names. The prices of unregistered names will be denominated in QUIL, $wQUIL, and USDC. The prices however are _not_ 1:1. For example, a name listed at 125 $wQUIL will be available at $100 USDC. You will need to do the math accordingly to determine which you would rather choose.\n\nHappy hunting.",
+            "timestamp": "2026-01-05T11:06:00.000Z",
+            "embeds": [],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xf7f9a0020c7b831518b648ab551eade244a3ef6a",
+      "text": "",
+      "timestamp": "2026-01-05T04:49:32.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 352723,
+            "hash": "0x428e80cc7dccf12891c1ebb8202181e9fa3513fe"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x428e80cc7dccf12891c1ebb8202181e9fa3513fe",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 352723,
+              "username": "retake",
+              "display_name": "Retake.tv",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/757b2b0e-95e7-4fa4-4d7a-4259c8855900/original",
+              "custody_address": "0x5698f1acdbd1bb0da4d412853f43c61a1373ccbf"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x428e80cc7dccf12891c1ebb8202181e9fa3513fe",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "You asked and we listened\n🧑‍🍳 Hackathon's deadline extended to Jan 15 12pm UTC\n🧑‍🍳 Option to switch existing streamer tokens to founder mode for hackathon (vested token is still 10%, newly created founder tokens are 30%)\n\nRegistrations now open\nforms.gle/DyYrEvGNZLA4w87XA",
+            "timestamp": "2026-01-05T04:37:49.000Z",
+            "embeds": [
+              {
+                "cast_id": {
+                  "fid": 352723,
+                  "hash": "0xdc508ba79463b8e0ee38e37ed3a198f47306bd2a"
+                },
+                "cast": {
+                  "object": "cast_dehydrated",
+                  "hash": "0xdc508ba79463b8e0ee38e37ed3a198f47306bd2a",
+                  "author": {
+                    "object": "user_dehydrated",
+                    "fid": 352723
+                  },
+                  "app": {
+                    "object": "user_dehydrated",
+                    "fid": 9152
+                  }
+                }
+              },
+              {
+                "url": "https://forms.gle/DyYrEvGNZLA4w87XA",
+                "metadata": {
+                  "content_type": "text/html;charset=utf-8",
+                  "content_length": null,
+                  "_status": "RESOLVED",
+                  "html": {
+                    "ogUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdX-stPolU0TzC1a1YyygGzjfVncxzeUrkz4F6Qh2q2sQkj9g/viewform?usp=send_form&usp=embed_facebook",
+                    "ogType": "article",
+                    "favicon": "https://ssl.gstatic.com/docs/spreadsheets/forms/favicon_qp2.png",
+                    "ogImage": [
+                      {
+                        "url": "https://lh5.googleusercontent.com/ulUSyYJ8a6zdAZ4pFotkeU0XIznwKKcoYFtpc_9hg_XDSBj9SdJc57xGgKMMHGfDVoqBow_xnC4Yde8=w1200-h630-p",
+                        "width": "200",
+                        "height": "200"
+                      }
+                    ],
+                    "ogTitle": "RETAKE.TV Founder Mode Hackathon - Team Registration",
+                    "ogLocale": "en",
+                    "ogSiteName": "Google Docs",
+                    "ogDescription": "Retake is rebuilding crypto streaming from the ground up.\n\nStreaming is the best way to connect with fans - no bullshit, no cuts or edits, just authentic conversations and live moments.\n\nWe believe streaming can be more than a one-time pump and dump. We’re betting on livestreams hosting the development and TGE of the next $100M crypto startups.\n\nIntroducing: Founder Mode - a hackathon on stream\n\nFounder Mode is about building real products in public, not speculating on streamers.\nWe want to see builders stream their entire journey, from idea to MVP, while using a token as the actual project token: to fund development, distribute access, and onboard early users.\n\n• Who: Builders and founders willing to build in public\n• What: Build live, launch your project, and use your token as the project token\n• When: January 3rd - 15th 12pm UTC live on Retake\n• Judges: @_proxystudio, @shawmakesmagic, and GodAgent\n• Prizes:\n1st place $1500\n2nd place $750\n3rd place $500\n+ a chance to receive investment from MogCapital\n\nFOUNDER MODE = ON 🧑‍🍳\n\nFill in this registration before Jan 15 2026 12pm UTC. You can make changes to the registration and the project details document until this deadline."
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x1560c60882c9e30b24c07134d14c62303f0ca94a",
+      "text": "iono",
+      "timestamp": "2026-01-05T04:19:06.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/3ab9a2bb-c11b-4e9a-499b-17ee820d1700/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 613209,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1024,
+              "height_px": 1536
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xa50bfbd08ceddf33c93302c968947b0f15cc479b",
+      "text": "mine was in a fight",
+      "timestamp": "2026-01-05T00:09:43.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26c14f35-ed92-4ab2-fd1b-0c992b23c300/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 18895,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 239,
+              "height_px": 220
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x223d336e9f1a98f9676accc4ebf243d024b57ddd",
+      "text": "I know that guy!\n\nLooks like I'm entering @retake and @playbabylon hackathon\n\nFathomtheabyss.xyz\n\nJust $Fathom what I could do",
+      "timestamp": "2026-01-04T22:35:51.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 3
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/82035d06-9332-4ba7-8982-033991170500/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 51829,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 2000,
+              "height_px": 648
+            }
+          }
+        },
+        {
+          "url": "https://Fathomtheabyss.xyz",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://fathom.ai",
+              "ogType": "website",
+              "favicon": "/favicon.ico?favicon.0b3bf435.ico",
+              "ogImage": [
+                {
+                  "alt": "Fathom - Autonomous Launch Controller",
+                  "url": "https://fathom.ai/og-image.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Fathom | Autonomous Launch Controller",
+              "ogLocale": "en_US",
+              "ogSiteName": "Fathom",
+              "ogDescription": "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x586325eab440e365d95b922efc1f9a4d41ae0cb1",
+      "text": "https://fathomtheabyss.xyz/en/docs\n\nhere you go",
+      "timestamp": "2026-01-04T22:31:58.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://fathomtheabyss.xyz/en/docs",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://fathom.ai",
+              "ogType": "website",
+              "favicon": "/favicon.ico?favicon.0b3bf435.ico",
+              "ogImage": [
+                {
+                  "alt": "Fathom - Autonomous Launch Controller",
+                  "url": "https://fathom.ai/og-image.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Fathom | Autonomous Launch Controller",
+              "ogLocale": "en_US",
+              "ogSiteName": "Fathom",
+              "ogDescription": "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x6386839824b923884bbf2cc2969316b4d03a9be9",
+      "text": "https://farcaster.xyz/cassie/0x1f97317d\n\nit isn't secret",
+      "timestamp": "2026-01-04T22:29:43.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 1325,
+            "hash": "0x1f97317db928a1fdea28568d5be5bf2acc49573d"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x1f97317db928a1fdea28568d5be5bf2acc49573d",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 1325,
+              "username": "cassie",
+              "display_name": "Cassie Heart",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/bd6674ef-bb40-42af-27d3-5efb420b7c00/original",
+              "custody_address": "0xd01b7167bb22262554049fb7cb207d3fb16c89bb"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x1f97317db928a1fdea28568d5be5bf2acc49573d",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "QM, for those testing Quorum Messenger on Android:\nCheck the play store for an updated version (may take an hour to appear)\nThose sideloading the apk: https://releases.quilibrium.com/qm-2.1.0-11.apk\n\nFor iOS: no update required, you'll see a blue sparkle icon in the bottom of the app in about an hour. Tap it to install the update.",
+            "timestamp": "2026-01-03T23:49:42.000Z",
+            "embeds": [
+              {
+                "url": "https://releases.quilibrium.com/qm-2.1.0-11.apk",
+                "metadata": {
+                  "_status": "PENDING"
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xbc8be702724128d8e4c2936685362ddbb37150bd",
+      "text": "I use anti-gravity alot as well, I usually have both open",
+      "timestamp": "2026-01-04T21:59:27.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xcc405179765c700847f2fb357a382fcb20f4767e",
+      "text": "cursor got worsor",
+      "timestamp": "2026-01-04T21:53:06.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/b2a0d897-cc3c-45cf-e6b0-252e1226c700/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 23453,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 541,
+              "height_px": 143
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x646d0faf03c071e947e114259d46a026fc2e3ecf",
+      "text": "\"just a messaging app\"",
+      "timestamp": "2026-01-04T21:49:53.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xbadffe244b3e4c0a181bed841477700cb02329b2",
+      "text": "RAM is an issue",
+      "timestamp": "2026-01-04T21:46:19.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 2
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x8fe98584172791e5bb24da270a370b7cd7aca10a",
+      "text": "ooo, fuck hol on",
+      "timestamp": "2026-01-04T21:00:45.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xec01c89a1a8463c8dbcbf11e4c024318f5e00bd0",
+      "text": "http://fathomtheabyss.xyz/en/docs  might interest you",
+      "timestamp": "2026-01-04T20:59:23.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "http://fathomtheabyss.xyz/en/docs",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://fathom.ai",
+              "ogType": "website",
+              "favicon": "/favicon.ico?favicon.0b3bf435.ico",
+              "ogImage": [
+                {
+                  "alt": "Fathom - Autonomous Launch Controller",
+                  "url": "https://fathom.ai/og-image.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Fathom | Autonomous Launch Controller",
+              "ogLocale": "en_US",
+              "ogSiteName": "Fathom",
+              "ogDescription": "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x0fa5ce45bddc37e0c9fe4ae1552d2087b49ca505",
+      "text": "An evil, evil agent",
+      "timestamp": "2026-01-04T20:10:19.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xe64d47275b74bbe284bf70c15d7b8886516eb93a",
+      "text": "https://retake.tv/ionoi.eth\n\n@swim \n\nfathomtheabyss.xyz\n\n👀",
+      "timestamp": "2026-01-04T19:04:19.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://retake.tv/ionoi.eth",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://retake.tv/ionoi.eth",
+              "ogType": "website",
+              "ogImage": [
+                {
+                  "alt": "dutch is live, join now, watch, connect and trade.",
+                  "url": "https://retaketvlivekit.s3.eu-central-1.amazonaws.com/691f7eef411ee5a8db8e2568/cover_d15bc6c95b7a58639ba66eb151ef32df67c7a21e00761d21f52b23a7b4afaaec.jpg",
+                  "type": "image/jpeg",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "dutch — Live & Tokenized (Ticker IONOI.ETH)",
+              "ogDescription": "dutch is live, join now, watch, connect and trade.",
+              "fcFrame": {
+                "button": {
+                  "title": "Watch Livestream",
+                  "action": {
+                    "url": "https://retake.tv/livemobile/ionoi.eth/",
+                    "name": "Retake.TV",
+                    "type": "launch_frame",
+                    "splashImageUrl": "https://retake.tv/framesplash.png",
+                    "splashBackgroundColor": "#FFFFFF"
+                  }
+                },
+                "version": "next",
+                "imageUrl": "https://retaketvlivekit.s3.eu-central-1.amazonaws.com/691f7eef411ee5a8db8e2568/cover_d15bc6c95b7a58639ba66eb151ef32df67c7a21e00761d21f52b23a7b4afaaec.jpg"
+              }
+            },
+            "frame": {
+              "version": "next",
+              "title": "Watch Livestream",
+              "image": "https://retaketvlivekit.s3.eu-central-1.amazonaws.com/691f7eef411ee5a8db8e2568/cover_d15bc6c95b7a58639ba66eb151ef32df67c7a21e00761d21f52b23a7b4afaaec.jpg",
+              "frames_url": "https://retake.tv/ionoi.eth",
+              "author": {
+                "object": "user_dehydrated",
+                "fid": 352723,
+                "username": "retake",
+                "display_name": "Retake.tv",
+                "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/757b2b0e-95e7-4fa4-4d7a-4259c8855900/original",
+                "custody_address": "0x5698f1acdbd1bb0da4d412853f43c61a1373ccbf"
+              },
+              "manifest": {
+                "account_association": {
+                  "header": "eyJmaWQiOjM1MjcyMywidHlwZSI6ImF1dGgiLCJrZXkiOiIweEUzNTFFZGIzOGZGZjYxMDRFNDI5NTZDQjJDMTY3N0I4Qjk5MjQyZGEifQ",
+                  "payload": "eyJkb21haW4iOiJyZXRha2UudHYifQ",
+                  "signature": "kLbMOH9TjysJPbJwfIjOlP1Q+M3pXsU91Vf8wxgqb+l3UB2zMK5OBSs4uboXiQEvI1Ry6iSXj8MKBIlXcmSaRhs="
+                },
+                "frame": {
+                  "version": "1",
+                  "name": "Retake.TV",
+                  "home_url": "https://retake.tv",
+                  "icon_url": "https://retake.tv/retake.png",
+                  "image_url": "https://retake.tv/retake.png",
+                  "button_title": "Open",
+                  "splash_image_url": "https://retake.tv/framesplash.png",
+                  "splash_background_color": "#FFFFFF",
+                  "webhook_url": "https://retake.tv/api/webhook/frame",
+                  "subtitle": "Livestreaming Playground",
+                  "description": "Go live, get tipped in any token, attach tokens to your stream and earn from trades—or launch your own token live. Plus Rita, your AI cohost. She’s… something else.",
+                  "screenshot_urls": [
+                    "https://retake.tv/screenshot_one.png",
+                    "https://retake.tv/screenshot_two.png",
+                    "https://retake.tv/screenshot_three.png"
+                  ],
+                  "primary_category": "social",
+                  "tags": [
+                    "social",
+                    "streaming",
+                    "livestream",
+                    "stream"
+                  ],
+                  "hero_image_url": "https://retake.tv/hero.png",
+                  "tagline": "Livestreaming Playground",
+                  "og_title": "Retake.TV",
+                  "og_description": "Retake.tv - Livestreaming Playground"
+                },
+                "miniapp": {
+                  "version": "1",
+                  "name": "Retake.TV",
+                  "home_url": "https://retake.tv",
+                  "icon_url": "https://retake.tv/retake.png",
+                  "image_url": "https://retake.tv/retake.png",
+                  "button_title": "Open",
+                  "splash_image_url": "https://retake.tv/framesplash.png",
+                  "splash_background_color": "#FFFFFF",
+                  "webhook_url": "https://retake.tv/api/webhook/frame",
+                  "subtitle": "Livestreaming Playground",
+                  "description": "Go live, get tipped in any token, attach tokens to your stream and earn from trades—or launch your own token live. Plus Rita, your AI cohost. She’s… something else.",
+                  "screenshot_urls": [
+                    "https://retake.tv/screenshot_one.png",
+                    "https://retake.tv/screenshot_two.png",
+                    "https://retake.tv/screenshot_three.png"
+                  ],
+                  "primary_category": "social",
+                  "tags": [
+                    "social",
+                    "streaming",
+                    "livestream",
+                    "stream"
+                  ],
+                  "hero_image_url": "https://retake.tv/hero.png",
+                  "tagline": "Livestreaming Playground",
+                  "og_title": "Retake.TV",
+                  "og_description": "Retake.tv - Livestreaming Playground"
+                }
+              }
+            }
+          }
+        },
+        {
+          "url": "https://fathomtheabyss.xyz",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://fathom.ai",
+              "ogType": "website",
+              "favicon": "/favicon.ico?favicon.0b3bf435.ico",
+              "ogImage": [
+                {
+                  "alt": "Fathom - Autonomous Launch Controller",
+                  "url": "https://fathom.ai/og-image.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Fathom | Autonomous Launch Controller",
+              "ogLocale": "en_US",
+              "ogSiteName": "Fathom",
+              "ogDescription": "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x16b79e06a869f0813b0083e2e96d29ae7d45bbf5",
+      "text": "I get closer to like https://youtu.be/zhl-Cs1-sG4?si=L9-5-DomkfHd52cM\n\n\nDon't tell my therapist",
+      "timestamp": "2026-01-04T13:08:59.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://youtu.be/zhl-Cs1-sG4?si=L9-5-DomkfHd52cM",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "undefined",
+              "oembed": {
+                "html": "<iframe width=\"200\" height=\"113\" src=\"https://www.youtube.com/embed/zhl-Cs1-sG4?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen title=\"Daft Punk - Giorgio by Moroder (Official Audio)\"></iframe>",
+                "type": "video",
+                "title": "Daft Punk - Giorgio by Moroder (Official Audio)",
+                "width": 200,
+                "height": 113,
+                "method": "provider-api",
+                "version": "1.0",
+                "author_url": "https://www.youtube.com/@DaftPunkVEVO",
+                "author_name": "DaftPunkVEVO",
+                "provider_url": "https://www.youtube.com/",
+                "provider_name": "YouTube",
+                "thumbnail_url": "https://i.ytimg.com/vi/zhl-Cs1-sG4/hqdefault.jpg",
+                "thumbnail_width": 480,
+                "thumbnail_height": 360
+              },
+              "favicon": "https://www.youtube.com/s/desktop/aaaab8bf/img/favicon.ico",
+              "ogTitle": " - YouTube",
+              "ogLocale": "en",
+              "ogDescription": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xa7c283aa2ad86aafd6f2f461bf35fb4aa80f61c4",
+      "text": "I can't get the music IN my head, OUT. Also they tell me it can't write itself. 🤦‍♀️",
+      "timestamp": "2026-01-04T13:05:39.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xf39d363afa6078452f71a15b876a9ae2508aad59",
+      "text": "Okyay I just liked something on qm, well I qm'd it, and Zerion noticed I sent 0.01c\n\nWhich means someone's something just did it. There's no wallet here. It's over there.\n\nWowowo",
+      "timestamp": "2026-01-04T13:03:20.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x171fdf08f2e9ea830213e777d2dd5cce212b4dcc",
+      "text": "Sometimes I can't walk and chew bubblegum",
+      "timestamp": "2026-01-04T02:47:15.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xf2a846b39798b7ec50ea09efea9948d69cac2e08",
+      "text": "WahWahWeeWah",
+      "timestamp": "2026-01-04T00:48:03.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x1043207243e9068a6ed2f527b51bcac93cca90fe",
+      "text": "Initial impression of quorum mobile .apk\n\nQR linked my Farcaster, bam, insta work. \n\nAndroid apps always hurt in nav, some lower menu nav doesn't work but then.\n\nI've rarely seen video load as quickly, this was a thumb fumble, in feed. That stream and then entire webpage was rendered and loaded on my phone. On a thing in a thing.\n\nMeanwhile miniapps would still be waiting for ready() to be called.\n\n\nThis shit is blazing fast",
+      "timestamp": "2026-01-04T00:09:16.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/08cadbd0-0f22-4a0f-eb8a-8ad12a5d0600/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 185438,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 899,
+              "height_px": 2000
+            }
+          }
+        },
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/44c2e83f-7954-4599-d95d-947a11327d00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 145615,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 899,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x0128da3cb35a69235b1bb815dc99a4eccac0c212",
+      "text": "Side load was puurhhhhhhretty easy brah",
+      "timestamp": "2026-01-04T00:04:43.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x33402f5269e5e8207fbe085e4316cf43b0dc72c5",
+      "text": ".apk Quorum Messenger posting\n\n👌🏼\n\n11/10 @cassie",
+      "timestamp": "2026-01-04T00:01:43.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 2
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xe2ce30c72bd4c23376b5faaaf1bf57e177170e41",
+      "text": "",
+      "timestamp": "2026-01-03T17:23:31.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/c7ddecbe-33cc-42f0-70e2-e473a0a58a00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 13155,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 210,
+              "height_px": 98
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x47583b008373db61c287de8fba060011119b3f68",
+      "text": "This",
+      "timestamp": "2026-01-03T16:57:56.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 4163,
+            "hash": "0x1b6fad2bd25c6ea37ca87974684de5e07a527db1"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x1b6fad2bd25c6ea37ca87974684de5e07a527db1",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 4163,
+              "username": "kmacb.eth",
+              "display_name": "KMac",
+              "pfp_url": "https://images.colorino.site/cc214ccf3914a741130fbae423610b69406f9c7052751bd24bd0703e6d604686.png",
+              "custody_address": "0x85f9886c48b17b534f3a64f2460dd9c04ab9a236"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x1b6fad2bd25c6ea37ca87974684de5e07a527db1",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Massive",
+            "timestamp": "2026-01-03T16:31:54.000Z",
+            "embeds": [
+              {
+                "cast_id": {
+                  "fid": 1325,
+                  "hash": "0x98cb61cabec7e4d2391006f7acfeea0cb7c0385e"
+                },
+                "cast": {
+                  "object": "cast_dehydrated",
+                  "hash": "0x98cb61cabec7e4d2391006f7acfeea0cb7c0385e",
+                  "author": {
+                    "object": "user_dehydrated",
+                    "fid": 1325
+                  },
+                  "app": {
+                    "object": "user_dehydrated",
+                    "fid": 9152
+                  }
+                }
+              },
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/d5c455b0-8e30-420d-2aa6-0be16ceebe00/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 95216,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 2000,
+                    "height_px": 814
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xe8aa9f1e333f8ba8c92de7a0674bea61fd114f8f",
+      "text": "please don't spoil my day I'm miles away and after all\nI'm only sleeping",
+      "timestamp": "2026-01-03T16:04:26.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x48d197444e58845ecbf8584d798d1e9544bcaeb1",
+      "text": "I don't understand what they did wrong after 20 years of not fucking on LSD",
+      "timestamp": "2026-01-03T15:33:32.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xdc3cc55f1f080e1d93325aba4544cf2a5787e2fd",
+      "text": "🫡",
+      "timestamp": "2026-01-03T13:49:55.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "zoraCoin://0xcd2b6d1d9b2432658b09b8d0fe52b2d407434ee1",
+          "metadata": {
+            "_status": "PENDING"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x4eb8c838f0c61f9656b43546fb983a76db1f7533",
+      "text": "Yes.",
+      "timestamp": "2026-01-02T16:07:56.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xe6f6e6911beea5110c31bc97e55a629b1e16081e",
+      "text": "allright I'll work on it tomorrow, i turned harpoon off becuase it's MURDERING me on credits ATM i have to throttle it by about 10000%",
+      "timestamp": "2026-01-02T01:05:37.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x67a41e80f36415af60756636a9372fef68dc6472",
+      "text": "😆",
+      "timestamp": "2026-01-02T00:59:28.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x352f6e53f59824b7ab2ded4c92963bdb891efdce",
+      "text": "yessir\n\nsee\n\nharpoon.bushleague.xyz\n\n🤣\n\nis it legal to copy paste you own work?",
+      "timestamp": "2026-01-02T00:44:57.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://harpoon.bushleague.xyz",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://harpoon.bushleague.xyz/",
+              "ogType": "website",
+              "favicon": "/icon?f8dca6b33db1ee64",
+              "ogImage": [
+                {
+                  "alt": "Harpoon Surveillance",
+                  "url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Harpoon",
+              "ogLocale": "en_US",
+              "ogSiteName": "Harpoon",
+              "ogDescription": "Tactical Farcaster Wallet Surveillance",
+              "fcFrame": {
+                "button": {
+                  "title": "🎯 Launch Harpoon",
+                  "action": {
+                    "url": "https://harpoon.bushleague.xyz",
+                    "name": "Harpoon",
+                    "type": "launch_frame",
+                    "splashImageUrl": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                    "splashBackgroundColor": "#050505"
+                  }
+                },
+                "version": "1",
+                "imageUrl": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png"
+              }
+            },
+            "frame": {
+              "version": "1",
+              "title": "🎯 Launch Harpoon",
+              "image": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+              "frames_url": "https://harpoon.bushleague.xyz/",
+              "author": {
+                "object": "user_dehydrated",
+                "fid": 474867,
+                "username": "ionoi.eth",
+                "display_name": "dutch",
+                "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+                "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+              },
+              "manifest": {
+                "account_association": {
+                  "header": "eyJmaWQiOjQ3NDg2NywidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweGQ1OUIyOUNEZGM4NGZjNTNDNzM3NjIzOEUzRjE2QUMzMTI1MTZDNTYifQ",
+                  "payload": "eyJkb21haW4iOiJoYXJwb29uLmJ1c2hsZWFndWUueHl6In0",
+                  "signature": "SLcB4pB35apsWQvVURaKo0H5/gTHkmUSReXX1caEaUcCOzx3ikdNksxg2eQ59/a0ui2TBrBtdWrJl/MaUyxpThw="
+                },
+                "frame": {
+                  "version": "1",
+                  "name": "Harpoon",
+                  "home_url": "https://harpoon.bushleague.xyz",
+                  "icon_url": "https://harpoon.bushleague.xyz/harpoon.png",
+                  "splash_image_url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "splash_background_color": "#050505",
+                  "webhook_url": "https://harpoon.bushleague.xyz/api/webhook",
+                  "description": "Tactical Farcaster Wallet Surveillance"
+                },
+                "miniapp": {
+                  "version": "1",
+                  "name": "Harpoon",
+                  "home_url": "https://harpoon.bushleague.xyz",
+                  "icon_url": "https://harpoon.bushleague.xyz/harpoon.png",
+                  "splash_image_url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "splash_background_color": "#050505",
+                  "webhook_url": "https://harpoon.bushleague.xyz/api/webhook",
+                  "description": "Tactical Farcaster Wallet Surveillance"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x73a95f41defb7a30c9383e36cf1ef652dd1d3876",
+      "text": "i have to build, test, and deploy the vault contract for equal shares if people want to add to the ape wallet, becuase duhh\n\nand test it, make sure its working, I'll give it 5 bucks and once its copy trading correctly I'll let you know and open the vault. :) \n\nEz peasy lemon squeezy",
+      "timestamp": "2026-01-02T00:40:46.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x8f5435458b028a1fa6badedd80ac702f854d181f",
+      "text": "",
+      "timestamp": "2026-01-02T00:39:13.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/7bbcd7dc-2d85-4658-876e-d2e6a8a6ff00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 238678,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1474,
+              "height_px": 769
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x72aa3bd1f61da3e458de9da8781f24bd39d7abf3",
+      "text": "http://drown.bushleague.xyz/\n\nyea, its real",
+      "timestamp": "2026-01-02T00:35:26.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "http://drown.bushleague.xyz/",
+          "metadata": {
+            "content_type": "text/html",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogTitle": "CopyVault MiniApp",
+              "ogLocale": "en"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xa73631c5ae2333cfa9a489e66e4f67858095e3af",
+      "text": "@swim  repo tonight ser\n\npick some colors and send me some imageas lol",
+      "timestamp": "2026-01-02T00:08:38.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/affdeb55-d9aa-4d0b-c59c-550379a47900/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 447883,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1325,
+              "height_px": 1069
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xec916aed6d7485d01f0e7e5819f9c7aa37e60520",
+      "text": "I'm out of money to pay alchemy but I'll get it built by tomorrow, should cost about $5 a month",
+      "timestamp": "2026-01-01T23:26:35.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x91c9f4989ba881fb1b09955a403a6965fc3ab729",
+      "text": "https://youtube.com/shorts/1bA43ZtUb-8?si=HkYFxuOxcdTnVpGu",
+      "timestamp": "2026-01-01T23:00:07.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://youtube.com/shorts/1bA43ZtUb-8?si=HkYFxuOxcdTnVpGu",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "undefined",
+              "oembed": {
+                "html": "<iframe width=\"113\" height=\"200\" src=\"https://www.youtube.com/embed/1bA43ZtUb-8?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen title=\"Arnold Schwarzenegger - Somebody That I Used To Know - GOTYE #arnoldschwarzenegger #meme #aura\"></iframe>",
+                "type": "video",
+                "title": "Arnold Schwarzenegger - Somebody That I Used To Know - GOTYE #arnoldschwarzenegger #meme #aura",
+                "width": 113,
+                "height": 200,
+                "method": "provider-api",
+                "version": "1.0",
+                "author_url": "https://www.youtube.com/@MemeDot135",
+                "author_name": "MemeDot",
+                "provider_url": "https://www.youtube.com/",
+                "provider_name": "YouTube",
+                "thumbnail_url": "https://i.ytimg.com/vi/1bA43ZtUb-8/hq2.jpg",
+                "thumbnail_width": 480,
+                "thumbnail_height": 360
+              },
+              "favicon": "https://www.youtube.com/s/desktop/a3c20ab4/img/favicon.ico",
+              "ogTitle": " - YouTube",
+              "ogLocale": "en",
+              "ogDescription": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x6bf6d10e6beea27faa460e3a1dc29443eb8e2fbd",
+      "text": "I actually seriously do have notes to copy trade you but randomly sell 3-5 days later than you.\n\nDon't stop doing what you're doing \n\nI'll make sure it kicks back something",
+      "timestamp": "2026-01-01T22:28:53.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x1c3164dcef8653c35aaca0c708d4904bde99ee06",
+      "text": "iono what that is like",
+      "timestamp": "2026-01-01T22:25:26.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xa8ca7696cabbc916c6ba8b91aca1405c943114ea",
+      "text": "Few people deserve this more than you after your Christmas through December debacle \n\n\nStart acting like an adult\n\nI hear you can dish it out but you can't take it",
+      "timestamp": "2026-01-01T22:10:11.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/8b5660d0-31d5-4c08-4b98-2d0512795f00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 93109,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 2000,
+              "height_px": 739
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x712dcdd58b4e7a87fb51d70bee169e554e880c39",
+      "text": "https://farcaster.xyz/ionoi.eth/0x773c9e60\n\n18 hours ago\n\nYou were 14 hours late\n\nI'm some dumb shit \n\nWhat's your excuse?",
+      "timestamp": "2026-01-01T22:07:39.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 474867,
+            "hash": "0x773c9e60c9a265e512bee4ffc89f3782d427810c"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x773c9e60c9a265e512bee4ffc89f3782d427810c",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 474867,
+              "username": "ionoi.eth",
+              "display_name": "dutch",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+              "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x773c9e60c9a265e512bee4ffc89f3782d427810c",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "@dish @clanker been down for at least 14 hours and up to 22 now.\n\n@clanker when you wake up, coin the token in the quoted cast and also this one\n\n\nThe ticker is idontknow\nAnd the name is iono\n\nVest the maximum amount for the longest time",
+            "timestamp": "2026-01-01T03:33:41.000Z",
+            "embeds": [
+              {
+                "cast_id": {
+                  "fid": 474867,
+                  "hash": "0xd7cf313db6e855da4c0fcd445074ed8d6af85a4a"
+                },
+                "cast": {
+                  "object": "cast_dehydrated",
+                  "hash": "0xd7cf313db6e855da4c0fcd445074ed8d6af85a4a",
+                  "author": {
+                    "object": "user_dehydrated",
+                    "fid": 474867
+                  },
+                  "app": {
+                    "object": "user_dehydrated",
+                    "fid": 9152
+                  }
+                }
+              },
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/8d06a617-9133-46e1-cc32-db4777ded700/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 578112,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 1500,
+                    "height_px": 2000
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x79353aae3f0b9400469c6d35e76042b649bc63db",
+      "text": "Perfect.",
+      "timestamp": "2026-01-01T17:16:08.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 474867,
+            "hash": "0x5aecaaac0bdaf7af7817eacd0237e9b364498b69"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x5aecaaac0bdaf7af7817eacd0237e9b364498b69",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 474867,
+              "username": "ionoi.eth",
+              "display_name": "dutch",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+              "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x5aecaaac0bdaf7af7817eacd0237e9b364498b69",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Stranger Things.\n\nIt is finished, and I was moved from beginning to end.",
+            "timestamp": "2026-01-01T16:35:44.000Z",
+            "embeds": [],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x5aecaaac0bdaf7af7817eacd0237e9b364498b69",
+      "text": "Stranger Things.\n\nIt is finished, and I was moved from beginning to end.",
+      "timestamp": "2026-01-01T16:35:44.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x1a899caf781c12ff7b61faa028647fc9b30ee89e",
+      "text": "Happy New Year",
+      "timestamp": "2026-01-01T05:21:54.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x992c4b39b56caf987477ebe00f428440373d9931",
+      "text": "https://imgur.com/gallery/let-me-gif-BgN3XcN",
+      "timestamp": "2026-01-01T04:31:49.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imgur.com/gallery/let-me-gif-BgN3XcN",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://i.imgur.com/xmSf5Zg.gif?noredirect",
+              "ogDate": "2019-04-13",
+              "ogType": "video.other",
+              "favicon": "//s.imgur.com/images/favicon.png",
+              "ogImage": [
+                {
+                  "url": "https://i.imgur.com/xmSf5Zg.gif?noredirect",
+                  "type": "gif",
+                  "width": "640",
+                  "height": "360"
+                }
+              ],
+              "ogTitle": "Let me in gif",
+              "ogLocale": "en",
+              "ogSiteName": "Imgur",
+              "ogDescription": "Discover the magic of the internet at Imgur, a community powered entertainment destination. Lift your spirits with funny jokes, trending memes, entertaining gifs, inspiring stories, viral videos, and so much more from users like Impossibruu."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x773c9e60c9a265e512bee4ffc89f3782d427810c",
+      "text": "@dish @clanker been down for at least 14 hours and up to 22 now.\n\n@clanker when you wake up, coin the token in the quoted cast and also this one\n\n\nThe ticker is idontknow\nAnd the name is iono\n\nVest the maximum amount for the longest time",
+      "timestamp": "2026-01-01T03:33:41.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 474867,
+            "hash": "0xd7cf313db6e855da4c0fcd445074ed8d6af85a4a"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0xd7cf313db6e855da4c0fcd445074ed8d6af85a4a",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 474867,
+              "username": "ionoi.eth",
+              "display_name": "dutch",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+              "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0xd7cf313db6e855da4c0fcd445074ed8d6af85a4a",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "In honor of grifters and high level accounts\nI am launching a privacy app\n\n@clanker please launch a token named 'Accountless' ticker TMRW with the below image.\n\n'We promise to make promises about tomorrow' - That's our motto",
+            "timestamp": "2025-12-31T13:22:32.000Z",
+            "embeds": [
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/6d5d9030-bb74-452d-5a22-7364d7972c00/original",
+                "metadata": {
+                  "content_type": "image/jpeg",
+                  "content_length": 153940,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 2000,
+                    "height_px": 1091
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        },
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/8d06a617-9133-46e1-cc32-db4777ded700/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 578112,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1500,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x72811944a516979c7bf315c71c58595ecc68aa45",
+      "text": "In other news\nThe sun is hot\nAnd\nThe ocean is wet",
+      "timestamp": "2026-01-01T03:28:08.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x6e39a94cda2154e9d17e705a5f93cb387181f3ac",
+      "text": "",
+      "timestamp": "2026-01-01T02:33:08.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/871c40b9-2e4a-4a83-b9fe-7c4587174d00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 101526,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 2000,
+              "height_px": 1778
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x846cc041745d69ff62d46ad3262bb2dc546acfe0",
+      "text": "Pew\nPew pew",
+      "timestamp": "2026-01-01T02:22:46.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/e22ea36f-0e3b-4365-4a94-1c41e7846100/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 423447,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1514,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x1850fc023dc3ac3afe01f0ff1ec96c3d124606c1",
+      "text": "How quickly things change",
+      "timestamp": "2026-01-01T02:01:21.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x5cc1286456543015ccc5b82f2716a962b15d47c8",
+      "text": "$wQUIL! \n\n2026",
+      "timestamp": "2026-01-01T01:51:22.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/45569e6f-2fed-4a8d-9830-873b13a5ab00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 113599,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 2000,
+              "height_px": 1255
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x008de6dd1486477ed6bc0687e9985d7d9ae13974",
+      "text": "🤌🏼🥳",
+      "timestamp": "2026-01-01T01:46:31.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 1325,
+            "hash": "0x8f0a64b656815618d559306a2dc17d2127a4acd3"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x8f0a64b656815618d559306a2dc17d2127a4acd3",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 1325,
+              "username": "cassie",
+              "display_name": "Cassie Heart",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/bd6674ef-bb40-42af-27d3-5efb420b7c00/original",
+              "custody_address": "0xd01b7167bb22262554049fb7cb207d3fb16c89bb"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x8f0a64b656815618d559306a2dc17d2127a4acd3",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "For folks who have already sent their info for invites, links will be going out to you as soon as the relevant platform (Google Play Beta, Testflight) lets you through. For those who haven't yet – don't fret! We're going to ramp up access to as much as they'll let us, and otherwise we'll be heading towards regular app stores not long after.",
+            "timestamp": "2026-01-01T01:44:16.000Z",
+            "embeds": [
+              {
+                "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/1b8dcb26-3874-448a-2f63-d2218d323800/original",
+                "metadata": {
+                  "content_type": "image/gif",
+                  "content_length": 1842374,
+                  "_status": "RESOLVED",
+                  "image": {
+                    "width_px": 480,
+                    "height_px": 270
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xd385a256b8f90d514e577f6a656ec1fe48a3190c",
+      "text": "Nobody brought me Adderall either",
+      "timestamp": "2026-01-01T01:37:37.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xf1b49db860f55cfc9449542b732212106b534edc",
+      "text": "Missed the beta invite but this project has the most potential in my eyes.",
+      "timestamp": "2026-01-01T01:35:33.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "cast_id": {
+            "fid": 1325,
+            "hash": "0x2c8bf3cf26024e866196cad2ab4506096f109c2b"
+          },
+          "cast": {
+            "object": "cast_embedded",
+            "hash": "0x2c8bf3cf26024e866196cad2ab4506096f109c2b",
+            "author": {
+              "object": "user_dehydrated",
+              "fid": 1325,
+              "username": "cassie",
+              "display_name": "Cassie Heart",
+              "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/bd6674ef-bb40-42af-27d3-5efb420b7c00/original",
+              "custody_address": "0xd01b7167bb22262554049fb7cb207d3fb16c89bb"
+            },
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152,
+              "username": "warpcast",
+              "display_name": "Warpcast",
+              "pfp_url": "https://i.imgur.com/3d6fFAI.png",
+              "custody_address": "0x02ef790dd7993a35fd847c053eddae940d055596"
+            },
+            "thread_hash": "0x2c8bf3cf26024e866196cad2ab4506096f109c2b",
+            "parent_hash": null,
+            "parent_url": null,
+            "root_parent_url": null,
+            "parent_author": {
+              "fid": null
+            },
+            "text": "Happy new year!\n\n2025 has been one hell of a year to dig deep and throw everything at building. And that I did.\n\nSo we started things off today by starting the rollout of invites to the Quorum Mobile beta. \n\nhttps://farcaster.xyz/cassie/0x9dc92c9a",
+            "timestamp": "2026-01-01T01:33:25.000Z",
+            "embeds": [
+              {
+                "cast_id": {
+                  "fid": 1325,
+                  "hash": "0x9dc92c9a4b289fef7ee0b06fe3c259b1ce31dc18"
+                },
+                "cast": {
+                  "object": "cast_dehydrated",
+                  "hash": "0x9dc92c9a4b289fef7ee0b06fe3c259b1ce31dc18",
+                  "author": {
+                    "object": "user_dehydrated",
+                    "fid": 1325
+                  },
+                  "app": {
+                    "object": "user_dehydrated",
+                    "fid": 9152
+                  }
+                }
+              }
+            ],
+            "channel": null
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x828d35e19a7f88595c7422446fad15f43d4dca6e",
+      "text": "Happy New Year\n\nMay you bury all your enemies",
+      "timestamp": "2026-01-01T01:09:18.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x79475a309f62894e64e6acf8985b8a21f24f3643",
+      "text": "3yoqxSJ3Vtu9n3yYV24N9tuZV1K4MHJTMKmt3H1Hbonk",
+      "timestamp": "2026-01-01T01:06:10.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://farcaster.xyz/~/ca/3yoqxSJ3Vtu9n3yYV24N9tuZV1K4MHJTMKmt3H1Hbonk",
+          "metadata": {
+            "_status": "PENDING"
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x205cdc6fd061a47fecca44b7e1418f1797e3abaf",
+      "text": "Catch a falling knife",
+      "timestamp": "2026-01-01T01:04:38.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/e43b79f7-f31b-4851-cc73-a164b4ddcc00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 48708,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1943,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xd7f0298ce6400abb928c57736e096cd307e2e453",
+      "text": "For this last stunt\n\nI'd like to thank\n\n*Checks notes*\n\nME!",
+      "timestamp": "2026-01-01T00:01:18.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x1d5c9b09815d77f7a4dc7bc754789cf1dd752bc9",
+      "text": "You idiots bought him that terrible suit",
+      "timestamp": "2025-12-31T23:28:08.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/35403474-fa81-42b5-9c1d-ba56cb78fe00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 92975,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 899,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x43360f5b4e750ad1ea9ccf91441bf4418e4899b2",
+      "text": "My heavy Carhartt winter jacket is only appropriate for under 10°, outside ALL day.\n\nOtherwise it is too much.\n\nAlmost bulletproof.",
+      "timestamp": "2025-12-31T22:26:11.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x4e0b0bed31ec82826d0149f08d4cf33e2a00449d",
+      "text": "Ohhh dude I already left the house I said\n\n\"I guess God wants me to freeball it today\"\n\nAnd then I stopped and bought a two pack of Carhartt insulated at the gas station because \n\n America !!!\n\nSnug, toasty, and on my way",
+      "timestamp": "2025-12-31T22:09:34.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xe720d1f6764cd10bff9e66d3042ee3078f3f3ab2",
+      "text": "If it wasn't for bad luck I wouldn't have any luck at all.\n\n100% true.\n\nI'm not that creative",
+      "timestamp": "2025-12-31T22:02:34.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xab136440b4f0634f0acd5229a90c81cbae7d728a",
+      "text": "I didn't say impossible \n\nIt just seems like God doesn't want me to freeball it",
+      "timestamp": "2025-12-31T21:51:51.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 1
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x38a65c7d8051f12c4ce62ced984adf13fa9a44dc",
+      "text": "I aced calc 3, but failed econ 101.\n\nMy decision is that economics is bad math.\n\nAlong those line, I need a statistician.\n\nIf I put all the dirty laundry accumulated on the floor into three laundry baskets. Assume no rhyme or reason to deployment of clothing onto floor, or haphazard scooping of clothing into hamper.\n\nTwo weeks of clothing. Two socks, one shirt for every pair of boxers.\n\n3 laundry baskets. If I wash two baskets, what is the percentage chance every single pair of boxers was in the third ?\n\n@neynar you got this?",
+      "timestamp": "2025-12-31T21:45:07.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 3
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xb595b14599863676489d93e6bfbb72603db0494a",
+      "text": "You ever see a photo of someone and think\n\n\"It all makes sense\"\n\nhttps://youtu.be/gH6i9JAdJrQ?si=up9Tpp2rJifGqFtn",
+      "timestamp": "2025-12-31T21:24:49.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://youtu.be/gH6i9JAdJrQ?si=up9Tpp2rJifGqFtn",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "undefined",
+              "oembed": {
+                "html": "<iframe width=\"200\" height=\"150\" src=\"https://www.youtube.com/embed/gH6i9JAdJrQ?feature=oembed\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen title=\"I&#39;m Looking Through You (Remastered 2009)\"></iframe>",
+                "type": "video",
+                "title": "I'm Looking Through You (Remastered 2009)",
+                "width": 200,
+                "height": 150,
+                "method": "provider-api",
+                "version": "1.0",
+                "author_url": "https://www.youtube.com/channel/UC2XdaAVUannpujzv32jcouQ",
+                "author_name": "The Beatles - Topic",
+                "provider_url": "https://www.youtube.com/",
+                "provider_name": "YouTube",
+                "thumbnail_url": "https://i.ytimg.com/vi/gH6i9JAdJrQ/hqdefault.jpg",
+                "thumbnail_width": 480,
+                "thumbnail_height": 360
+              },
+              "favicon": "https://www.youtube.com/s/desktop/a3c20ab4/img/favicon.ico",
+              "ogTitle": " - YouTube",
+              "ogLocale": "en",
+              "ogDescription": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x2f55b774e412dff86fa91ff863342712566f144f",
+      "text": "Half dog, Half gargoyle is what that cat is",
+      "timestamp": "2025-12-31T21:10:24.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x7c4f270509fff2375d3aa9bb13c953ed53d2364d",
+      "text": "It actually takes VERY LITTLE effort to be upfront and honest about things",
+      "timestamp": "2025-12-31T21:07:25.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x87c7726e1cfcfc39f9fa97047c289d6331a794c6",
+      "text": "",
+      "timestamp": "2025-12-31T21:01:21.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/d4b32bb7-3941-42a6-da0b-17ea0c5b0800/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 86353,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1506,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0x7e1d91995716cba4c178ca0b0946bf857453371a",
+      "text": "A little over a year ago, I launched my first project. It failed spectacularly. I learned so very much on the way. \n\nBut from the gate, I was an honest person.\n\nI am more conscientious than 99/100 people you follow.",
+      "timestamp": "2025-12-31T20:59:23.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/0bd0242f-a3b8-4288-6077-9832404fdd00/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 145632,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 2000,
+              "height_px": 1196
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xcb46aa1df5413fc583dd9d9ded75293f3fc32154",
+      "text": "You guys do understand that there are less than 37 of them we have to eat, right?\n\nHarpoon.bushleague.xyz\n\nWeaponize your feed.\n\nDM me if you're interested.",
+      "timestamp": "2025-12-31T20:40:44.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://Harpoon.bushleague.xyz",
+          "metadata": {
+            "content_type": "text/html;charset=utf-8",
+            "content_length": null,
+            "_status": "RESOLVED",
+            "html": {
+              "ogUrl": "https://harpoon.bushleague.xyz/",
+              "ogType": "website",
+              "favicon": "/icon?f8dca6b33db1ee64",
+              "ogImage": [
+                {
+                  "alt": "Harpoon Surveillance",
+                  "url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "type": "png",
+                  "width": "1200",
+                  "height": "630"
+                }
+              ],
+              "ogTitle": "Harpoon",
+              "ogLocale": "en_US",
+              "ogSiteName": "Harpoon",
+              "ogDescription": "Tactical Farcaster Wallet Surveillance",
+              "fcFrame": {
+                "button": {
+                  "title": "🎯 Launch Harpoon",
+                  "action": {
+                    "url": "https://harpoon.bushleague.xyz",
+                    "name": "Harpoon",
+                    "type": "launch_frame",
+                    "splashImageUrl": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                    "splashBackgroundColor": "#050505"
+                  }
+                },
+                "version": "1",
+                "imageUrl": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png"
+              }
+            },
+            "frame": {
+              "version": "1",
+              "title": "🎯 Launch Harpoon",
+              "image": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+              "frames_url": "https://harpoon.bushleague.xyz/",
+              "author": {
+                "object": "user_dehydrated",
+                "fid": 474867,
+                "username": "ionoi.eth",
+                "display_name": "dutch",
+                "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original",
+                "custody_address": "0xd59b29cddc84fc53c7376238e3f16ac312516c56"
+              },
+              "manifest": {
+                "account_association": {
+                  "header": "eyJmaWQiOjQ3NDg2NywidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweGQ1OUIyOUNEZGM4NGZjNTNDNzM3NjIzOEUzRjE2QUMzMTI1MTZDNTYifQ",
+                  "payload": "eyJkb21haW4iOiJoYXJwb29uLmJ1c2hsZWFndWUueHl6In0",
+                  "signature": "SLcB4pB35apsWQvVURaKo0H5/gTHkmUSReXX1caEaUcCOzx3ikdNksxg2eQ59/a0ui2TBrBtdWrJl/MaUyxpThw="
+                },
+                "frame": {
+                  "version": "1",
+                  "name": "Harpoon",
+                  "home_url": "https://harpoon.bushleague.xyz",
+                  "icon_url": "https://harpoon.bushleague.xyz/harpoon.png",
+                  "splash_image_url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "splash_background_color": "#050505",
+                  "webhook_url": "https://harpoon.bushleague.xyz/api/webhook",
+                  "description": "Tactical Farcaster Wallet Surveillance"
+                },
+                "miniapp": {
+                  "version": "1",
+                  "name": "Harpoon",
+                  "home_url": "https://harpoon.bushleague.xyz",
+                  "icon_url": "https://harpoon.bushleague.xyz/harpoon.png",
+                  "splash_image_url": "https://harpoon.bushleague.xyz/harpoonpierceodcean.png",
+                  "splash_background_color": "#050505",
+                  "webhook_url": "https://harpoon.bushleague.xyz/api/webhook",
+                  "description": "Tactical Farcaster Wallet Surveillance"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "hash": "0xd13627fb49bdf629774d06ae3a4407d47327bd36",
+      "text": "There is no money in being an honest man",
+      "timestamp": "2025-12-31T20:38:00.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x65097b9a00a2e321c075ede944468f231ac55a86",
+      "text": "I'm probably just not going to buy back in.\n\nAnyone who fumbles a launch this big is not a professional. I very much doubt they get the paperwork.\n\nAnd even at that, after all this, you think I'm going to trust someone like that with my money?\n\nNah man.\n\nSomebody can line ducks up and say, in six months, three months after we're supposed to get the paperwork back.\n\nThis dude blew his load like a high school kid.\n\nAre you surprised trust wallet just got hacked got everyone hacked, when this is the type of advisor they have ?",
+      "timestamp": "2025-12-31T20:36:19.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0x9573c9286e5729d2d42b68f715cf4298d9b4b936",
+      "text": "Anything from here down is safe, IF, there is ever a product.\n\nI'll wait a little longer, the MM wants to see 900k and there is no product to speak of\n\nIt could also never rise again bc it's a larp.\n\nI said be careful",
+      "timestamp": "2025-12-31T20:27:30.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": []
+    },
+    {
+      "hash": "0xa191f08f610a5490671a7d8b0c7fbdda37c72029",
+      "text": "I was looking for a 1.7 re-entry, but I was thinking I'd have to fud it myself.\n\nGood thing @accountless.eth 's grift is reliable.\n\n1.2 I'll start buying back in.\n\nMaybe.\n\nCareful out there kids.\n\nI won't lie to you, I'm ruthless and out for myself.",
+      "timestamp": "2025-12-31T20:21:04.000Z",
+      "author": {
+        "fid": 474867,
+        "username": "ionoi.eth",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/26d37e18-ba3a-4bff-eb52-12d9ae8bf700/original"
+      },
+      "reactions": {
+        "likes": 0,
+        "recasts": 0,
+        "replies": 0
+      },
+      "embeds": [
+        {
+          "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/7d61e623-20f9-46d7-c417-cf6043d9c100/original",
+          "metadata": {
+            "content_type": "image/jpeg",
+            "content_length": 97935,
+            "_status": "RESOLVED",
+            "image": {
+              "width_px": 1401,
+              "height_px": 2000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

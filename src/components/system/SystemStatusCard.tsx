@@ -84,14 +84,14 @@ export default function SystemStatusCard({ status }: SystemStatusCardProps) {
                     <div className="bg-black/40 border border-white/10 p-3 rounded">
                         <p className="text-xs text-gray-400 uppercase mb-1">Discord Bot</p>
                         <p className={`text-sm font-bold ${status.services.discord.active ? 'text-green-400' : status.services.discord.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
-                            {status.services.discord.active ? 'ACTIVE' : status.services.discord.configured ? 'CONFIGURED' : 'NOT CONFIGURED'}
+                            {status.services.discord.active ? 'ACTIVE' : status.services.discord.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
                         </p>
                     </div>
 
                     <div className="bg-black/40 border border-white/10 p-3 rounded">
                         <p className="text-xs text-gray-400 uppercase mb-1">Farcaster Bot</p>
                         <p className={`text-sm font-bold ${status.services.farcaster.active ? 'text-green-400' : status.services.farcaster.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
-                            {status.services.farcaster.active ? 'ACTIVE' : status.services.farcaster.configured ? 'CONFIGURED' : 'NOT CONFIGURED'}
+                            {status.services.farcaster.active ? 'ACTIVE' : status.services.farcaster.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
                         </p>
                     </div>
 

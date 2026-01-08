@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
+// Backend URL (never derive from Next.js dev server port)
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5101';
 
 /**
  * Combined wallets endpoint - returns both Solana and EVM wallets for all agents
@@ -32,6 +33,8 @@ export async function GET() {
                 address: string;
                 purpose: string;
                 balance: number;
+                ethBalance?: number;
+                fthmBalance?: number;
             };
             totalValueSol: number;
             totalValueEth: number;
@@ -69,6 +72,8 @@ export async function GET() {
                 address: wallet.address,
                 purpose: wallet.purpose,
                 balance: wallet.balance || 0,
+                ethBalance: wallet.ethBalance || wallet.balance || 0,
+                fthmBalance: wallet.fthmBalance || 0,
             };
             agents[agentName].totalValueEth += wallet.balance || 0;
         }

@@ -29,10 +29,11 @@ export default function ConnectWalletButton() {
     return (
         <div className="z-50 relative">
             <WalletMultiButton style={{
-                backgroundColor: '#050505',
-                border: '1px solid #333',
-                color: '#ededed',
-                fontFamily: 'var(--font-geist-mono)'
+                backgroundColor: '#00D9FF',
+                border: '1px solid #00D9FF',
+                color: '#000000',
+                fontFamily: 'var(--font-geist-mono)',
+                fontWeight: 600
             }} />
         </div>
     );

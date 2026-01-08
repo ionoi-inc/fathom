@@ -46,7 +46,7 @@
         "sell": "VENDRE",
         "close": "FERMER",
         "funding_title": "LE TOUR DE FINANCEMENT",
-        "funding_desc": "Le <strong class='text-purple-400'>lancement du token PumpFun</strong> est le tour de financement des agents autonomes de Fathom. Lorsque vous achetez des tokens, vous ne faites pas qu'acheter un token — vous <strong class='text-white'>financez le développement et l'opération</strong> d'agents IA qui traderont, apprendront et généreront de la valeur de manière autonome.",
+        "funding_desc": "Le <strong class='text-purple-400'>token Fathom</strong> est le tour de financement des agents autonomes de Fathom. Lorsque vous achetez des tokens, vous ne faites pas qu'acheter un token — vous <strong class='text-white'>financez le développement et l'opération</strong> d'agents IA qui traderont, apprendront et généreront de la valeur de manière autonome.",
         "investment_funds_title": "Ce que finance votre investissement",
         "investment_funds_1": "Développement et déploiement des agents (wallets FATHM & ABYSS)",
         "investment_funds_2": "Infrastructure de copy trading et systèmes de signaux",
@@ -59,7 +59,7 @@
         "return_3": "Droits de gouvernance pour façonner la stratégie",
         "return_4": "Offre de tokens déflationniste (rachat & burn)",
         "return_5": "Accès anticipé aux capacités des agents",
-        "funding_warning": "⚠️ Ceci est un tour de financement. Les tokens seront lancés sur PumpFun (Solana). Votre investissement finance les agents. Les agents génèrent de la valeur. La valeur revient aux détenteurs de tokens.",
+        "funding_warning": "⚠️ Ceci est un tour de financement. Votre investissement finance les agents. Les agents génèrent de la valeur. La valeur revient aux détenteurs de tokens.",
         "value_accrues_title": "Comment la valeur s'accumule",
         "agent_revenue_title": "L'agent génère des revenus",
         "agent_revenue_desc": "Les frais de copy trading (0,5%) et les profits de trading créent des flux de revenus",
@@ -68,7 +68,7 @@
         "token_value_title": "La valeur du token augmente",
         "token_value_desc": "Rareté + partage des revenus + utilité = augmentation de la valeur du token",
         "get_title": "Ce que vous <span class='text-electric-blue'>Obtenez</span>",
-        "get_desc_1": "Le <strong class='text-purple-400'>lancement du token PumpFun est le tour de financement</strong> des agents autonomes de Fathom. Lorsque vous achetez des tokens, vous financez le développement et l'opération d'agents IA qui tradent, apprennent et génèrent de la valeur de manière autonome.",
+        "get_desc_1": "Le <strong class='text-purple-400'>token Fathom est le tour de financement</strong> des agents autonomes de Fathom. Lorsque vous achetez des tokens, vous financez le développement et l'opération d'agents IA qui tradent, apprennent et génèrent de la valeur de manière autonome.",
         "get_desc_2": "En retour, vous obtenez un partage des revenus, un accès au copy trading, des droits de gouvernance et un token déflationniste qui prend de la valeur à mesure que les agents réussissent.",
         "rev_share_title": "Partage des Revenus",
         "rev_share_desc": "<strong class='text-white'>30% de tous les frais de copy trading</strong> sont distribués aux stakers de tokens. Plus l'agent trade, plus vous gagnez.",
@@ -114,5 +114,49 @@
         "lower_fees_desc": "Initie un protocole de négociation avec L'Architecte pour réduire temporairement les taxes de transaction.",
         "features_title": "4. Règles de Contribution",
         "features_desc": "Les Agents Visuels doivent adhérer à l'esthétique Star.fun : haut contraste, grandes zones de mise en scène et chrome minimal."
+    },
+    "Navigation": {
+        "trade": "TRADER",
+        "agents": "AGENTS",
+        "markets": "MARCHÉS",
+        "portfolio": "PORTEFEUILLE",
+        "mint": "MINT",
+        "docs": "DOCS",
+        "system_status": "ÉTAT SYSTÈME",
+        "copy_trade": "COPY TRADING"
+    },
+    "Footer": {
+        "system_name": "FATHOM_SYS",
+        "online": "EN LIGNE",
+        "offline": "HORS LIGNE",
+        "latency": "LATENCE",
+        "agents_active": "AGENTS",
+        "active_count": "ACTIFS",
+        "babylon_uplink": "BABYLON_UPLINK",
+        "clanker_market": "CLANKER_MARKET",
+        "retake_stream": "RETAKE_STREAM",
+        "docs": "DOCS",
+        "terms": "CONDITIONS",
+        "contract_address": "Adresse du Contrat (Base)"
+    },
+    "Mint": {
+        "title": "Mint Fathom NFT",
+        "subtitle": "Rejoignez le Cercle Intérieur",
+        "description": "Mécanisme de limitation du mint pour un accès exclusif. 50% des recettes sont brûlées, 50% financent la Trésorerie.",
+        "price_label": "Prix",
+        "burn_label": "🔥 Brûlé",
+        "treasury_label": "🏦 Trésorerie",
+        "action_mint": "Mint NFT",
+        "action_approving": "Approbation FTHM...",
+        "action_minting": "Mint en cours...",
+        "status_success": "Mint Réussi !",
+        "action_connect": "Connecter Portefeuille",
+        "balance_error": "Solde FTHM Insuffisant"
+    },
+    "Common": {
+        "connect_wallet": "Connecter Portefeuille",
+        "disconnect": "Déconnecter",
+        "enter_terminal": "ENTRER DANS LE TERMINAL",
+        "read_protocols": "LIRE LES PROTOCOLES"
     }
 }

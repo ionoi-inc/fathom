@@ -15,6 +15,8 @@ interface EvmWallet {
     address: string;
     purpose: string;
     balance: number;
+    ethBalance?: number;
+    fthmBalance?: number;
 }
 
 interface AgentWalletData {
@@ -47,11 +49,11 @@ export default function AgentWallets() {
     useEffect(() => {
         fetchWallets();
         fetchPrices();
-        // Refresh every 30 seconds
+        // Refresh every 5 minutes - wallet balances don't need constant updates
         const interval = setInterval(() => {
             fetchWallets();
             fetchPrices();
-        }, 30000);
+        }, 300000); // 5 minutes
         return () => clearInterval(interval);
     }, []);
 
@@ -326,6 +328,16 @@ export default function AgentWallets() {
                                                         </div>
                                                     )}
                                                 </div>
+                                                {agent.evm.fthmBalance !== undefined && agent.evm.fthmBalance > 0 && (
+                                                    <div className="mt-2 pt-2 border-t border-white/5">
+                                                        <div className="flex items-baseline gap-2">
+                                                            <div className="text-[10px] text-gray-500">FTHM</div>
+                                                            <div className="font-mono text-xs text-electric-blue font-bold">
+                                                                {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FTHM
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>

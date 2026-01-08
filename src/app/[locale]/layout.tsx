@@ -1,19 +1,18 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "../globals.css";
-import { NextIntlClientProvider } from 'next-intl';
-import dynamic from 'next/dynamic';
-import { getMessages } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import type { Metadata } from "next";
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { notFound } from 'next/navigation';
+import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -65,6 +64,9 @@ export const metadata: Metadata = {
     canonical: siteUrl,
   },
   metadataBase: new URL(siteUrl),
+  other: {
+    'base:app_id': '695c7cef94e9f41220e39a95',
+  },
 };
 
 import ClientWalletProvider from '@/components/ClientWalletProvider';
@@ -87,10 +89,10 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className="font-sans antialiased text-white bg-void-black selection:bg-electric-blue selection:text-void-black overflow-x-hidden flex flex-col min-h-screen">
+      <body className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans antialiased text-white bg-gradient-to-b from-deep-ocean via-midnight-blue to-abyss-black min-h-screen selection:bg-biolum-cyan selection:text-deep-ocean overflow-x-hidden flex flex-col`}>
         <NextIntlClientProvider messages={messages}>
           <ClientWalletProvider>
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col relative z-10 w-full max-w-[1920px] mx-auto">
               {children}
             </div>
             <Footer />

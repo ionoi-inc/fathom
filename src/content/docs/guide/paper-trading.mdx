@@ -1,0 +1,391 @@
+---
+title: Paper Trading Guide
+---
+
+# Paper Trading Guide
+
+## Overview
+
+Fathom's **Paper Trading** system allows you to test trading strategies risk-free using simulated FATHOM token trades. The system features dual-persona trading with two distinct strategies: **Architect** (conservative) and **Hunter** (aggressive).
+
+**Key Features:**
+- **Dual Persona Trading** - Test two strategies simultaneously
+- **Automated Trading** - Runs every 15 minutes automatically
+- **Real-time Price Oracle** - Fetches live FATHOM prices
+- **Performance Tracking** - Win rate, P&L, Sharpe ratio, max drawdown
+- **Dashboard UI** - Real-time portfolio monitoring
+- **Zero Risk** - Paper trading only, no real funds used
+
+## Getting Started
+
+### Accessing Paper Trading
+
+Navigate to `/paper-trading` or click "PAPER TRADE" in the navigation menu.
+
+### Starting the System
+
+**Backend:**
+```bash
+cd backend
+npm run dev
+```
+
+The backend will:
+- Initialize paper trading service
+- Create data directories
+- Start scheduled trading cycles (every 15 minutes)
+- Log all trades to console
+
+**Frontend:**
+```bash
+npm run dev
+```
+
+Navigate to `http://localhost:3000/en/paper-trading`
+
+## Dual Persona Trading
+
+The system runs two independent trading strategies simultaneously:
+
+### ARCHITECT (Conservative)
+
+**Strategy:**
+- **Min Confidence:** 70% required to trade
+- **Position Size:** 2x Hunter (larger positions)
+- **Hold Time:** Up to 7 days
+- **Stop Loss:** 5%
+- **Take Profit:** 10%
+
+**Characteristics:**
+- Waits for higher confidence signals
+- Takes larger positions when confident
+- Holds longer for bigger gains
+- More conservative risk management
+
+### HUNTER (Aggressive)
+
+**Strategy:**
+- **Min Confidence:** 55% required to trade
+- **Position Size:** 0.5x Architect (smaller positions)
+- **Hold Time:** Up to 24 hours
+- **Stop Loss:** 3% (tighter)
+- **Take Profit:** 10%
+
+**Characteristics:**
+- Trades more frequently
+- Takes smaller, quicker positions
+- Exits faster (24h max hold)
+- Tighter stop losses for faster exits
+
+## How It Works
+
+### Trading Cycle (Every 15 Minutes)
+
+1. **Check Rate Limits**
+   - Minimum 15 minutes between trades
+   - Maximum 5 trades per agent per day
+
+2. **Evaluate Open Positions**
+   - Close if take profit reached (+10%)
+   - Close if stop loss hit (-5% Architect, -3% Hunter)
+   - Close if time limit reached (7d Architect, 24h Hunter)
+
+3. **Analyze Entry Signal**
+   - Calculate momentum factors (RSI, SMA, volume, volatility)
+   - Build confidence score from multiple factors
+   - Check if confidence meets agent threshold
+
+4. **Execute Trade**
+   - If confidence threshold met and signal is BUY
+   - Calculate position size based on confidence
+   - Execute buy order at current price
+   - Log trade to data storage
+
+### Entry Signals (Momentum Strategy)
+
+Trades execute when multiple factors align:
+
+1. **20-day Momentum** > 5%
+2. **Volume Surge** > 150% of average
+3. **RSI** between 50-70 (bullish but not overbought)
+4. **Price Above 20-day SMA**
+5. **Momentum Accelerating**
+
+Each factor adds to confidence score. Trade executes if total confidence meets agent threshold.
+
+### Position Sizing
+
+**Base Sizes:**
+- SMALL: $50
+- MEDIUM: $75
+- LARGE: $100
+
+**Adjusted By:**
+- **Agent multiplier** (Architect 2x, Hunter 1x)
+- **Confidence scaling** (higher confidence = larger size)
+- **Max limits:** $100 per trade, 10% of portfolio
+
+**Example:**
+- Architect with 75% confidence → MEDIUM ($75) × 2 = $150 position
+- Hunter with 60% confidence → SMALL ($50) × 0.5 = $25 position
+
+## Dashboard Features
+
+### Agent Cards
+
+Each agent displays:
+- **Total Value** - Current portfolio value (USD + FTHM holdings)
+- **Total P&L** - Profit/loss since starting capital ($1000 each)
+- **USD Balance** - Available cash for trades
+- **FTHM Balance** - Current FATHOM holdings
+- **Win Rate** - Percentage of profitable trades
+- **Open Positions** - Real-time P&L on current trades
+
+### Manual Trading
+
+Click "EXECUTE TRADE" button on any agent card to manually trigger a trading cycle (bypasses 15-minute wait).
+
+### Real-time Updates
+
+- WebSocket broadcasts when trades execute or close
+- Portfolio values update every 30 seconds
+- Current FATHOM price displayed in header
+- P&L updates in real-time
+
+### Performance Comparison
+
+View side-by-side comparison:
+- **Architect Outperformance** - How much Architect beats Hunter
+- **Total Trades** - Combined trade count
+- **Combined Win Rate** - Overall success rate
+- **Total Volume** - Combined trading volume
+
+## Performance Metrics
+
+### Tracked Metrics
+
+**Per Agent:**
+- **Total P&L** - Cumulative profit/loss
+- **Win Rate** - Percentage of profitable trades
+- **Total Trades** - Number of trades executed
+- **Total Volume** - Total USD volume traded
+- **Sharpe Ratio** - Risk-adjusted returns
+- **Max Drawdown** - Largest peak-to-trough decline
+
+**Comparison:**
+- **Combined Value** - Total portfolio value
+- **Combined P&L** - Total profit/loss
+- **Architect vs Hunter** - Performance difference
+
+## Data Storage
+
+### File Structure
+
+```
+backend/data/paper-trading/
+├── portfolio.json              # Current portfolio state
+└── trades/
+    ├── 2026-01-05.json        # Trades for Jan 5, 2026
+    ├── 2026-01-06.json        # Trades for Jan 6, 2026
+    └── ...
+```
+
+### Portfolio Format
+
+```json
+{
+  "ARCHITECT": {
+    "agent": "ARCHITECT",
+    "fathomBalance": 1428.57,
+    "usdBalance": 900.00,
+    "totalValue": 1000.00,
+    "openTrades": [...],
+    "closedTrades": [...],
+    "metrics": {
+      "totalPnl": 0.00,
+      "totalPnlPercent": 0.00,
+      "winRate": 0.00,
+      "totalTrades": 0,
+      "totalVolume": 0.00
+    }
+  },
+  "HUNTER": { ... }
+}
+```
+
+## Configuration
+
+Edit `backend/src/services/constants.ts`:
+
+```typescript
+export const PAPER_TRADING_CONFIG = {
+    STARTING_CAPITAL_USD: 1000,          // Starting capital per agent
+    MAX_POSITION_USD: 100,               // Max per trade
+    MAX_DAILY_TRADES: 5,                 // Max trades per day
+    MIN_TIME_BETWEEN_TRADES_MS: 900000,  // 15 min between trades
+    TAKE_PROFIT_PERCENT: 10,             // Exit at +10%
+    STOP_LOSS_PERCENT: 5,                // Exit at -5%
+    ARCHITECT_MAX_HOLD_HOURS: 168,       // 7 days
+    HUNTER_MAX_HOLD_HOURS: 24,           // 24 hours
+    ARCHITECT_MIN_CONFIDENCE: 0.70,      // 70% required
+    HUNTER_MIN_CONFIDENCE: 0.55,         // 55% required
+};
+```
+
+## API Endpoints
+
+### Get Portfolio
+
+```bash
+GET /api/paper-trading/portfolio
+```
+
+Returns current portfolio for both agents.
+
+### Get Trades for Date
+
+```bash
+GET /api/paper-trading/trades/2026-01-05
+```
+
+Returns all trades executed on specific date.
+
+### Execute Trade Manually
+
+```bash
+POST /api/paper-trading/execute/ARCHITECT
+POST /api/paper-trading/execute/HUNTER
+```
+
+Manually trigger a trading cycle for an agent.
+
+### Get Current Price
+
+```bash
+GET /api/paper-trading/price
+```
+
+Returns current FATHOM price.
+
+### Get Daily Summary
+
+```bash
+GET /api/paper-trading/summary/2026-01-05
+```
+
+Returns performance summary for a specific date.
+
+## Price Oracle
+
+### Current Implementation
+
+Uses **DexScreener API** as primary source:
+- Fetches FATHOM price from Base DEXs
+- Falls back to mock price if API unavailable
+- Updates every 30 seconds
+
+### Production Setup
+
+For production, integrate real Uniswap V3 on-chain price:
+```typescript
+// backend/src/services/FathomPriceService.ts
+private readonly UNISWAP_V3_POOL = '0x...' // Add actual pool address
+```
+
+## Integration with Curators
+
+Paper trading can test curator signals:
+
+1. **Follow Curator** - Select curator to paper trade
+2. **Execute Signals** - System executes curator signals in paper mode
+3. **Track Performance** - Paper results contribute to curator evaluation
+4. **Compare Curators** - Paper trade multiple curators and compare
+
+See the [Curators Guide](/en/documentation/guide/curators) for details.
+
+## Safety Features
+
+1. **Phenomenally Low Position Sizes** - Max $100 per trade
+2. **Daily Limits** - Max 5 trades per agent per day
+3. **Rate Limiting** - 15 minutes minimum between trades
+4. **Risk Management** - 10% take profit, 5% stop loss
+5. **No Real Funds** - Paper trading only - zero blockchain execution
+
+## Monitoring
+
+### Console Logs
+
+Watch backend console for real-time trade execution:
+
+```
+[ARCHITECT] === TRADING CYCLE START ===
+[ARCHITECT] Signal: BUY (confidence: 72.5%)
+[ARCHITECT] Reason: Strong 20d momentum (+8.2%); Volume surge (165% of avg)
+[ARCHITECT] ✅ BUY EXECUTED: 142.86 FTHM @ $0.0700 = $100.00
+[ARCHITECT] === TRADING CYCLE END ===
+```
+
+### Daily Summary
+
+```json
+{
+  "date": "2026-01-05",
+  "architect": {
+    "tradesExecuted": 3,
+    "pnl": 15.50,
+    "winRate": 66.67
+  },
+  "hunter": {
+    "tradesExecuted": 5,
+    "pnl": -2.30,
+    "winRate": 40.00
+  },
+  "totalPnl": 13.20
+}
+```
+
+## Troubleshooting
+
+### No Trades Executing
+
+Check console logs for:
+- "Rate limit: must wait between trades" - Normal, wait 15 minutes
+- "Daily limit reached" - Max 5 trades per day per agent
+- "No trade (HOLD signal)" - No favorable entry conditions
+
+### Price Showing Mock Value
+
+Real price fetching from DexScreener API. Mock price used if:
+- API request fails
+- FATHOM not listed yet
+- Network issues
+
+### Portfolio Not Loading
+
+1. Check backend is running: `http://localhost:3001/health`
+2. Check data directory created: `backend/data/paper-trading/`
+3. Check console for initialization errors
+
+## Best Practices
+
+### For Testing
+
+1. **Monitor Both Agents** - Compare Architect vs Hunter performance
+2. **Tune Thresholds** - Adjust confidence levels if needed
+3. **Review Position Sizing** - Check if too conservative/aggressive
+4. **Compare Strategies** - See which performs better in current market
+
+### For Strategy Development
+
+1. **Test Different Configurations** - Adjust constants and retest
+2. **Backtest Ideas** - Use paper trading to validate strategies
+3. **Monitor Metrics** - Track Sharpe ratio, max drawdown
+4. **Iterate** - Refine strategies based on results
+
+## Related Documentation
+
+- [Curators Guide](/en/documentation/guide/curators) - How to paper trade curator signals
+- [Copy Trading Guide](/en/documentation/guide/copy-trading) - Track real traders
+- [Prediction Markets Guide](/en/documentation/guide/prediction-markets) - Bet on outcomes
+- [Vision](/en/documentation/vision) - Platform vision and roadmap
+

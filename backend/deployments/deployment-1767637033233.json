@@ -1,0 +1,16 @@
+{
+  "network": "base",
+  "chainId": "8453",
+  "proxyAddress": "0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E",
+  "implementationAddress": "0x68C8cac7e81E4cE75a95C5b5A1E3C9b89E6Fd58b",
+  "deployer": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+  "timestamp": "2026-01-05T18:17:13.233Z",
+  "note": "Registered existing proxy deployment",
+  "config": {
+    "paymentToken": "0x945320509683cFC75190684A8D258e8711353B07",
+    "mintPrice": "2000000000000000000000000",
+    "maxSupply": "1000",
+    "treasury": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+    "baseURI": "N/A - cannot verify"
+  }
+}

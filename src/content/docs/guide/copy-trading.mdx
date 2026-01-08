@@ -1,0 +1,317 @@
+---
+title: Copy Trading Guide
+---
+
+# Copy Trading Guide
+
+## Overview
+
+Fathom's **Copy Trading** system allows you to automatically track and follow top traders across both Solana and Base networks. Discover traders via Farcaster/Neynar, monitor their wallets, and optionally allocate capital to copy their trades.
+
+**Key Features:**
+- Multi-chain support (Solana + Base/EVM)
+- User-centric tracking (not wallet-centric)
+- Automatic wallet discovery via Farcaster/Neynar
+- Intelligence layer for opportunity detection
+- Risk management and position sizing
+- Backtesting capabilities
+
+## Getting Started
+
+### Access Requirements
+
+To add new trading targets, you need:
+- **Fathom NFT** - Required for all copy trading features
+- **50 Million FATHOM tokens** - Required to add new targets (lookup feature is token-gated)
+- **Base wallet connected** - For token verification
+
+### Adding Your First Target
+
+1. Navigate to `/copy-trade`
+2. Enter a **username or FID** in the target field (not a wallet address)
+3. Click "SCAN TARGET"
+4. System will discover all associated wallets via Neynar/Farcaster
+5. Select which wallets to track
+6. Optionally set a max allocation (leave empty for watch-only)
+7. Click "TRACK SELECTED"
+
+**Example:**
+- Enter: `vitalik.eth` or `@vitalik.eth` or FID `5650`
+- System discovers wallets (custody + verified addresses)
+- You select which chains to track (Solana, Base, or both)
+
+## User-Centric Model
+
+Fathom's copy trading is **user-centric**, not wallet-centric. This means:
+
+### Benefits
+
+- **Single entry point** - Add a user once, track all their wallets
+- **Automatic discovery** - New wallets are discovered automatically
+- **Unified view** - See all of a user's activity across chains
+- **Future-proof** - If they add wallets, they're auto-tracked
+
+### How It Works
+
+1. You add a user by **username or FID** (Farcaster ID)
+2. System looks up the user via Neynar API
+3. Discovers all associated wallets:
+   - **Custody address** (primary wallet)
+   - **Verified addresses** (linked wallets)
+4. Automatically determines chain (Solana vs Base/EVM) by address format
+5. Stores user with all wallets in Supabase (or localStorage fallback)
+
+### Wallet Discovery
+
+Wallets are discovered from:
+- **Custody address** - Primary wallet from Farcaster
+- **Verified addresses** - Wallets linked/verified on Farcaster
+
+Each wallet is automatically classified:
+- **Base/EVM** - Addresses starting with `0x` (42 characters)
+- **Solana** - Addresses not starting with `0x` (32-44 characters, alphanumeric)
+
+## Managing Targets
+
+### Active vs Paused
+
+- **ACTIVE** (green) - System is tracking and monitoring this user
+- **PAUSED** (red) - Temporarily stop tracking (wallets remain, just inactive)
+
+### Wallet Visibility
+
+You can hide individual wallets without removing the user:
+- Click the eye icon on any wallet
+- Hidden wallets won't be tracked
+- User and other wallets remain active
+
+### Removing a Target
+
+- Click the trash icon on a user card
+- Confirms: "Remove user @username? This will stop tracking all their wallets."
+- Removes user and all associated wallets from tracking
+
+### Max Allocation
+
+Set a **maximum allocation** per user:
+- Prevents over-exposure to a single trader
+- Applies globally across all their wallets
+- Format: Enter number (e.g., `10` = 10 SOL or 10 ETH depending on chain)
+- Leave empty for **watch-only** (no automatic copying)
+
+## Intelligence Layer
+
+Navigate to `/copy-trade/intelligence` to see:
+
+### Opportunity Detection
+
+The intelligence layer aggregates signals from all tracked users:
+- Identifies high-probability trading opportunities
+- Shows which curators generated each signal
+- Displays risk scores and confidence levels
+- Filters opportunities by chain (Solana/Base)
+
+### Curator Attribution
+
+Each opportunity shows:
+- **Curator(s)** who generated the signal
+- **Reputation score** of the curator
+- **Historical performance** (win rate, alpha generated)
+- Link to curator profile
+
+See the [Curators Guide](/en/documentation/guide/curators) for more details.
+
+## Additional Features
+
+### Sentiment Analysis
+
+Navigate to `/copy-trade/sentiment` to analyze:
+- Trading style of tracked users
+- Risk tolerance indicators
+- Token preferences
+- Key themes in their trading patterns
+
+Sentiment insights feed into curator profiles and reputation scoring.
+
+### Factor Analysis
+
+Navigate to `/copy-trade/factors` to see:
+- Factor performance profiles per user
+- Which market conditions each trader excels in
+- Factor-based matching (find traders matching your style)
+
+### Risk Analysis
+
+Navigate to `/copy-trade/risk` to assess:
+- Risk levels of opportunities
+- Average risk per tracked user
+- Risk-adjusted returns
+- Filter curators by risk tolerance
+
+### Backtesting
+
+Navigate to `/copy-trade/backtest` to:
+- Test following specific users as a strategy
+- Compare historical performance
+- Validate curator track records
+- Run backtests on factor-based strategies
+
+## Agent Wallets
+
+The system includes **Agent Wallets** for autonomous trading:
+- Solana agent wallet
+- Base/EVM agent wallet
+
+These wallets execute trades based on signals from tracked users.
+
+See the [Agent Wallets](/en/documentation/reference/architecture) section for details.
+
+## Data Storage
+
+### Supabase (Primary)
+
+If Supabase is configured, all targets are stored in `copy_trading_targets` table:
+- Syncs across devices
+- Persists wallet cache
+- Real-time updates
+
+### localStorage (Fallback)
+
+If Supabase is not configured:
+- Data stored in browser localStorage
+- Key: `fathom_copy_targets`
+- Local only (doesn't sync)
+
+### Resync System
+
+Click "RESYNC SYSTEM" button to:
+- Clear local cache
+- Reload from Supabase
+- Reset wallet discovery
+
+## Technical Details
+
+### API Integration
+
+The system uses:
+- **Neynar API** - User lookup and wallet discovery
+- **Supabase** - Persistent storage
+- **Farcaster** - User identity resolution
+
+### Lookup Endpoint
+
+```
+GET /api/fathom/lookup?q={username|FID}
+```
+
+Returns:
+- `username` - Farcaster username
+- `pfp_url` - Profile picture URL
+- `custody_address` - Primary wallet
+- `verifications` - Array of verified wallet addresses
+
+### Data Structure
+
+**CopyTarget:**
+```typescript
+{
+  id: string;
+  username: string;        // Primary identifier (FID or username)
+  label: string;           // Display name
+  active: boolean;         // Tracking status
+  createdAt: number;       // Timestamp
+  pfpUrl?: string;         // Profile picture
+  maxAllocation?: number;  // Max position size
+}
+```
+
+**DiscoveredWallet:**
+```typescript
+{
+  address: string;
+  chain: 'SOL' | 'BASE';
+  hidden?: boolean;        // Visibility toggle
+}
+```
+
+## Integration with Curators
+
+When you add a user to copy trade:
+1. System automatically creates/updates their curator profile
+2. Their trades generate signals attributed to them
+3. Performance tracking begins (win rate, alpha generated)
+4. Reputation scoring updates based on outcomes
+
+See the [Curators Guide](/en/documentation/guide/curators) for the full integration flow.
+
+## Best Practices
+
+### Target Selection
+
+- **Diversity** - Don't track too many similar traders
+- **Proven track record** - Check curator profiles before adding
+- **Risk tolerance** - Match your risk profile to theirs
+- **Chain preference** - Consider which chains you want exposure to
+
+### Position Sizing
+
+- Set **max allocations** to prevent over-concentration
+- Start conservative (watch-only) before allocating capital
+- Use risk analysis to determine appropriate sizes
+- Monitor performance and adjust allocations
+
+### Monitoring
+
+- Review intelligence dashboard regularly
+- Check curator profiles for performance updates
+- Pause underperforming targets
+- Remove targets that no longer fit your strategy
+
+## Troubleshooting
+
+### "Access Locked" Error
+
+**Cause:** You don't meet the token requirements
+
+**Solution:**
+- Ensure you hold a Fathom NFT
+- Ensure you have 50M+ FATHOM tokens
+- Connect your Base wallet (EVM)
+- Visit `/mint` to acquire missing requirements
+
+### "Please enter a username or FID"
+
+**Cause:** Direct wallet addresses not supported in user-centric model
+
+**Solution:**
+- Enter username (e.g., `vitalik.eth` or `@vitalik.eth`)
+- Or enter FID (Farcaster ID number)
+- System will discover wallets automatically
+
+### Wallets Not Discovering
+
+**Cause:** User may not be on Farcaster or have verified wallets
+
+**Solution:**
+- Verify user exists on Farcaster
+- Check Neynar API response
+- User may need to verify wallets on Farcaster first
+- System will still add user (without wallets) if lookup fails
+
+### Data Not Syncing
+
+**Cause:** Supabase may not be configured or connection issues
+
+**Solution:**
+- Check Supabase configuration
+- Verify network connectivity
+- System falls back to localStorage automatically
+- Use "RESYNC SYSTEM" button to force reload
+
+## Related Documentation
+
+- [Curators Guide](/en/documentation/guide/curators) - How curator system integrates with copy trading
+- [Paper Trading Guide](/en/documentation/guide/paper-trading) - Test strategies without risk
+- [Architecture](/en/documentation/reference/architecture) - System architecture overview
+- [Vision](/en/documentation/vision) - Platform vision and roadmap
+

@@ -65,5 +65,49 @@
         "lower_fees_desc": "Inicia un protocolo de negociación con El Arquitecto para reducir temporalmente los impuestos de transacción.",
         "features_title": "4. Reglas de Contribución",
         "features_desc": "Los Agentes Visuales deben adherirse a la estética Star.fun: alto contraste, grandes áreas de escenario y cromo mínimo."
+    },
+    "Navigation": {
+        "trade": "OPERAR",
+        "agents": "AGENTES",
+        "markets": "MERCADOS",
+        "portfolio": "PORTAFOLIO",
+        "mint": "MINT",
+        "docs": "DOCS",
+        "system_status": "ESTADO DEL SISTEMA",
+        "copy_trade": "COPY TRADING"
+    },
+    "Footer": {
+        "system_name": "FATHOM_SYS",
+        "online": "EN LÍNEA",
+        "offline": "DESCONECTADO",
+        "latency": "LATENCIA",
+        "agents_active": "AGENTES",
+        "active_count": "ACTIVOS",
+        "babylon_uplink": "BABYLON_UPLINK",
+        "clanker_market": "CLANKER_MARKET",
+        "retake_stream": "RETAKE_STREAM",
+        "docs": "DOCS",
+        "terms": "TÉRMINOS",
+        "contract_address": "Dirección del Contrato (Base)"
+    },
+    "Mint": {
+        "title": "Mint Fathom NFT",
+        "subtitle": "Únete al Círculo Interior",
+        "description": "Mecanismo de límites de minteo para acceso exclusivo. 50% de los ingresos se queman, 50% financian el Tesoro.",
+        "price_label": "Precio",
+        "burn_label": "🔥 Quemados",
+        "treasury_label": "🏦 Tesoro",
+        "action_mint": "Mint NFT",
+        "action_approving": "Aprobando FTHM...",
+        "action_minting": "Minteando...",
+        "status_success": "¡Mint Exitoso!",
+        "action_connect": "Conectar Billetera",
+        "balance_error": "Saldo FTHM Insuficiente"
+    },
+    "Common": {
+        "connect_wallet": "Conectar Billetera",
+        "disconnect": "Desconectar",
+        "enter_terminal": "ENTRAR AL TERMINAL",
+        "read_protocols": "LEER PROTOCOLOS"
     }
 }

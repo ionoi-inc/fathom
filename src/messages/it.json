@@ -65,5 +65,49 @@
         "lower_fees_desc": "Avvia un protocollo di negoziazione con L'Architetto per ridurre temporaneamente le tasse di transazione.",
         "features_title": "4. Regole di Contribuzione",
         "features_desc": "Gli Agenti Visivi devono aderire all'estetica Star.fun: alto contrasto, grandi aree di staging e chrome minimale."
+    },
+    "Navigation": {
+        "trade": "SCAMBIA",
+        "agents": "AGENTI",
+        "markets": "MERCATI",
+        "portfolio": "PORTAFOGLIO",
+        "mint": "MINT",
+        "docs": "DOCS",
+        "system_status": "STATO SISTEMA",
+        "copy_trade": "COPY TRADING"
+    },
+    "Footer": {
+        "system_name": "FATHOM_SYS",
+        "online": "ONLINE",
+        "offline": "OFFLINE",
+        "latency": "LATENZA",
+        "agents_active": "AGENTI",
+        "active_count": "ATTIVI",
+        "babylon_uplink": "BABYLON_UPLINK",
+        "clanker_market": "CLANKER_MARKET",
+        "retake_stream": "RETAKE_STREAM",
+        "docs": "DOCS",
+        "terms": "TERMINI",
+        "contract_address": "Indirizzo Contratto (Base)"
+    },
+    "Mint": {
+        "title": "Mint Fathom NFT",
+        "subtitle": "Entra nel Cerchio Interno",
+        "description": "Meccanismo di limiti di mint per accesso esclusivo. Il 50% dei proventi viene bruciato, il 50% finanzia il Tesoro.",
+        "price_label": "Prezzo",
+        "burn_label": "🔥 Bruciati",
+        "treasury_label": "🏦 Tesoro",
+        "action_mint": "Mint NFT",
+        "action_approving": "Approvazione FTHM...",
+        "action_minting": "Mint in corso...",
+        "status_success": "Mint Riuscito!",
+        "action_connect": "Collega Portafoglio",
+        "balance_error": "Saldo FTHM Insufficiente"
+    },
+    "Common": {
+        "connect_wallet": "Collega Portafoglio",
+        "disconnect": "Scollega",
+        "enter_terminal": "ENTRA NEL TERMINAL",
+        "read_protocols": "LEGGI I PROTOCOLLI"
     }
 }

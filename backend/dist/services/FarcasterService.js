@@ -9,6 +9,7 @@ const hub_nodejs_1 = require("@farcaster/hub-nodejs");
 const viem_1 = require("viem");
 const accounts_1 = require("viem/accounts");
 const chains_1 = require("viem/chains");
+const nodejs_sdk_1 = require("@neynar/nodejs-sdk");
 class FarcasterService {
     neynarApiUrl = 'https://api.neynar.com/v2/farcaster';
     apiKey;
@@ -16,6 +17,7 @@ class FarcasterService {
     appMnemonic;
     appFid;
     signerUuid; // For posting
+    neynarClient = null;
     constructor() {
         this.apiKey = process.env.NEYNAR_API_KEY || '';
         this.walletId = process.env.NEYNAR_WALLET_ID || '';
@@ -25,32 +27,44 @@ class FarcasterService {
         if (!this.apiKey) {
             console.log('[FarcasterService] Farcaster API Key missing. Social features disabled.');
         }
+        else {
+            // Initialize Neynar SDK client
+            const config = new nodejs_sdk_1.Configuration({ apiKey: this.apiKey });
+            this.neynarClient = new nodejs_sdk_1.NeynarAPIClient(config);
+        }
     }
     /**
-     * Publish a cast using Neynar Managed Signer
+     * Publish a cast using Neynar Managed Signer (via SDK)
      */
     async publishCast(text, signerUuid = this.signerUuid) {
         if (!signerUuid) {
             throw new Error('Signer UUID required to publish casts');
         }
+        if (!this.neynarClient) {
+            throw new Error('Neynar client not initialized. Check NEYNAR_API_KEY.');
+        }
         try {
-            const response = await axios_1.default.post(`${this.neynarApiUrl}/cast`, {
-                signer_uuid: signerUuid,
+            const response = await this.neynarClient.publishCast({
+                signerUuid: signerUuid,
                 text: text
-            }, {
-                headers: {
-                    'api_key': this.apiKey,
-                    'Content-Type': 'application/json'
-                }
             });
-            if (response.data?.cast?.hash) {
-                return response.data.cast.hash;
+            if (response?.cast?.hash) {
+                console.log(`[FarcasterService] Cast published successfully: ${response.cast.hash}`);
+                return response.cast.hash;
             }
             throw new Error('No hash returned from cast publication');
         }
         catch (error) {
-            console.error('[FarcasterService] Failed to publish cast:', error.response?.data || error.message);
-            throw new Error(`Failed to publish cast: ${error.message}`);
+            const errorData = error.response?.data || error.message;
+            console.error('[FarcasterService] Failed to publish cast:', errorData);
+            // Provide more helpful error message
+            if (error.message?.includes('401') || errorData?.message?.includes('API key')) {
+                console.error('[FarcasterService] API key error - check NEYNAR_API_KEY in backend/.env');
+            }
+            if (error.message?.includes('signer') || errorData?.message?.includes('signer')) {
+                console.error('[FarcasterService] Signer error - check NEYNAR_SIGNER_UUID in backend/.env');
+            }
+            throw new Error(`Failed to publish cast: ${error.message || JSON.stringify(errorData)}`);
         }
     }
     /**
@@ -263,6 +277,53 @@ class FarcasterService {
         catch (error) {
             console.error('[FarcasterService] Failed to check fname availability:', error.message);
             return false;
+        }
+    }
+    /**
+     * Fetch user casts from Neynar API
+     * @param fid Farcaster ID
+     * @param limit Maximum number of casts to fetch (default 100, max 100)
+     * @returns Array of cast objects
+     */
+    async fetchUserCasts(fid, limit = 100) {
+        if (!this.apiKey) {
+            throw new Error('Neynar API key required to fetch casts');
+        }
+        // Clamp limit to API maximum
+        const clampedLimit = Math.min(Math.max(limit, 1), 100);
+        try {
+            const response = await axios_1.default.get(`${this.neynarApiUrl}/feed/user/casts`, {
+                params: {
+                    fid: fid,
+                    limit: clampedLimit
+                },
+                headers: {
+                    'api_key': this.apiKey,
+                    'accept': 'application/json'
+                }
+            });
+            // Neynar API returns casts in result.casts array
+            const casts = response.data?.result?.casts || response.data?.casts || [];
+            return casts.map((cast) => ({
+                hash: cast.hash,
+                text: cast.text || '',
+                timestamp: cast.timestamp,
+                author: {
+                    fid: cast.author?.fid || fid,
+                    username: cast.author?.username,
+                    pfp_url: cast.author?.pfp_url
+                },
+                reactions: {
+                    likes: cast.reactions?.likes?.length || 0,
+                    recasts: cast.reactions?.recasts?.length || 0,
+                    replies: cast.replies?.count || 0
+                },
+                embeds: cast.embeds || []
+            }));
+        }
+        catch (error) {
+            console.error('[FarcasterService] Failed to fetch user casts:', error.response?.data || error.message);
+            throw new Error(`Failed to fetch casts: ${error.message}`);
         }
     }
 }

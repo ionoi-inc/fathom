@@ -1,0 +1,446 @@
+---
+title: Curators Guide
+---
+
+# Curators Guide
+
+## Overview
+
+The **Curator System** is the unifying layer that connects all Fathom's trading intelligence features into a cohesive, tokenized curation platform. It bridges copy trading, sentiment analysis, risk management, factor analysis, backtesting, paper trading, and intelligence aggregation.
+
+**Key Concept:** Curators are users with proven track records who generate trading signals. The system tracks all signals, outcomes, and performance metrics, creating a reputation-scored ecosystem of trusted signal generators.
+
+## What is a Curator?
+
+A **Curator** is any user who:
+- Generates trading signals (through copy trading, sentiment analysis, or intelligence layer)
+- Has their performance tracked and scored
+- Appears on leaderboards based on reputation
+- Can be followed by other users (with FATHOM token access tiers)
+
+### Curator Profile
+
+Each curator has:
+- **Reputation Score** - Calculated from win rate, alpha generated, and signal quality
+- **Performance Metrics** - Signals generated, profitable signals, total alpha, followers
+- **Access Tier** - BASIC, PREMIUM, or ELITE (based on FATHOM token holdings)
+- **Factor Profile** - Their trading style and preferences
+- **Risk Profile** - Average risk level of their signals
+- **Sentiment Insights** - Trading style analysis
+
+## How Curators Unify All Features
+
+The Curator System acts as the central hub for all trading features:
+
+### 1. Copy Trading → Curators
+
+When you add a user to copy trade:
+- They automatically get a curator profile
+- Their trades generate signals attributed to them
+- Performance tracking begins (win rate, alpha generated)
+- Reputation scoring updates based on outcomes
+
+**Flow:**
+```
+Add User to Copy Trade
+  → Creates Curator Profile
+  → Tracks Trades as Signals
+  → Updates Performance Metrics
+  → Recalculates Reputation Score
+```
+
+### 2. Sentiment Analysis → Curators
+
+Sentiment insights feed into curator profiles:
+- Trading style analysis → stored in curator profile
+- Risk tolerance → influences curator reputation
+- Key themes/token preferences → part of curator's expertise
+
+**Flow:**
+```
+Sentiment Analysis Runs
+  → Updates Curator Trading Style
+  → Updates Risk Profile
+  → Updates Token Preferences
+  → Influences Reputation Score
+```
+
+### 3. Factor Analysis → Curators
+
+Factors become curator-specific metrics:
+- Each curator has their own factor performance profile
+- Factor analysis identifies which curators excel in which market conditions
+- Factor-based matching: find curators whose factor profile matches your preferences
+
+**Flow:**
+```
+Factor Analysis Runs
+  → Updates Curator Factor Profile
+  → Calculates Factor Performance
+  → Matches Curators by Factors
+  → Updates Reputation Score
+```
+
+### 4. Risk Analysis → Curators
+
+Risk becomes a curator attribute:
+- Each curator has an average risk level based on their signals
+- Risk-adjusted returns are calculated per curator
+- Followers can filter curators by risk tolerance (LOW/MEDIUM/HIGH)
+
+**Flow:**
+```
+Risk Analysis Runs
+  → Calculates Risk per Signal
+  → Updates Curator Average Risk
+  → Calculates Risk-Adjusted Returns
+  → Updates Reputation Score
+```
+
+### 5. Backtesting → Curators
+
+Backtest results validate curator performance:
+- Historical signal performance becomes part of curator stats
+- Can backtest "following curator X" as a strategy
+- Compare curator performance over different time periods
+
+**Flow:**
+```
+Backtest Strategy
+  → Tests Curator Historical Signals
+  → Calculates Backtest Performance
+  → Updates Curator Stats
+  → Validates Reputation Score
+```
+
+### 6. Paper Trading → Curators
+
+Paper trading tests curator signals:
+- Follow a curator in paper trading mode to test their signals
+- Paper trading results contribute to curator evaluation
+- Can "paper follow" multiple curators and compare performance
+
+**Flow:**
+```
+Paper Trade Curator Signal
+  → Executes Simulated Trade
+  → Tracks Outcome
+  → Updates Curator Stats
+  → Validates Signal Quality
+```
+
+### 7. Intelligence Dashboard → Curators
+
+Intelligence becomes curator-powered:
+- Each opportunity shows which curator(s) generated the signal
+- Filter opportunities by curator reputation
+- See curator leaderboard based on intelligence accuracy
+
+**Flow:**
+```
+Intelligence Engine Aggregates Signals
+  → Attributes Signals to Curators
+  → Shows Curator(s) per Opportunity
+  → Filters by Curator Reputation
+  → Displays Curator Leaderboard
+```
+
+## The Unified Data Flow
+
+```
+┌─────────────────┐
+│  Copy Trading   │ ──► Creates curator profiles
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Sentiment      │ ──► Updates curator trading style, risk profile
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Factor Analysis│ ──► Adds factor performance to curator profiles
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Risk Analysis  │ ──► Calculates risk-adjusted curator scores
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Backtesting    │ ──► Validates curator historical performance
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  Paper Trading  │ ──► Tests curator signals in simulation
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│ Intelligence    │ ──► Aggregates curator signals into opportunities
+└─────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│  CURATORS PAGE  │ ◄── Displays unified curator ecosystem
+└─────────────────┘
+```
+
+## Curator Leaderboard
+
+Navigate to `/copy-trade/curators` to see:
+
+### Top Curators
+
+- **Reputation Score** - Overall ranking
+- **Alpha Generated** - Total profit from signals
+- **Followers** - Number of users following
+- **Win Rate** - Percentage of profitable signals
+- **Signals Generated** - Total signals created
+
+### Sorting Options
+
+- **Score** - By reputation score (default)
+- **Alpha** - By total alpha generated
+- **Followers** - By number of followers
+
+### Filtering
+
+- **Reputation range** - Minimum reputation score
+- **Win rate threshold** - Minimum win rate
+- **Risk level** - LOW/MEDIUM/HIGH
+- **Access tier** - BASIC/PREMIUM/ELITE
+- **Factor preferences** - Match your trading style
+- **Token preferences** - From sentiment analysis
+
+## Curator Profiles
+
+Click any curator to view their detailed profile:
+
+### Overview Dashboard
+
+- **Signals Generated** - Total signals created
+- **Signals Profitable** - Number of winning signals
+- **Win Rate** - Percentage success rate
+- **Total Alpha Generated** - Cumulative profit
+- **Followers** - Number of followers
+- **Reputation Score** - Current reputation
+- **Access Tier** - BASIC/PREMIUM/ELITE badge
+
+### Performance Chart
+
+Time series visualization showing:
+- Reputation score over time
+- Alpha generated over time
+- Signal frequency
+- Win rate trends
+
+### Signals Feed
+
+Timeline of recent signals from this curator:
+- Signal type (buy/sell/opportunity)
+- Token/target
+- Confidence level
+- Outcome (if closed)
+- Timestamp
+
+### Factor Profile
+
+Their factor analysis results:
+- Factor preferences
+- Performance in different market conditions
+- Factor-based matching score
+
+### Risk Profile
+
+- Average risk level of their signals
+- Risk-adjusted returns
+- Risk distribution histogram
+
+### Sentiment Insights
+
+- Trading style analysis
+- Risk tolerance level
+- Key themes and token preferences
+- Bullish/bearish tendencies
+
+### Backtest Results
+
+Historical performance metrics:
+- Backtest win rate
+- Historical alpha
+- Performance across different periods
+- Comparison to market benchmarks
+
+## FATHOM Token Access Tiers
+
+Curators and their signals are gated by FATHOM token holdings:
+
+### BASIC Tier
+- View curators with BASIC access
+- Limited signal visibility
+- Basic performance metrics
+
+### PREMIUM Tier
+- View BASIC and PREMIUM curators
+- Full signal visibility
+- Advanced performance metrics
+- Curator filtering options
+
+### ELITE Tier
+- View all curators (BASIC, PREMIUM, ELITE)
+- Access to exclusive ELITE curators
+- Real-time signal notifications
+- Priority in signal execution
+
+**Tier Thresholds:**
+- BASIC: 0 FATHOM (default)
+- PREMIUM: Check tokenomics for threshold
+- ELITE: Check tokenomics for threshold
+
+## Following Curators
+
+### How to Follow
+
+1. Navigate to `/copy-trade/curators`
+2. Browse or search for curators
+3. Click on a curator profile
+4. Click "Follow" button
+5. System checks your FATHOM tier for access
+
+### What Happens When You Follow
+
+- Curator's signals appear in your intelligence dashboard
+- Signals are weighted by curator reputation
+- You can filter opportunities by followed curators
+- Paper trading can auto-follow curator signals
+
+### Unfollowing
+
+- Click "Unfollow" on curator profile
+- Signals remain in history but no longer prioritized
+- Can re-follow anytime
+
+## Signal Attribution
+
+Every signal in the system is attributed to its source curator(s):
+
+### Single Curator Signals
+
+- **Direct trades** - From copy trading, attributed to the user who traded
+- **Sentiment signals** - Attributed to the user whose sentiment generated it
+- **Factor signals** - Attributed to the curator whose factor profile matched
+
+### Multi-Curator Signals
+
+- **Intelligence aggregation** - Signals can have multiple curator sources
+- **Weighted by reputation** - Higher reputation curators weight signals more
+- **Consensus signals** - When multiple curators agree, confidence increases
+
+### Signal Outcomes
+
+When a signal closes (trade executed, opportunity resolved):
+- Outcome is recorded
+- Curator stats update (win rate, alpha)
+- Reputation score recalculates
+- Performance chart updates
+
+## Reputation Scoring
+
+Reputation score combines multiple factors:
+
+### Components
+
+1. **Win Rate** - Percentage of profitable signals (weighted by signal age)
+2. **Alpha Generated** - Total profit from signals (recent signals weighted more)
+3. **Signal Frequency** - Consistency of signal generation
+4. **Risk-Adjusted Returns** - Performance relative to risk taken
+5. **Backtest Validation** - Historical performance verification
+6. **Follower Growth** - Community trust indicator
+
+### Score Calculation
+
+```
+Reputation Score =
+  (Win Rate × 0.3) +
+  (Normalized Alpha × 0.3) +
+  (Signal Frequency × 0.1) +
+  (Risk-Adjusted Returns × 0.15) +
+  (Backtest Validation × 0.1) +
+  (Follower Growth × 0.05)
+```
+
+### Score Updates
+
+- Updates after each signal outcome
+- Recalculates daily for trending calculation
+- Adjusts for signal age (recent signals weighted more)
+
+## Integration Guide
+
+### For Developers
+
+#### Creating Curator Profiles
+
+When a user is added to copy trading:
+```typescript
+// Automatically creates curator profile
+await curatorService.createOrUpdateCurator({
+  wallet: userWallet,
+  username: farcasterUsername,
+  source: 'copy-trading'
+});
+```
+
+#### Attributing Signals
+
+When creating a signal:
+```typescript
+await signalService.createSignal({
+  type: 'buy',
+  token: tokenAddress,
+  curatorWallet: curatorWallet,
+  confidence: 0.85,
+  // ... other fields
+});
+```
+
+#### Updating Performance
+
+After signal outcome:
+```typescript
+await curatorService.recordSignalOutcome({
+  curatorWallet: curatorWallet,
+  signalId: signalId,
+  profitable: true,
+  alpha: generatedAlpha
+});
+```
+
+## Best Practices
+
+### For Curators
+
+1. **Generate Quality Signals** - Better signals = higher reputation
+2. **Maintain Consistency** - Regular signal generation helps
+3. **Manage Risk** - Lower risk signals often score better risk-adjusted
+4. **Engage Community** - Growing followers boosts reputation
+5. **Test First** - Use paper trading to validate strategies
+
+### For Followers
+
+1. **Research Curators** - Check their profiles before following
+2. **Diversify** - Follow multiple curators, not just one
+3. **Consider Risk** - Match curator risk to your tolerance
+4. **Monitor Performance** - Review curator stats regularly
+5. **Use Paper Trading** - Test following curators before allocating capital
+
+## Related Documentation
+
+- [Copy Trading Guide](/en/documentation/guide/copy-trading) - How to add users and track wallets
+- [Paper Trading Guide](/en/documentation/guide/paper-trading) - Test curator signals risk-free
+- [Prediction Markets Guide](/en/documentation/guide/prediction-markets) - Market-based signal validation
+- [Vision](/en/documentation/vision) - Platform vision and roadmap
+

@@ -50,8 +50,11 @@ export default function SystemStatusPage() {
             }
         };
 
+        // Fetch once on mount
         fetchStatus();
-        const interval = setInterval(fetchStatus, 10000); // Poll every 10 seconds
+
+        // Poll every 5 minutes - status doesn't need to update constantly
+        const interval = setInterval(fetchStatus, 300000); // Every 5 minutes
 
         return () => clearInterval(interval);
     }, []);

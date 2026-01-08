@@ -1,12 +1,13 @@
 "use client";
 
 import FloatingHeader from "@/components/layout/FloatingHeader";
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import Link from "next/link";
 import { FATHOM_TOKEN_ADDRESS } from "@/lib/constants";
 
 export default function DocsPage() {
     const t = useTranslations('Docs');
+    const locale = useLocale();
 
     return (
         <main className="min-h-screen bg-void-black text-white font-mono selection:bg-electric-blue selection:text-black">
@@ -16,13 +17,27 @@ export default function DocsPage() {
 
                 {/* Header Section */}
                 <div className="mb-20 border-b border-white/10 pb-10">
-                    <div className="text-xs text-electric-blue mb-4 tracking-[0.2em] font-bold">SYSTEM_ARCHITECTURE_V.0.9.2</div>
-                    <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tighter text-white">
-                        THE <span className="text-electric-blue">PROTOCOL</span>
-                    </h1>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <div className="text-xs text-electric-blue mb-4 tracking-[0.2em] font-bold">SYSTEM_ARCHITECTURE_V.0.9.2</div>
+                            <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tighter text-white">
+                                THE <span className="text-electric-blue">PROTOCOL</span>
+                            </h1>
+                        </div>
+                        <Link href={`/${locale}/documentation`} className="hidden md:flex items-center gap-2 px-4 py-2 bg-electric-blue/10 border border-electric-blue/50 text-electric-blue rounded hover:bg-electric-blue/20 transition-colors">
+                            <span>FULL DOCUMENTATION</span>
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                        </Link>
+                    </div>
                     <p className="text-xl text-gray-400 font-light max-w-2xl leading-relaxed">
                         Fathom is an <strong>Omnichain Asymmetric Intelligence</strong> network. It arbitrages information latency between social prediction markets (Base) and asset execution layers (Solana / EVM).
                     </p>
+                    <div className="mt-8 md:hidden">
+                        <Link href={`/${locale}/documentation`} className="flex items-center gap-2 px-4 py-2 bg-electric-blue/10 border border-electric-blue/50 text-electric-blue rounded hover:bg-electric-blue/20 transition-colors w-fit">
+                            <span>FULL DOCUMENTATION</span>
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* 0. Value Proposition */}
@@ -104,12 +119,9 @@ export default function DocsPage() {
 
                         {/* Funding Round Notice */}
                         <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 p-6 rounded-lg relative overflow-hidden group/funding">
-                            <div className="absolute top-0 right-0 bg-green-500/20 text-green-400 text-[10px] font-bold px-3 py-1 rounded-bl border-b border-l border-green-500/30 animate-pulse">
-                                LIVE ON PUMPFUN
-                            </div>
                             <h3 className="text-lg font-bold text-purple-400 mb-3">THE FUNDING ROUND IS LIVE</h3>
                             <p className="text-gray-300 text-sm leading-relaxed mb-4">
-                                The <strong className="text-purple-400">PumpFun token launch</strong> on Solana is the official funding round for Fathom's autonomous agents. By holding $FATHOM, you are strictly funding the development of the autonomous trading agent network.
+                                The <strong className="text-purple-400">Fathom token</strong> is the official funding round for Fathom's autonomous agents. By holding $FATHOM, you are strictly funding the development of the autonomous trading agent network.
                             </p>
 
                             <div className="bg-black/40 border border-white/10 p-3 rounded flex items-center justify-between gap-4">
@@ -376,7 +388,7 @@ export default function DocsPage() {
                             <div className="space-y-2 text-sm text-gray-300">
                                 <div className="flex items-center gap-2">
                                     <span className="text-gray-400">Platform:</span>
-                                    <span className="text-white font-mono">PumpFun (Solana)</span>
+                                    <span className="text-white font-mono">Retake.tv Founders Token</span>
                                 </div>
                                 <div className="mt-4">
                                     <div className="text-purple-400 font-bold mb-2">Token Information:</div>

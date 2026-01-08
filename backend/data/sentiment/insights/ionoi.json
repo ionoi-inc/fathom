@@ -1,0 +1,39 @@
+{
+  "username": "ionoi",
+  "fid": 474867,
+  "lastFetched": "2026-01-06T18:00:55.024Z",
+  "lastAnalyzed": "2026-01-06T18:00:55.024Z",
+  "tradingStyle": "speculative and humorous",
+  "tokenPreferences": [
+    "$FATHOM"
+  ],
+  "sentimentTrend": {
+    "overall": "BULLISH",
+    "score": 0.7,
+    "recentChange": 0.2
+  },
+  "postingFrequency": {
+    "averagePerDay": 16.7,
+    "mostActiveDays": [
+      "Wednesday",
+      "Monday",
+      "Sunday"
+    ],
+    "postingPattern": "frequent and varied topics"
+  },
+  "riskTolerance": "MEDIUM",
+  "marketTiming": {
+    "pattern": "opportunistic and reactive",
+    "typicalHoldTime": "short-term"
+  },
+  "communityEngagement": {
+    "style": "interactive and playful",
+    "interactionLevel": "HIGH"
+  },
+  "keyThemes": [
+    "miniapps",
+    "token utility",
+    "community engagement"
+  ],
+  "summary": "User engages actively with the community, shares insights on token utility, and expresses a playful attitude towards trading."
+}

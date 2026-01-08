@@ -42,20 +42,24 @@ const QuantFactorService_1 = require("./QuantFactorService");
 const BaseDataAdapter_1 = require("./adapters/BaseDataAdapter");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
-// ... (existing imports remain same, just patching this block)
 class BabylonIntegration {
     apiClient;
     analysisService;
     personalityService;
     signalService;
     patternAnalyzer;
+    curatorService;
     factorService = null;
     baseDataAdapter = null;
+    copyTradeEngine = null;
     performance;
     predictions = []; // Store history
     BASE_URL = 'https://babylon.market/api';
     DATA_FILE = path.join(process.cwd(), 'data', 'babylon_predictions.json');
-    constructor(apiKey, analysisService, personalityService, signalService, patternAnalyzer, baseRpcUrl, solanaRpcUrl) {
+    TOKEN_MAPPING_FILE = path.join(process.cwd(), 'data', 'babylon_token_mappings.json');
+    // Market to token mapping cache (persisted to disk)
+    marketTokenMap = new Map();
+    constructor(apiKey, analysisService, personalityService, signalService, patternAnalyzer, baseRpcUrl, solanaRpcUrl, copyTradeEngine, curatorService) {
         this.apiClient = axios_1.default.create({
             baseURL: this.BASE_URL,
             headers: {
@@ -68,6 +72,7 @@ class BabylonIntegration {
         this.personalityService = personalityService;
         this.signalService = signalService;
         this.patternAnalyzer = patternAnalyzer;
+        this.curatorService = curatorService;
         // Initialize factor analysis service if RPC URLs provided
         if (baseRpcUrl || solanaRpcUrl) {
             this.factorService = new QuantFactorService_1.QuantFactorService(solanaRpcUrl, baseRpcUrl);
@@ -75,6 +80,10 @@ class BabylonIntegration {
         // Initialize Base data adapter for token data
         if (baseRpcUrl) {
             this.baseDataAdapter = new BaseDataAdapter_1.BaseDataAdapter(baseRpcUrl);
+        }
+        // Set copy trade engine (optional - will be set later if not provided)
+        if (copyTradeEngine) {
+            this.copyTradeEngine = copyTradeEngine;
         }
         // Initialize performance tracking
         this.performance = {
@@ -87,6 +96,46 @@ class BabylonIntegration {
             averageConfidence: 0,
         };
         this.loadPredictions();
+        this.loadTokenMappings();
+    }
+    /**
+     * Set the CopyTradeOpportunityEngine (for dependency injection after initialization)
+     */
+    setCopyTradeEngine(engine) {
+        this.copyTradeEngine = engine;
+    }
+    /**
+     * Load token mappings from disk
+     */
+    loadTokenMappings() {
+        try {
+            if (fs.existsSync(this.TOKEN_MAPPING_FILE)) {
+                const data = JSON.parse(fs.readFileSync(this.TOKEN_MAPPING_FILE, 'utf-8'));
+                for (const [marketId, mapping] of Object.entries(data)) {
+                    this.marketTokenMap.set(marketId, mapping);
+                }
+                console.log(`[BabylonIntegration] Loaded ${this.marketTokenMap.size} token mappings from disk`);
+            }
+        }
+        catch (error) {
+            console.error('[BabylonIntegration] Failed to load token mappings:', error.message);
+        }
+    }
+    /**
+     * Save token mappings to disk
+     */
+    saveTokenMappings() {
+        try {
+            const dataDir = path.dirname(this.TOKEN_MAPPING_FILE);
+            if (!fs.existsSync(dataDir)) {
+                fs.mkdirSync(dataDir, { recursive: true });
+            }
+            const data = Object.fromEntries(this.marketTokenMap);
+            fs.writeFileSync(this.TOKEN_MAPPING_FILE, JSON.stringify(data, null, 2));
+        }
+        catch (error) {
+            console.error('[BabylonIntegration] Failed to save token mappings:', error.message);
+        }
     }
     loadPredictions() {
         try {
@@ -175,10 +224,45 @@ class BabylonIntegration {
         try {
             // Get pattern insights
             const insights = await this.patternAnalyzer.getInsights();
-            // Extract token from market (if token-related)
+            // Extract token from market (if token-related) - with caching
             let factorResult = null;
-            if (this.baseDataAdapter && this.factorService) {
-                const tokenAddress = this.baseDataAdapter.extractTokenFromMarket(market.question);
+            let tokenMapping = null;
+            // Check cache first
+            if (this.marketTokenMap.has(market.id)) {
+                tokenMapping = this.marketTokenMap.get(market.id);
+            }
+            else {
+                // Extract token using LLM if adapter available
+                if (this.baseDataAdapter) {
+                    // Try address extraction first
+                    let tokenAddress = this.baseDataAdapter.extractTokenFromMarket(market.question);
+                    let tokenSymbol = null;
+                    // If no address, try LLM symbol extraction
+                    if (!tokenAddress) {
+                        tokenSymbol = await this.baseDataAdapter.extractTokenSymbolFromMarket(market.question);
+                        // If symbol is an address, use it
+                        if (tokenSymbol && tokenSymbol.match(/^0x[a-fA-F0-9]{40}$/i)) {
+                            tokenAddress = tokenSymbol;
+                            tokenSymbol = null; // Will be resolved later
+                        }
+                    }
+                    if (tokenAddress || tokenSymbol) {
+                        tokenMapping = {
+                            marketId: market.id,
+                            tokenAddress: tokenAddress || undefined,
+                            tokenSymbol: tokenSymbol || undefined,
+                            extractedFrom: market.question,
+                            confidence: tokenAddress ? 0.9 : 0.7 // Higher confidence for addresses
+                        };
+                        this.marketTokenMap.set(market.id, tokenMapping);
+                        this.saveTokenMappings(); // Persist to disk
+                        console.log(`[BabylonIntegration] Extracted token for market ${market.id}: ${tokenAddress || tokenSymbol}`);
+                    }
+                }
+            }
+            // Use token for factor analysis
+            if (tokenMapping && this.baseDataAdapter && this.factorService) {
+                const tokenAddress = tokenMapping.tokenAddress;
                 if (tokenAddress) {
                     try {
                         // Fetch token data and calculate factors
@@ -200,7 +284,27 @@ class BabylonIntegration {
                 currentPrice: market.currentPrice,
                 volume: market.volume,
             });
-            // Build enhanced prompt with factor analysis
+            // Get unified intelligence if token found and engine available
+            let intelligence = null;
+            if (tokenMapping && this.copyTradeEngine) {
+                if (tokenMapping.tokenAddress) {
+                    intelligence = await this.copyTradeEngine.getTokenIntelligence(tokenMapping.tokenAddress);
+                }
+                else if (tokenMapping.tokenSymbol) {
+                    // Try to find address from trades or sentiment
+                    // For now, we'll need the address - this is a limitation we can improve later
+                    console.log(`[BabylonIntegration] Token symbol found but address needed for intelligence: ${tokenMapping.tokenSymbol}`);
+                }
+                if (intelligence) {
+                    console.log(`[BabylonIntegration] Intelligence for ${intelligence.tokenSymbol}:`, {
+                        sentiment: intelligence.sentimentSignals.averageSentiment,
+                        trading: intelligence.tradingSignals.netFlow,
+                        market: intelligence.marketSignals.averageMarketPrice,
+                        alignment: intelligence.correlation.overallAlignment
+                    });
+                }
+            }
+            // Build enhanced prompt with factor analysis and intelligence
             let factorContext = '';
             if (factorResult) {
                 factorContext = `
@@ -212,10 +316,43 @@ Factor Analysis:
 - Combined Factor Score: ${factorResult.score.toFixed(1)}/100
 `;
             }
+            let intelligenceContext = '';
+            if (intelligence) {
+                intelligenceContext = `
+UNIFIED INTELLIGENCE FOR ${intelligence.tokenSymbol}:
+
+SENTIMENT (What users SAY):
+- ${intelligence.sentimentSignals.users.length} users mention this token
+- Average sentiment: ${(intelligence.sentimentSignals.averageSentiment * 100).toFixed(1)}%
+- ${intelligence.sentimentSignals.mentionFrequency} total mentions
+- Trend: ${intelligence.sentimentSignals.recentTrend}
+
+TRADING (What users DO):
+- ${intelligence.tradingSignals.users.length} users actively trading
+- Net flow: ${intelligence.tradingSignals.netFlow.toFixed(0)} USD
+- Buy volume: ${intelligence.tradingSignals.recentBuyVolume.toFixed(0)} USD
+- Sell volume: ${intelligence.tradingSignals.recentSellVolume.toFixed(0)} USD
+
+MARKET (What market thinks):
+- ${intelligence.marketSignals.markets.length} related markets
+- Average market price: ${(intelligence.marketSignals.averageMarketPrice * 100).toFixed(1)}%
+- Market volume: ${intelligence.marketSignals.marketVolume.toFixed(0)}
+
+CORRELATION:
+- Sentiment ↔ Trading: ${intelligence.correlation.sentimentTradingCorrelation.toFixed(2)}
+- Sentiment ↔ Market: ${intelligence.correlation.sentimentMarketCorrelation.toFixed(2)}
+- Trading ↔ Market: ${intelligence.correlation.tradingMarketCorrelation.toFixed(2)}
+- Overall Alignment: ${intelligence.correlation.overallAlignment.toFixed(1)}/100
+
+RECOMMENDATION: ${intelligence.recommendation}
+CONFIDENCE: ${intelligence.confidenceScore}/100
+`;
+            }
             // Use PersonalityService to make decision
             const persona = market.currentPrice > 0.7 || market.currentPrice < 0.3 ? 'HUNTER' : 'ARCHITECT';
             const prompt = `Market: "${market.question}"
 Current probability: ${(market.currentPrice * 100).toFixed(1)}%
+${intelligenceContext}
 Analysis: ${analysis}
 Pattern insights: ${insights.map(i => i.recommendation).join('; ')}${factorContext}
 
@@ -223,6 +360,26 @@ Should we predict YES or NO? What's our confidence (0-100)? How much should we s
             const response = await this.personalityService.chatWithPersona(persona, prompt, 'en');
             // Parse prediction from response
             const prediction = this.parsePrediction(response, market, analysis, factorResult);
+            // Identify primary curator from intelligence if available
+            let curatorWallet;
+            let curatorUsername;
+            let curatorFathomStaked;
+            let curatorReputation;
+            let accessTier;
+            if (intelligence && this.copyTradeEngine) {
+                const primaryCurator = await this.copyTradeEngine.identifyPrimaryCurator(intelligence);
+                if (primaryCurator && this.curatorService) {
+                    curatorWallet = primaryCurator.wallet;
+                    curatorUsername = primaryCurator.username;
+                    // Get curator profile for FATHOM and reputation
+                    const curatorProfile = await this.curatorService.getCuratorProfile(primaryCurator.wallet);
+                    if (curatorProfile) {
+                        curatorFathomStaked = curatorProfile.fathomBalance;
+                        curatorReputation = curatorProfile.reputationScore;
+                        accessTier = curatorProfile.accessTier;
+                    }
+                }
+            }
             // Broadcast signal for copy trading
             await this.signalService.broadcastSignal({
                 id: `babylon-${market.id}-${Date.now()}`,
@@ -232,6 +389,11 @@ Should we predict YES or NO? What's our confidence (0-100)? How much should we s
                 confidence: prediction.confidence,
                 reason: prediction.reasoning,
                 source: 'BABYLON',
+                curatorWallet,
+                curatorUsername,
+                curatorFathomStaked,
+                curatorReputation,
+                accessTier,
                 metadata: {
                     market,
                     analysis,
@@ -334,6 +496,18 @@ Should we predict YES or NO? What's our confidence (0-100)? How much should we s
         return this.predictions;
     }
     /**
+     * Get token mapping for a market
+     */
+    getMarketTokenMapping(marketId) {
+        return this.marketTokenMap.get(marketId) || null;
+    }
+    /**
+     * Get all market token mappings
+     */
+    getAllMarketTokenMappings() {
+        return Array.from(this.marketTokenMap.values());
+    }
+    /**
      * Record prediction result (called when market resolves)
      */
     async recordResult(predictionId, marketId, wasCorrect, winnings, losses) {
@@ -398,10 +572,27 @@ Should we predict YES or NO? What's our confidence (0-100)? How much should we s
             }
             // Factor analysis bonus (if token-related market)
             if (this.baseDataAdapter && this.factorService) {
-                const tokenAddress = this.baseDataAdapter.extractTokenFromMarket(market.question);
-                if (tokenAddress) {
+                // Check cache first
+                let tokenMapping = this.marketTokenMap.get(market.id);
+                if (!tokenMapping) {
+                    // Try to extract
+                    const tokenAddress = this.baseDataAdapter.extractTokenFromMarket(market.question);
+                    const tokenSymbol = await this.baseDataAdapter.extractTokenSymbolFromMarket(market.question);
+                    if (tokenAddress || tokenSymbol) {
+                        tokenMapping = {
+                            marketId: market.id,
+                            tokenAddress: tokenAddress || undefined,
+                            tokenSymbol: tokenSymbol || undefined,
+                            extractedFrom: market.question,
+                            confidence: tokenAddress ? 0.9 : 0.7
+                        };
+                        this.marketTokenMap.set(market.id, tokenMapping);
+                        this.saveTokenMappings(); // Persist to disk
+                    }
+                }
+                if (tokenMapping?.tokenAddress) {
                     try {
-                        const tokenData = await this.baseDataAdapter.fetchTokenData(tokenAddress, 60);
+                        const tokenData = await this.baseDataAdapter.fetchTokenData(tokenMapping.tokenAddress, 60);
                         const factorResult = await this.factorService.calculateFactors(tokenData);
                         // Add factor score to market ranking (0-20 points)
                         score += (factorResult.score / 100) * 20;

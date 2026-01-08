@@ -259,15 +259,16 @@ class DiscordService {
                 await this.handleCommand(message);
                 return;
             }
-            // Concierge mode - respond to all messages in general channels
-            // We ensure it's a guild text channel before checking names
+            // Concierge mode - DISABLED per user request (only respond to mentions)
+            /*
             if (this.config?.conciergeMode &&
                 message.inGuild() &&
                 message.channel.isTextBased() &&
-                !message.author.bot) {
+                !message.author.bot
+            ) {
                 // Safe cast after checks, though we technically just need to check the name
                 // We use 'any' cast for safety if types are mismatched in this version of discord.js
-                if (this.isGeneralChannel(message.channel)) {
+                if (this.isGeneralChannel(message.channel as any)) {
                     // Only respond occasionally to avoid spam (30% chance)
                     if (Math.random() < 0.3) {
                         await this.handleConciergeMessage(message);
@@ -275,6 +276,7 @@ class DiscordService {
                     return;
                 }
             }
+            */
         }
         catch (error) {
             console.error('[DiscordService] Error in handleMessage:', error.message);

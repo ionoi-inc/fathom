@@ -36,8 +36,9 @@ export default function TransactionHistory({ transactions = [], className = "" }
         return `https://etherscan.io/tx/${tx.signature}`;
     };
 
-    const getChainIcon = (chain: 'SOL' | 'EVM') => {
-        if (chain === 'SOL') return <div className="w-4 h-4 rounded-full bg-[#9945FF] mr-2" title="Solana" />;
+    const getChainIcon = (chain: 'SOL' | 'EVM' | undefined) => {
+        const chainType = chain ?? 'EVM';
+        if (chainType === 'SOL') return <div className="w-4 h-4 rounded-full bg-[#9945FF] mr-2" title="Solana" />;
         return <div className="w-4 h-4 rounded-full bg-[#627EEA] mr-2" title="EVM" />;
     };
 
@@ -80,7 +81,7 @@ export default function TransactionHistory({ transactions = [], className = "" }
                             {transactions.map((tx, index) => (
                                 <tr key={index} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                                     <td className="p-4 font-mono text-sm flex items-center">
-                                        {getChainIcon(tx.chain || 'EVM')}
+                                        {getChainIcon(tx.chain)}
                                         <span className="text-xs text-gray-400">{tx.date}</span>
                                     </td>
                                     <td className="p-4 font-mono text-sm text-white">

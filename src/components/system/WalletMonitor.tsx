@@ -1,27 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatEther } from "viem";
 
-interface Wallet {
-    name: string;
-    publicKey: string;
+interface WalletData {
+    address?: string; // EVM
+    publicKey?: string; // Solana
     purpose: string;
     balance: number;
-    recentTransactions: any[];
-    balanceHistory: any[];
+    ethBalance?: number;
+    fthmBalance?: number;
+}
+
+interface AgentWallets {
+    name: string;
+    solana?: WalletData;
+    evm?: WalletData;
+    totalValueSol: number;
+    totalValueEth: number;
+}
+
+interface WalletResponse {
+    agents: AgentWallets[];
+    totals: {
+        sol: number;
+        eth: number;
+    };
 }
 
 export default function WalletMonitor() {
-    const [wallets, setWallets] = useState<Wallet[]>([]);
+    const [data, setData] = useState<WalletResponse | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchWallets = async () => {
             try {
-                const response = await fetch('/api/wallets/solana');
+                // Use the combined endpoint
+                const response = await fetch('/api/wallets/all');
                 if (response.ok) {
-                    const data = await response.json();
-                    setWallets(data.wallets || []);
+                    const result = await response.json();
+                    setData(result);
                 } else {
                     console.error("Failed to fetch wallets:", response.status);
                 }
@@ -33,7 +51,8 @@ export default function WalletMonitor() {
         };
 
         fetchWallets();
-        const interval = setInterval(fetchWallets, 30000); // Poll every 30 seconds
+        // Poll every 5 minutes - wallet balances don't change that often
+        const interval = setInterval(fetchWallets, 300000); // 5 minutes
 
         return () => clearInterval(interval);
     }, []);
@@ -59,37 +78,75 @@ export default function WalletMonitor() {
                 <div className="text-center py-8">
                     <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-400"></div>
                 </div>
-            ) : wallets.length === 0 ? (
+            ) : !data || data.agents.length === 0 ? (
                 <p className="text-gray-400">No wallets configured</p>
             ) : (
-                <div className="space-y-4">
-                    {wallets.map((wallet) => (
-                        <div key={wallet.name} className="bg-black/40 border border-white/10 p-4 rounded">
-                            <div className="flex items-center justify-between mb-3">
-                                <div>
-                                    <h3 className="text-lg font-bold text-white">{wallet.name}</h3>
-                                    <p className="text-xs text-gray-400 uppercase">{getPurposeLabel(wallet.purpose)}</p>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-2xl font-bold text-green-400">{wallet.balance.toFixed(4)}</p>
-                                    <p className="text-xs text-gray-400">SOL</p>
-                                </div>
-                            </div>
+                <div className="space-y-6">
+                    {data.agents.map((agent) => (
+                        <div key={agent.name} className="space-y-2">
+                            <h3 className="text-sm font-bold text-green-400/80 uppercase tracking-widest border-b border-green-500/20 pb-1">
+                                {agent.name}
+                            </h3>
 
-                            <div className="mt-3 pt-3 border-t border-white/10">
-                                <p className="text-xs text-gray-400 font-mono break-all">
-                                    {wallet.publicKey.slice(0, 8)}...{wallet.publicKey.slice(-8)}
-                                </p>
-                            </div>
+                            {/* Solana Wallet */}
+                            {agent.solana && (
+                                <div className="bg-black/40 border border-white/10 p-3 rounded hover:border-green-500/30 transition-colors">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] bg-[#9945FF]/20 text-[#9945FF] px-1.5 py-0.5 rounded border border-[#9945FF]/30">SOL</span>
+                                            <span className="text-xs text-gray-400 uppercase">{getPurposeLabel(agent.solana.purpose)}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-sm font-bold text-white">{agent.solana.balance.toFixed(4)} SOL</p>
+                                        </div>
+                                    </div>
+                                    <p className="text-xs text-gray-400 font-mono truncate">
+                                        {agent.solana.publicKey}
+                                    </p>
+                                </div>
+                            )}
 
-                            {wallet.recentTransactions && wallet.recentTransactions.length > 0 && (
-                                <div className="mt-3 pt-3 border-t border-white/10">
-                                    <p className="text-xs text-gray-400 mb-2">Recent Transactions</p>
-                                    <p className="text-xs text-gray-500">Transaction history coming soon</p>
+                            {/* EVM Wallet */}
+                            {agent.evm && (
+                                <div className="bg-black/40 border border-white/10 p-3 rounded hover:border-blue-500/30 transition-colors">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] bg-[#627EEA]/20 text-[#627EEA] px-1.5 py-0.5 rounded border border-[#627EEA]/30">EVM</span>
+                                            <span className="text-xs text-gray-400 uppercase">{getPurposeLabel(agent.evm.purpose)}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-sm font-bold text-white">{agent.evm.balance.toFixed(4)} ETH</p>
+                                        </div>
+                                    </div>
+                                    {agent.evm.fthmBalance !== undefined && agent.evm.fthmBalance > 0 && (
+                                        <div className="mt-2 pt-2 border-t border-white/5">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] text-gray-500 uppercase">FTHM</span>
+                                                <p className="text-xs font-bold text-electric-blue">
+                                                    {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FTHM
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <p className="text-xs text-gray-400 font-mono truncate mt-2">
+                                        {agent.evm.address}
+                                    </p>
                                 </div>
                             )}
                         </div>
                     ))}
+
+                    {/* Total Summary */}
+                    <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
+                        <div className="text-center">
+                            <p className="text-xs text-gray-500 uppercase">Total SOL</p>
+                            <p className="text-lg font-bold text-[#9945FF]">{data.totals.sol.toFixed(4)}</p>
+                        </div>
+                        <div className="text-center">
+                            <p className="text-xs text-gray-500 uppercase">Total ETH</p>
+                            <p className="text-lg font-bold text-[#627EEA]">{data.totals.eth.toFixed(4)}</p>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

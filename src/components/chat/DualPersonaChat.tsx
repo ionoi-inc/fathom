@@ -130,45 +130,45 @@ export default function DualPersonaChat() {
                         }`}
                 >
                     {/* Intro/Welcome Message */}
-                        <div className="text-center py-4 opacity-50">
-                            <div className={`w-12 h-12 mx-auto rounded-full mb-2 ${activePersona === "ARCHITECT" ? "bg-electric-blue animate-pulse" : "bg-burn-orange animate-bounce"
-                                }`} />
-                            <p className="text-xs font-mono text-gray-400">
-                                {activePersona === "ARCHITECT"
-                                    ? "SYSTEM ONLINE. PROTOCOLS ACTIVE."
-                                    : "HUNTING GROUNDS. SCANNING FOR ALPHA."}
-                            </p>
-                        </div>
-
-                        {/* Reverse order to show Oldest -> Newest (Chat flow) and distinguish User messages */}
-                        {[...displayThoughts].reverse().map((t) => (
-                            t.type === "USER" ? (
-                                <div key={t.id} className="flex flex-col gap-1 items-end animate-in fade-in slide-in-from-right-2">
-                                    <span className="text-[10px] font-mono text-gray-500">
-                                        YOU // {new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </span>
-                                    <div className="p-3 rounded-lg text-sm max-w-[90%] bg-white/10 border border-white/20 text-indigo-100">
-                                        {t.message}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div key={t.id} className="flex flex-col gap-1 items-start animate-in fade-in slide-in-from-left-2 duration-300">
-                                    <span className={`text-[10px] font-mono uppercase ${activePersona === "ARCHITECT" ? "text-electric-blue" : "text-burn-orange"
-                                        }`}>
-                                        {activePersona} // {new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </span>
-                                    <div className={`p-3 rounded-lg text-sm max-w-[90%] border ${activePersona === "ARCHITECT"
-                                        ? "bg-electric-blue/10 border-electric-blue/20 text-white"
-                                        : "bg-burn-orange/10 border-burn-orange/20 text-white"
-                                        }`}>
-                                        {t.message}
-                                    </div>
-                                </div>
-                            )
-                        ))}
-                        <div ref={scrollRef} />
+                    <div className="text-center py-4 opacity-50">
+                        <div className={`w-12 h-12 mx-auto rounded-full mb-2 ${activePersona === "ARCHITECT" ? "bg-electric-blue animate-pulse" : "bg-burn-orange animate-bounce"
+                            }`} />
+                        <p className="text-xs font-mono text-gray-400">
+                            {activePersona === "ARCHITECT"
+                                ? "SYSTEM ONLINE. PROTOCOLS ACTIVE."
+                                : "HUNTING GROUNDS. SCANNING FOR ALPHA."}
+                        </p>
                     </div>
-                )}
+
+                    {/* Reverse order to show Oldest -> Newest (Chat flow) and distinguish User messages */}
+                    {[...displayThoughts].reverse().map((t) => (
+                        t.type === "USER" ? (
+                            <div key={t.id} className="flex flex-col gap-1 items-end animate-in fade-in slide-in-from-right-2">
+                                <span className="text-[10px] font-mono text-gray-500">
+                                    YOU // {new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                                <div className="p-3 rounded-lg text-sm max-w-[90%] bg-white/10 border border-white/20 text-indigo-100">
+                                    {t.message}
+                                </div>
+                            </div>
+                        ) : (
+                            <div key={t.id} className="flex flex-col gap-1 items-start animate-in fade-in slide-in-from-left-2 duration-300">
+                                <span className={`text-[10px] font-mono uppercase ${activePersona === "ARCHITECT" ? "text-electric-blue" : "text-burn-orange"
+                                    }`}>
+                                    {activePersona} // {new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                                <div className={`p-3 rounded-lg text-sm max-w-[90%] border ${activePersona === "ARCHITECT"
+                                    ? "bg-electric-blue/10 border-electric-blue/20 text-white"
+                                    : "bg-burn-orange/10 border-burn-orange/20 text-white"
+                                    }`}>
+                                    {t.message}
+                                </div>
+                            </div>
+                        )
+                    ))}
+                    <div ref={scrollRef} />
+                </div>
+
             </div>
 
             {/* Input Area */}

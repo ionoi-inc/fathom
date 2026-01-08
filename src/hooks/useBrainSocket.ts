@@ -17,7 +17,7 @@ export function useBrainSocket() {
     const socketRef = useRef<WebSocket | null>(null);
 
     useEffect(() => {
-        const wsUrl = process.env.NEXT_PUBLIC_WS_ENDPOINT || 'ws://localhost:3001';
+        const wsUrl = process.env.NEXT_PUBLIC_WS_ENDPOINT || 'ws://localhost:5101';
         let ws: WebSocket | null = null;
         let retryTimeout: NodeJS.Timeout;
         let isActive = true;

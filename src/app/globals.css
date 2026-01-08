@@ -1,20 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050505; /* void-black */
+  /* Deep Ocean Palette */
+  --deep-ocean: #0A1628;
+  /* Primary Background */
+  --midnight-blue: #132847;
+  /* Secondary / Cards */
+  --abyss-black: #000000;
+  /* Deepest Depth */
+
+  --biolum-cyan: #00D9FF;
+  /* Primary Accent (UI) */
+  --biolum-green: #00FFD1;
+  /* Secondary Accent */
+
+  --danger-red: #CC0000;
+  /* Hunter / Alert */
+  --blood-red: #8B0000;
+  /* Deep Danger */
+
   --foreground: #ededed;
-  --electric-blue: #00f3ff;
-  --burn-orange: #ff3e00;
+  --background: var(--deep-ocean);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-void-black: #050505;
-  --color-electric-blue: var(--electric-blue);
-  --color-burn-orange: var(--burn-orange);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Palette Aliases */
+  --color-deep-ocean: var(--deep-ocean);
+  --color-midnight-blue: var(--midnight-blue);
+  --color-abyss-black: var(--abyss-black);
+
+  --color-electric-blue: var(--biolum-cyan);
+  /* Mapping old name to new color for compat */
+  --color-biolum-cyan: var(--biolum-cyan);
+  --color-biolum-green: var(--biolum-green);
+
+  --color-burn-orange: var(--danger-red);
+  /* Mapping old name to new color */
+  --color-danger-red: var(--danger-red);
+  --color-blood-red: var(--blood-red);
+
+  /* Fonts */
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* Animations */
+  --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Nautical UI Utilities */
+.glass-panel {
+  @apply bg-midnight-blue/40 backdrop-blur-md border border-biolum-cyan/20;
+  box-shadow: 0 0 15px rgba(0, 217, 255, 0.05);
+}
+
+.text-glow {
+  text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,7 +71,8 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  overflow-x: hidden; /* For Lenis/GSAP safety */
+  overflow-x: hidden;
+  /* For Lenis/GSAP safety */
 }
 
 /* Custom Scrollbar Styles */
@@ -54,4 +98,79 @@ body {
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
+}
+
+/* Star Wars Crawl Animation */
+@keyframes crawl {
+  0% {
+    transform: translateX(-50%) translateY(100%) rotateX(20deg);
+  }
+  100% {
+    transform: translateX(-50%) translateY(-200%) rotateX(20deg);
+  }
+}
+
+/* Swipeable Navigator Animations */
+@keyframes fade-in-out {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.animate-fade-in-out {
+  animation: fade-in-out 3s ease-in-out infinite;
+}
+
+.perspective-1000 {
+  perspective: 400px;
+}
+
+/* Override RainbowKit ConnectButton default green styling to match theme */
+button[data-rk] {
+  background-color: #00D9FF !important;
+  border: 1px solid #00D9FF !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+button[data-rk]:hover:not([disabled]) {
+  background-color: #00b8d9 !important;
+  border-color: #00b8d9 !important;
+  opacity: 0.9 !important;
+}
+
+button[data-rk]:active:not([disabled]) {
+  background-color: #0099b8 !important;
+  border-color: #0099b8 !important;
+}
+
+button[data-rk][disabled] {
+  background-color: #333 !important;
+  border-color: #555 !important;
+  color: #888 !important;
+  cursor: not-allowed !important;
+}
+
+/* RainbowKit button inner elements */
+button[data-rk] > * {
+  color: #000000 !important;
+}
+
+/* Fix for SVG size attribute errors from RainbowKit/WalletConnect */
+svg[width="small"],
+svg[height="small"] {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+svg[width="medium"],
+svg[height="medium"] {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+svg[width="large"],
+svg[height="large"] {
+  width: 24px !important;
+  height: 24px !important;
 }

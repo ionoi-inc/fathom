@@ -1,0 +1,387 @@
+---
+title: Prediction Markets Guide
+---
+
+# Prediction Markets Guide
+
+## Overview
+
+Fathom's **Parimutuel Prediction Markets** are decentralized betting markets where users can bet on binary outcomes (YES/NO) using FATHOM tokens. Winners share the entire pot proportionally, and the platform takes a 3% fee from the losing pool (50% burned, 50% to treasury).
+
+**Status:** ✅ Smart contracts ready, frontend integration pending
+**Last Updated:** January 2026
+
+## How It Works
+
+### Parimutuel Mechanics
+
+In a parimutuel market:
+
+1. Users bet FATHOM tokens on YES or NO side of a question
+2. Tokens go into respective pools (YES pool or NO pool)
+3. Odds update dynamically based on pool sizes
+4. Market ends at specified time
+5. Owner resolves market with outcome (true = YES wins, false = NO wins)
+6. Winners share the entire pot proportionally
+7. Platform takes 3% fee from losing pool (50% burned, 50% treasury)
+
+### Example
+
+**Question:** "Will ETH hit $5000?"
+
+- User A bets 30k FTHM on YES
+- User B bets 30k FTHM on YES
+- User C bets 40k FTHM on NO
+
+**Total pools:** 60k YES, 40k NO
+
+**Outcome:** YES wins
+- Losing pool: 40k FTHM (NO)
+- Fee (3%): 1.2k FTHM (600 burned, 600 to treasury)
+- Distributable: 60k + 38.8k = 98.8k FTHM
+- User A gets: 98.8k * (30k/60k) = 49.4k FTHM (1.65x return)
+- User B gets: 98.8k * (30k/60k) = 49.4k FTHM (1.65x return)
+
+## Contract Architecture
+
+### ParimutuelMarket Contract
+
+**Location:** `backend/contracts/ParimutuelMarket.sol`
+
+The contract implements a UUPS proxy pattern for upgradeability and includes:
+
+#### Core Functions
+
+**createMarket()** - Owner only
+```solidity
+function createMarket(
+    string calldata question,
+    string calldata description,
+    uint256 duration
+) external onlyOwner returns (uint256)
+```
+- Creates new prediction market
+- Duration: 1 hour to 90 days
+- Question: 1-280 characters
+- Returns marketId
+
+**placeBet()** - NFT holders only
+```solidity
+function placeBet(
+    uint256 marketId,
+    bool isYes,
+    uint256 amount
+) external nonReentrant onlyNFTHolder
+```
+- Requires FATHOM approval first
+- Min bet: 1K FTHM
+- Respects max bet limit
+- Auto-pauses at 95:5 imbalance
+
+**resolveMarket()** - Owner only
+```solidity
+function resolveMarket(
+    uint256 marketId,
+    bool outcome
+) external onlyOwner marketEnded(marketId)
+```
+- Can only resolve after endTime
+- Sets outcome (true = YES wins, false = NO wins)
+- Distributes platform fees automatically
+
+**claimWinnings()** - Winners only
+```solidity
+function claimWinnings(uint256 marketId)
+    external nonReentrant onlyNFTHolder
+```
+- Winners can claim after resolution
+- Proportional payout based on bet size
+- One-time claim (prevents double-claiming)
+
+#### View Functions
+
+**getCurrentOdds()**
+```solidity
+function getCurrentOdds(uint256 marketId)
+    external view returns (
+        uint256 yesOdds,   // e.g., 167 = 1.67x
+        uint256 noOdds,    // e.g., 250 = 2.5x
+        uint256 yesPercent, // e.g., 60 = 60%
+        uint256 noPercent   // e.g., 40 = 40%
+    )
+```
+
+**getUserPosition()**
+```solidity
+function getUserPosition(uint256 marketId, address user)
+    external view returns (
+        uint256 yesBet,
+        uint256 noBet,
+        uint256 potentialPayout
+    )
+```
+
+**getActiveMarkets()**
+```solidity
+function getActiveMarkets(uint256 offset, uint256 limit)
+    external view returns (uint256[] memory)
+```
+- Pagination support
+- Returns array of active market IDs
+
+### Safety Features
+
+1. **NFT Gating** - Only Fathom NFT holders can bet
+2. **Reentrancy Protection** - All state changes before external calls
+3. **Pool Imbalance Check** - Auto-pauses if one side >95% of total pool
+4. **Max Bet Limits** - Prevents whale manipulation (1M FTHM default)
+5. **Minimum Bet** - 1K FTHM minimum to prevent dust
+6. **Timelock Enforcement** - Can't resolve before endTime
+
+## Key Parameters
+
+```solidity
+platformFeeRate = 300;           // 3% (300 basis points)
+maxBetPerUser = 1,000,000 FTHM; // 1M max bet per user
+minMarketSize = 1,000 FTHM;     // 1K min total pool
+maxMarkets = 100;                // Max active markets
+MIN_BET = 1,000 FTHM;           // 1K minimum bet
+```
+
+## Deployment
+
+### Prerequisites
+
+- Base Sepolia or Base mainnet RPC URL
+- Deployer wallet with ETH for gas
+- BASESCAN_API_KEY for contract verification
+
+### Deploy Script
+
+**Location:** `backend/scripts/deploy-prediction-market.cjs`
+
+```bash
+cd backend
+npx hardhat run scripts/deploy-prediction-market.cjs --network baseSepolia
+```
+
+The script will:
+1. Deploy ParimutuelMarket contract (UUPS proxy)
+2. Verify contract on Basescan
+3. Save deployment info to `deployments/` folder
+
+### Post-Deployment
+
+1. Save the Proxy Address (this is the main contract address)
+2. Update frontend constants with deployed address
+3. Create test markets via console or Basescan UI
+
+## Local Development
+
+### Start Local Testnet
+
+```bash
+cd backend
+npx hardhat node
+```
+
+This starts a local Hardhat node with 10 test accounts.
+
+### Deploy Locally
+
+```bash
+npx hardhat run scripts/deploy-local.cjs --network localhost
+```
+
+This deploys all contracts and creates test markets with funded accounts.
+
+### View Test Accounts
+
+```bash
+npx hardhat run scripts/start-local-testnet.cjs --network localhost
+```
+
+Shows all 10 accounts with private keys for MetaMask import.
+
+## Frontend Integration
+
+### Current State
+
+The frontend currently uses `MockGnosisService` which uses AMM logic. This needs to be replaced with the real ParimutuelMarket contract.
+
+### Integration Steps
+
+1. **Update Constants**
+   - Add `PREDICTION_MARKET_ADDRESS` to `src/lib/constants.ts`
+   - Add contract ABI
+
+2. **Replace MockGnosisService**
+   - Create `ParimutuelService.ts` in backend
+   - Implement contract read/write methods
+
+3. **Update Predictions Page**
+   - Fetch markets from contract using `getActiveMarkets()`
+   - Display real-time odds using `getCurrentOdds()`
+   - Show user positions using `getUserPosition()`
+
+4. **Update BettingModal**
+   - Approve FATHOM spending first
+   - Call `placeBet()` on contract
+   - Handle transaction states (approving, betting, success)
+
+5. **Add Position Tracking**
+   - Create `MyPositions` component
+   - Track user's bets across all markets
+   - Show potential payouts
+
+6. **Add Claim Winnings**
+   - Call `claimWinnings()` after market resolution
+   - Verify user is winner before showing button
+
+### Example Contract Interaction
+
+```typescript
+import { useReadContract, useWriteContract } from 'wagmi';
+import { PREDICTION_MARKET_ADDRESS, PREDICTION_MARKET_ABI } from '@/lib/constants';
+
+// Get active markets
+const { data: marketIds } = useReadContract({
+  address: PREDICTION_MARKET_ADDRESS,
+  abi: PREDICTION_MARKET_ABI,
+  functionName: 'getActiveMarkets',
+  args: [0n, 10n] // offset 0, limit 10
+});
+
+// Place a bet
+const { writeContract } = useWriteContract();
+
+await writeContract({
+  address: PREDICTION_MARKET_ADDRESS,
+  abi: PREDICTION_MARKET_ABI,
+  functionName: 'placeBet',
+  args: [BigInt(marketId), true, parseUnits(amount, 18)] // YES, amount in FTHM
+});
+```
+
+## Testing
+
+### Test Scenarios
+
+1. **Basic Betting Flow**
+   - Approve FATHOM spending
+   - Place bet on YES
+   - Verify odds updated
+   - Check position
+
+2. **Market Resolution**
+   - Fast-forward time past endTime
+   - Resolve market (owner)
+   - Claim winnings (winner)
+   - Verify payout correct
+
+3. **Edge Cases**
+   - Auto-pause on 95:5 imbalance
+   - Max bet enforcement
+   - NFT gating (non-holders blocked)
+   - Double-claim prevention
+   - Resolution before endTime blocked
+
+### Local Testing
+
+```javascript
+// Load deployment info
+const deployment = require('./deployments/localhost-latest.json');
+const market = await ethers.getContractAt("ParimutuelMarket", deployment.contracts.parimutuelMarket);
+const token = await ethers.getContractAt("MockToken", deployment.contracts.fathomToken);
+
+// Get test users
+const [deployer, user1, user2] = await ethers.getSigners();
+
+// User1 places bet
+await token.connect(user1).approve(market.address, ethers.parseEther("10000"));
+await market.connect(user1).placeBet(0, true, ethers.parseEther("10000"));
+
+// Check odds
+const [yesOdds, noOdds, yesPercent, noPercent] = await market.getCurrentOdds(0);
+console.log(`YES: ${yesPercent}% (${yesOdds/100}x), NO: ${noPercent}% (${noOdds/100}x)`);
+```
+
+## Production Checklist
+
+### Pre-Mainnet
+
+- [ ] All tests pass on local testnet
+- [ ] Deployed and tested on Base Sepolia for 1+ week
+- [ ] Created and resolved at least 5 test markets
+- [ ] Tested with multiple users (3+ people)
+- [ ] Verified extreme scenarios (imbalance, max bet, NFT gating, etc.)
+- [ ] Smart contract audited (or bug bounty posted)
+- [ ] Frontend fully integrated and tested
+- [ ] Backend agent trading tested
+- [ ] Contract verified on Basescan
+
+### Launch Parameters (Conservative)
+
+```javascript
+maxBetPerUser: 10,000 FTHM   // Start low
+minMarketSize: 1,000 FTHM    // Prevent dust markets
+platformFeeRate: 300          // 3%
+maxMarkets: 10                // Limit initial markets
+```
+
+### Monitoring
+
+Track daily:
+- Total volume (sum of all pools)
+- Number of active markets
+- Number of unique bettors
+- FTHM burned (check 0xdead balance)
+- Treasury balance
+- Any paused markets
+
+## Troubleshooting
+
+### "Transfer failed" when betting
+
+**Cause:** User didn't approve FATHOM spending
+
+**Solution:**
+```javascript
+await fathomToken.approve(marketAddress, ethers.parseEther("1000000"));
+```
+
+### "Must hold Fathom NFT"
+
+**Cause:** User doesn't own NFT
+
+**Solution:** User must mint or purchase Fathom NFT first
+
+### "Market is paused"
+
+**Cause:** Auto-paused due to 95:5 imbalance
+
+**Solution (owner):** Review bets, then unpause if appropriate
+
+### "Exceeds max bet"
+
+**Cause:** User trying to bet more than limit
+
+**Solution:** Split bet across multiple transactions or owner increases limit
+
+## Contract Addresses
+
+**Base Mainnet:**
+- FATHOM Token: `0x945320509683cfc75190684a8d258e8711353b07`
+- FATHOM NFT: `0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E`
+- ParimutuelMarket: Deploy when ready
+
+**Base Sepolia:** Deploy using scripts above
+
+**Localhost:** See `deployments/localhost-latest.json` after deployment
+
+## Related Documentation
+
+- [Architecture](/en/documentation/reference/architecture) - System architecture overview
+- [Tokenomics](/en/documentation/reference/tokenomics) - FATHOM token details
+- [Staking Guide](/en/documentation/guide/staking) - How to stake FTHM tokens
+

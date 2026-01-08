@@ -1,0 +1,349 @@
+---
+title: Governance Guide
+---
+
+# Governance Guide
+
+## Overview
+
+Fathom's **Governance System** allows FTHM token holders to vote on key protocol parameters and decisions. Governance power is based on **weighted stake** from the staking system - longer lock periods = more voting power.
+
+**Key Features:**
+- **Weighted Voting Power** - Based on staked tokens with lock period multipliers
+- **Proposal Creation** - Community-driven protocol decisions
+- **Agent Strategy Parameters** - Influence AI agent trading behavior
+- **Risk Management Settings** - Configure safety parameters
+- **Treasury Allocation** - Decide how funds are allocated
+
+## Voting Power
+
+### How Voting Power Works
+
+Your voting power equals your **total weighted stake** from the staking system:
+
+```
+Voting Power = Sum of all weighted stakes
+```
+
+**Weighted Stake Calculation:**
+- 7-day lock: 1x multiplier
+- 30-day lock: 1.5x multiplier
+- 90-day lock: 2x multiplier
+
+**Example:**
+```
+Stake #1: 5,000 FTHM locked 7 days = 5,000 weighted stake
+Stake #2: 10,000 FTHM locked 90 days = 20,000 weighted stake
+Total Voting Power: 25,000
+```
+
+### Checking Your Voting Power
+
+```typescript
+const votingPower = await stakingContract.getVotingPower(userAddress);
+```
+
+See the [Staking Guide](/en/documentation/guide/staking) for details on earning voting power.
+
+## What Can Be Voted On
+
+### Agent Strategy Parameters
+
+Token holders can vote on:
+- **Risk Tolerance** - How aggressive/conservative the agent should trade
+- **Market Selection** - Which markets the agent should focus on
+- **Position Sizing** - How large positions should be relative to portfolio
+- **Trading Frequency** - How often the agent should trade
+
+### Risk Management Settings
+
+Vote on safety parameters:
+- **Stop-Loss Levels** - Maximum acceptable loss per trade
+- **Maximum Exposure** - Total portfolio exposure limits
+- **Diversification Rules** - How to spread risk across assets
+- **Leverage Limits** - Maximum leverage allowed
+
+### Treasury Allocation
+
+Decide how funds are allocated:
+- **Babylon.market Participation** - How much capital to allocate
+- **Other Strategies** - Allocation to alternative trading strategies
+- **Reserve Fund** - Emergency reserve allocation
+- **Development Fund** - Funding for protocol development
+
+### Market Selection
+
+Choose which markets the agent focuses on:
+- **Prediction Markets** - Which markets to prioritize
+- **Copy Trading Targets** - Which traders to follow
+- **Paper Trading Strategies** - Which strategies to test
+
+### Fee Structure
+
+Vote on economic parameters:
+- **Trading Fees** - Fee rates for various services
+- **Staking Rewards** - APY and distribution rates
+- **Revenue Share Percentages** - How to split revenue
+- **Fee Distribution** - Allocation between stakers, treasury, and burn
+
+## Voting Mechanism
+
+### Basic Rules
+
+**Voting Power:**
+- 1 weighted stake = 1 vote
+- Based on staked tokens with lock period multipliers
+- Must hold staked tokens to vote
+
+**Proposal Threshold:**
+- Minimum 1% of circulating supply needed to create proposal
+- Prevents spam and ensures serious proposals
+
+**Voting Period:**
+- 7 days for all proposals
+- Can vote anytime during period
+- Can change vote before period ends
+
+**Execution Threshold:**
+- 50% + 1 majority required to pass
+- Must have quorum (minimum participation)
+- Automatic execution if passed
+
+### Voting Process
+
+1. **Proposal Creation**
+   - User creates proposal with required stake
+   - Proposal includes: description, parameters to change, justification
+   - Proposal enters review period
+
+2. **Voting Period**
+   - 7-day voting window
+   - Users vote YES, NO, or ABSTAIN
+   - Voting power based on weighted stake
+
+3. **Tally & Execution**
+   - Votes counted after 7 days
+   - If 50%+1 majority and quorum met → proposal passes
+   - Changes automatically executed on-chain
+
+4. **Implementation**
+   - Parameters updated automatically
+   - Changes take effect immediately
+   - Historical record maintained
+
+## Creating Proposals
+
+### Proposal Requirements
+
+**Minimum Stake:**
+- 1% of circulating supply required
+- Stake must be locked for duration of voting period
+- Prevents spam and ensures commitment
+
+**Proposal Format:**
+```json
+{
+  "title": "Increase Agent Risk Tolerance",
+  "description": "Description of proposal and rationale",
+  "parameters": {
+    "riskTolerance": "HIGH",
+    "maxPositionSize": 0.1,
+    "stopLoss": 0.03
+  },
+  "justification": "Reasoning and expected outcomes"
+}
+```
+
+### Proposal Types
+
+**Agent Strategy Changes:**
+- Update risk parameters
+- Change market focus
+- Adjust position sizing
+
+**Risk Management Updates:**
+- Modify stop-loss levels
+- Update exposure limits
+- Change diversification rules
+
+**Treasury Allocation:**
+- Rebalance allocations
+- Fund new initiatives
+- Adjust reserve levels
+
+**Fee Structure Changes:**
+- Update fee rates
+- Modify distribution percentages
+- Change reward structures
+
+### Submitting a Proposal
+
+```typescript
+// Example: Creating a proposal
+const proposal = {
+  title: "Increase Agent Risk Tolerance",
+  description: "Increase risk tolerance to 0.75 for higher returns",
+  type: "AGENT_STRATEGY",
+  parameters: {
+    riskTolerance: 0.75
+  }
+};
+
+const txHash = await governanceContract.createProposal(proposal);
+```
+
+## Voting on Proposals
+
+### How to Vote
+
+1. **Navigate to Governance** - Visit governance page
+2. **Review Proposals** - Read active proposals
+3. **Check Your Voting Power** - Verify your weighted stake
+4. **Cast Vote** - Vote YES, NO, or ABSTAIN
+5. **Confirm Transaction** - Sign transaction in wallet
+
+### Voting Interface
+
+```typescript
+// Example: Voting on a proposal
+const proposalId = 1; // Proposal ID
+const vote = true; // true = YES, false = NO
+
+const txHash = await governanceContract.vote(proposalId, vote);
+```
+
+### Vote Tracking
+
+- **Real-time Results** - See current vote counts
+- **Your Vote Status** - Track which proposals you've voted on
+- **Voting History** - Historical record of all votes
+
+## Governance Rewards
+
+### Incentives
+
+**Governance Participants:**
+- Additional 10% bonus pool from agent profits
+- Distributed to active voters
+- Proportional to voting power
+
+**Active Participation:**
+- Bonus tokens for voting on proposals
+- Increased staking rewards for governance participants
+- Early access to new features
+
+### Rewards Distribution
+
+```
+Agent Profits
+  ├── 30% to stakers (base)
+  ├── 10% to governance participants (bonus)
+  └── 60% to treasury/operations
+```
+
+## Anti-Spam Mechanisms
+
+### Failed Proposal Penalty
+
+**Governance Burns:**
+- Failed proposals result in proposer token burn
+- Prevents spam proposals
+- Ensures serious commitment
+
+**Burn Amount:**
+- Proportional to proposal stake
+- Minimum burn to cover gas costs
+- Maximum burn caps to prevent abuse
+
+### Proposal Quality
+
+**Review Period:**
+- Proposals enter review before voting
+- Community can flag issues
+- Prevents malicious proposals
+
+## Integration with Staking
+
+### Staking for Governance
+
+To participate in governance:
+
+1. **Stake Your Tokens** - Lock FTHM with preferred lock period
+2. **Earn Voting Power** - Longer locks = more voting power
+3. **Vote on Proposals** - Use your voting power to influence decisions
+4. **Claim Rewards** - Earn governance participation bonuses
+
+**Best Practices:**
+- **Longer Locks** - 90-day locks give 2x voting power
+- **Multiple Stakes** - Diversify lock periods for flexibility
+- **Active Participation** - Vote regularly to earn bonuses
+
+See the [Staking Guide](/en/documentation/guide/staking) for details.
+
+## Governance Dashboard
+
+### Viewing Proposals
+
+**Active Proposals:**
+- Current proposals open for voting
+- Vote counts and status
+- Time remaining
+
+**Past Proposals:**
+- Historical proposals and outcomes
+- Execution status
+- Impact tracking
+
+### Voting Statistics
+
+**Your Participation:**
+- Proposals voted on
+- Voting power used
+- Rewards earned
+
+**Community Metrics:**
+- Total proposals created
+- Participation rates
+- Average voting power per voter
+
+## Future Enhancements
+
+### DAO Evolution
+
+**Full Decentralization:**
+- Move from multisig to full DAO
+- Community-elected council
+- Autonomous protocol management
+
+**Enhanced Proposals:**
+- Multi-step proposals
+- Conditional execution
+- Budget proposals
+
+**Delegation:**
+- Delegate voting power to trusted entities
+- Representative democracy option
+- Flexible participation models
+
+## Security Considerations
+
+### Proposal Safety
+
+✅ **Time Locks** - Proposals execute after delay
+✅ **Parameter Limits** - Bounds on all changeable parameters
+✅ **Emergency Pause** - Ability to halt if issues detected
+✅ **Audit Trail** - Complete history of all governance actions
+
+### Best Practices
+
+1. **Research Proposals** - Read full proposal before voting
+2. **Understand Impact** - Consider consequences of changes
+3. **Active Participation** - Vote regularly for healthy governance
+4. **Stake for Governance** - Lock tokens for maximum voting power
+
+## Related Documentation
+
+- [Staking Guide](/en/documentation/guide/staking) - How to earn voting power
+- [Tokenomics](/en/documentation/reference/tokenomics) - Token distribution and utilities
+- [Vision](/en/documentation/vision) - Platform vision and roadmap
+

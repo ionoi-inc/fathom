@@ -24,16 +24,25 @@ export const TOKEN_INFO = {
   platform: 'virtuals.io'
 };
 
+// NFT Configuration
+export const NFT_CONTRACT_ADDRESS = '0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E'; // Fathom NFT Proxy (Base Mainnet)
+export const TREASURY_WALLET_ADDRESS = '0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126'; // FATHM Agent EVM Address
+export const NFT_MINT_PRICE = 2_000_000; // 2 Million FTHM (1M to treasury, 1M burned)
+
+// Faucet Configuration
+export const FAUCET_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_FAUCET_CONTRACT_ADDRESS || ''; // FathomFaucet contract address (set via env variable)
+export const FAUCET_CLAIM_AMOUNT = 100_000; // 100K FATHOM tokens per claim
+
 // Backend API URL - use relative paths on client (Next.js proxies to backend)
 // Server-side always uses localhost
 // This allows the frontend to work whether viewed through ngrok or localhost
 export const API_BASE_URL = typeof window === 'undefined'
-  ? 'http://localhost:3001'  // Server-side: direct backend connection
+  ? 'http://localhost:5101'  // Server-side: direct backend connection
   : '';  // Client-side: use relative paths (Next.js API routes will proxy)
 
 // WebSocket URL - always use localhost (WebSocket connections are direct)
-// Note: WebSockets through ngrok require ngrok to forward port 3001
+// Note: WebSockets through ngrok require ngrok to forward port 5101
 export const WS_BASE_URL = typeof window === 'undefined'
-  ? 'ws://localhost:3001'
-  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}:3001`;
+  ? 'ws://localhost:5101'
+  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}:5101`;
 

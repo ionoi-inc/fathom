@@ -8,9 +8,13 @@ import { useCopyTrading, CopyTarget } from "@/hooks/useCopyTrading";
 import DualPersonaChat from "@/components/chat/DualPersonaChat";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { useAccount, useReadContract } from 'wagmi';
+import { formatUnits, erc20Abi } from 'viem';
+import { base } from 'wagmi/chains';
 import AgentWallets from "@/components/wallets/AgentWallets";
-// import { useBaseTokenBalance } from "@/hooks/useBaseTokenBalance";
-// import { FATHOM_TOKEN_ADDRESS } from "@/lib/constants";
+import { FATHOM_TOKEN_ADDRESS } from "@/lib/constants";
+import { useNFTOwnership } from "@/hooks/useNFTOwnership";
+import Link from "next/link";
 
 export default function CopyTradePage() {
     const t = useTranslations('HomePage');
@@ -27,14 +31,30 @@ export default function CopyTradePage() {
     } = useCopyTrading();
 
     // Wallet Connection (Solana)
-    const { connected, publicKey } = useWallet();
+    const { connected: solConnected, publicKey } = useWallet();
     const { connection } = useConnection();
     const [solBalance, setSolBalance] = useState<number>(0);
     const [balanceLoading, setBalanceLoading] = useState(false);
 
+    // Wallet Connection (Base/EVM)
+    const { address: evmAddress, isConnected: evmConnected, chain } = useAccount();
+    const isMainnet = chain?.id === 8453 || chain?.id === base.id;
+
+    // Check NFT ownership
+    const { ownsNFT, canAccess: canAccessNFT } = useNFTOwnership();
+
+    // Check FATHOM token balance
+    const { data: fthomBalance, isLoading: tokenBalanceLoading } = useReadContract({
+        address: FATHOM_TOKEN_ADDRESS as `0x${string}`,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: evmAddress ? [evmAddress] : undefined,
+        query: { enabled: !!evmAddress && isMainnet }
+    });
+
     // Fetch SOL Balance
     useEffect(() => {
-        if (connected && publicKey) {
+        if (solConnected && publicKey) {
             setBalanceLoading(true);
             connection.getBalance(publicKey).then((lamports) => {
                 setSolBalance(lamports / LAMPORTS_PER_SOL);
@@ -44,12 +64,13 @@ export default function CopyTradePage() {
                 setBalanceLoading(false);
             });
         }
-    }, [connected, publicKey, connection]);
+    }, [solConnected, publicKey, connection]);
 
-    // Token gating: Require minimal SOL to prove active wallet (Anti-Spam)
-    const REQUIRED_SOL = 0.01;
-    const hasRequiredTokens = solBalance >= REQUIRED_SOL;
-    // const tokenBalance = solBalance; // Alias for UI consistency if needed
+    // Token gating: Require 50 Million FATHOM tokens AND NFT
+    const REQUIRED_FTHM = 50_000_000; // 50 Million tokens
+    const fthomBalanceNumber = fthomBalance ? Number(formatUnits(fthomBalance as bigint, 18)) : 0;
+    const hasRequiredTokens = fthomBalanceNumber >= REQUIRED_FTHM && ownsNFT;
+    const connected = solConnected || evmConnected;
 
     // Form State
     const [address, setAddress] = useState("");
@@ -83,21 +104,47 @@ export default function CopyTradePage() {
             return;
         }
 
-        // Token gating for username lookup
+        // Token gating for username lookup - requires 50M FTHM tokens AND NFT
         if (!connected) {
-            setTokenGateError('Please connect your wallet to lookup usernames');
+            setTokenGateError('Please connect your Base wallet to lookup usernames');
             setIsResolving(false);
             return;
         }
 
-        if (balanceLoading) {
-            setTokenGateError('Checking token balance...');
+        if (!evmConnected || !isMainnet) {
+            setTokenGateError('Please connect your Base wallet (EVM) to access this feature');
+            setIsResolving(false);
+            return;
+        }
+
+        if (tokenBalanceLoading || balanceLoading) {
+            setTokenGateError('Checking token balance and NFT ownership...');
             setIsResolving(false);
             return;
         }
 
         if (!hasRequiredTokens) {
-            setTokenGateError(`System Access Denied. Wallet must hold at least ${REQUIRED_SOL} SOL to execute scans.`);
+            const requiredFTHM = (REQUIRED_FTHM / 1_000_000).toFixed(0);
+            let errorMsg = '';
+
+            if (!ownsNFT && fthomBalanceNumber < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+                const neededM = (needed / 1_000_000).toFixed(2);
+                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: To add users, you need:\n\n• Fathom NFT (you don't have one)\n• ${requiredFTHM}M FTHM tokens (you have ${currentM}M, need ${neededM}M more)\n\nVisit the MINT page to get your NFT and acquire tokens.`;
+            } else if (!ownsNFT) {
+                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need a Fathom NFT.\n\nVisit the MINT page to mint your NFT.`;
+            } else if (fthomBalanceNumber < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+                const neededM = (needed / 1_000_000).toFixed(2);
+                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need ${requiredFTHM}M total.\n\nYou need ${neededM}M more FTHM tokens to add users.`;
+            } else {
+                errorMsg = `🔒 Access Locked: You must hold a Fathom NFT AND ${requiredFTHM}M FTHM tokens to add users.`;
+            }
+
+            setTokenGateError(errorMsg);
             setIsResolving(false);
             return;
         }
@@ -273,12 +320,13 @@ export default function CopyTradePage() {
                             {/* Token Gate Error */}
                             {tokenGateError && (
                                 <div className="mt-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
-                                    <p className="text-red-400 text-sm font-mono">{tokenGateError}</p>
-                                    {!connected && (
-                                        <p className="text-gray-400 text-xs mt-2">
-                                            Connect your Base wallet that holds FATHOM tokens to lookup usernames.
-                                        </p>
-                                    )}
+                                    <p className="text-red-400 text-sm font-mono whitespace-pre-line">{tokenGateError}</p>
+                                    <Link
+                                        href="/mint"
+                                        className="mt-3 inline-block px-4 py-2 bg-electric-blue/20 text-electric-blue border border-electric-blue/50 rounded-lg font-mono text-xs hover:bg-electric-blue/30 transition-colors"
+                                    >
+                                        GO TO MINT PAGE →
+                                    </Link>
                                 </div>
                             )}
 
@@ -359,6 +407,14 @@ export default function CopyTradePage() {
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-2">
+                                                    {wallets[0]?.address && (
+                                                        <Link
+                                                            href={`/copy-trade/curators?wallet=${wallets[0].address}`}
+                                                            className="px-3 py-1.5 rounded text-[10px] font-bold tracking-wider uppercase bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors border border-white/10 mr-2"
+                                                        >
+                                                            Profile
+                                                        </Link>
+                                                    )}
                                                     <button
                                                         onClick={() => toggleTarget(target.id)}
                                                         className={`px-4 py-2 rounded text-xs font-bold tracking-wider uppercase transition-colors ${target.active ? 'bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20'}`}

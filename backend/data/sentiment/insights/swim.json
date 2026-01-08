@@ -1,0 +1,41 @@
+{
+  "username": "swim",
+  "fid": 268455,
+  "lastFetched": "2026-01-06T18:05:33.332Z",
+  "lastAnalyzed": "2026-01-06T18:05:33.332Z",
+  "tradingStyle": "speculative and casual",
+  "tokenPreferences": [
+    "$peepo",
+    "$Yaranaika",
+    "Monero"
+  ],
+  "sentimentTrend": {
+    "overall": "BULLISH",
+    "score": 0.7,
+    "recentChange": 0.2
+  },
+  "postingFrequency": {
+    "averagePerDay": 25,
+    "mostActiveDays": [
+      "Monday",
+      "Saturday",
+      "Sunday"
+    ],
+    "postingPattern": "frequent casual updates"
+  },
+  "riskTolerance": "HIGH",
+  "marketTiming": {
+    "pattern": "short-term speculation",
+    "typicalHoldTime": "days to weeks"
+  },
+  "communityEngagement": {
+    "style": "interactive and humorous",
+    "interactionLevel": "HIGH"
+  },
+  "keyThemes": [
+    "crypto trading",
+    "community sentiment",
+    "market speculation"
+  ],
+  "summary": "The user expresses a bullish sentiment towards various tokens, engages humorously with the community, and shows a high-risk tolerance in trading."
+}

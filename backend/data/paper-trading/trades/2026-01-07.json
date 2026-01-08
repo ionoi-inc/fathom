@@ -1,0 +1,154 @@
+[
+  {
+    "id": "2f55082e-83f5-41a9-9e4a-803154011d1d",
+    "timestamp": 1767818292348,
+    "agent": "HUNTER",
+    "action": "BUY",
+    "entryPrice": 2.547e-7,
+    "amount": 277974087.1613663,
+    "usdValue": 70.8,
+    "reason": "Strong 20d momentum (+620.4%); Strong 60d momentum (+226.3%); Momentum accelerating; Low volume; RSI in bullish zone (68.6); Price above 20-SMA (+318.2%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.6800000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 6.204304140671613,
+        "momentum_60d": 2.2629589277473716,
+        "momentum_acceleration_20d": 5.997873298361112,
+        "momentum_252d": 5.752598441325252,
+        "volume_momentum_20d": -12.213642966137472,
+        "volume_momentum_60d": 7.668393805537921,
+        "volume_price_trend": -0.7577715562749143,
+        "volatility_20d": 23.584136657797913,
+        "volatility_60d": 21.238042465415656,
+        "max_drawdown": 21.89518706222987,
+        "average_volume": 10223.85526049506,
+        "liquidity_score": 20.613431315629704,
+        "price_vs_sma20": 3.1820220059770365,
+        "price_vs_sma60": 1.5488065737207846,
+        "rsi": 68.55086623801611
+      },
+      "score": 50.217047445940835
+    }
+  },
+  {
+    "id": "28af3e47-4cb4-4963-8fa9-17905dc32eec",
+    "timestamp": 1767824286985,
+    "agent": "HUNTER",
+    "action": "BUY",
+    "entryPrice": 2.721e-7,
+    "amount": 158765159.86769572,
+    "usdValue": 43.2,
+    "reason": "Strong 20d momentum (+538.7%); Low volume; RSI in bullish zone (60.4); Price above 20-SMA (+89.9%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.5800000000000001,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 5.387406547621909,
+        "momentum_60d": -0.5285483514396949,
+        "momentum_acceleration_20d": -10.560675042598877,
+        "momentum_252d": 7.543229341403701,
+        "volume_momentum_20d": -13.628647296332897,
+        "volume_momentum_60d": 5.796228664964964,
+        "volume_price_trend": -0.7342306367949347,
+        "volatility_20d": 22.287131374748125,
+        "volatility_60d": 22.25689651459249,
+        "max_drawdown": 18.85533685411334,
+        "average_volume": 10068.836236800787,
+        "liquidity_score": 20.60413017420805,
+        "price_vs_sma20": 0.8991577773626025,
+        "price_vs_sma60": 4.804333080222478,
+        "rsi": 60.40140539199177
+      },
+      "score": 50.25062957862859
+    }
+  },
+  {
+    "id": "2f55082e-83f5-41a9-9e4a-803154011d1d",
+    "timestamp": 1767818292348,
+    "agent": "HUNTER",
+    "action": "BUY",
+    "entryPrice": 2.547e-7,
+    "amount": 277974087.1613663,
+    "usdValue": 70.8,
+    "reason": "Strong 20d momentum (+620.4%); Strong 60d momentum (+226.3%); Momentum accelerating; Low volume; RSI in bullish zone (68.6); Price above 20-SMA (+318.2%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.6800000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 6.204304140671613,
+        "momentum_60d": 2.2629589277473716,
+        "momentum_acceleration_20d": 5.997873298361112,
+        "momentum_252d": 5.752598441325252,
+        "volume_momentum_20d": -12.213642966137472,
+        "volume_momentum_60d": 7.668393805537921,
+        "volume_price_trend": -0.7577715562749143,
+        "volatility_20d": 23.584136657797913,
+        "volatility_60d": 21.238042465415656,
+        "max_drawdown": 21.89518706222987,
+        "average_volume": 10223.85526049506,
+        "liquidity_score": 20.613431315629704,
+        "price_vs_sma20": 3.1820220059770365,
+        "price_vs_sma60": 1.5488065737207846,
+        "rsi": 68.55086623801611
+      },
+      "score": 50.217047445940835
+    },
+    "outcome": {
+      "exitPrice": 2.035e-7,
+      "exitTimestamp": 1767836627866,
+      "exitReason": "HUNTER tight stop at -20.10%",
+      "pnl": -14.232273262661963,
+      "pnlPercent": -20.10208087946605,
+      "holdTimeHours": 5.093199444444444
+    }
+  },
+  {
+    "id": "28af3e47-4cb4-4963-8fa9-17905dc32eec",
+    "timestamp": 1767824286985,
+    "agent": "HUNTER",
+    "action": "BUY",
+    "entryPrice": 2.721e-7,
+    "amount": 158765159.86769572,
+    "usdValue": 43.2,
+    "reason": "Strong 20d momentum (+538.7%); Low volume; RSI in bullish zone (60.4); Price above 20-SMA (+89.9%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.5800000000000001,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 5.387406547621909,
+        "momentum_60d": -0.5285483514396949,
+        "momentum_acceleration_20d": -10.560675042598877,
+        "momentum_252d": 7.543229341403701,
+        "volume_momentum_20d": -13.628647296332897,
+        "volume_momentum_60d": 5.796228664964964,
+        "volume_price_trend": -0.7342306367949347,
+        "volatility_20d": 22.287131374748125,
+        "volatility_60d": 22.25689651459249,
+        "max_drawdown": 18.85533685411334,
+        "average_volume": 10068.836236800787,
+        "liquidity_score": 20.60413017420805,
+        "price_vs_sma20": 0.8991577773626025,
+        "price_vs_sma60": 4.804333080222478,
+        "rsi": 60.40140539199177
+      },
+      "score": 50.25062957862859
+    },
+    "outcome": {
+      "exitPrice": 2.035e-7,
+      "exitTimestamp": 1767836627878,
+      "exitReason": "HUNTER tight stop at -25.21%",
+      "pnl": -10.89128996692393,
+      "pnlPercent": -25.211319367879465,
+      "holdTimeHours": 3.4280258333333333
+    }
+  }
+]

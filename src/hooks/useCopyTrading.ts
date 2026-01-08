@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import { API_BASE_URL } from '@/lib/constants';
+import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 
 export interface CopyTarget {
     id: string;
@@ -24,9 +25,10 @@ export function useCopyTrading() {
     const [targets, setTargets] = useState<CopyTarget[]>([]);
     const [walletCache, setWalletCache] = useState<Record<string, DiscoveredWallet[]>>({}); // username -> wallets
     const [isLoading, setIsLoading] = useState(true);
+    const fetchingRef = useRef<Set<string>>(new Set()); // Track ongoing fetches to prevent duplicates
 
     // Fetch wallets for a user from Neynar
-    const fetchWalletsForUser = async (username: string): Promise<DiscoveredWallet[]> => {
+    const fetchWalletsForUser = useCallback(async (username: string): Promise<DiscoveredWallet[]> => {
         try {
             const res = await fetch(`${API_BASE_URL}/api/fathom/lookup?q=${username}`);
             if (res.ok) {
@@ -60,135 +62,140 @@ export function useCopyTrading() {
             }
         } catch (e) {
             console.error(`Failed to fetch wallets for ${username}:`, e);
+        } finally {
+            fetchingRef.current.delete(username);
         }
         return [];
-    };
-
-    // Load from local storage on mount
-    useEffect(() => {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-            try {
-                const parsed = JSON.parse(stored);
-                // Handle migration from old format (wallets) to new format (users)
-                if (parsed.length > 0 && parsed[0].address) {
-                    // Old format - convert to new format
-                    const userMap = new Map<string, CopyTarget>();
-                    parsed.forEach((old: any) => {
-                        const username = old.label || old.address;
-                        if (!userMap.has(username)) {
-                            userMap.set(username, {
-                                id: uuidv4(),
-                                username,
-                                label: username,
-                                active: old.active !== false,
-                                createdAt: old.createdAt || Date.now(),
-                                pfpUrl: old.pfpUrl,
-                                maxAllocation: old.maxAllocation
-                            });
-                        }
-                    });
-                    setTargets(Array.from(userMap.values()));
-                } else {
-                    setTargets(parsed);
-                }
-            } catch (e) {
-                console.error("Failed to parse copy targets", e);
-            }
-        }
-        setIsLoading(false);
-
-        // SYNC WITH BACKEND (Self-Healing)
-        const syncBackend = async () => {
-            try {
-                const url = `${API_BASE_URL}/api/fathom/targets`;
-                console.log('🌊 Fetching targets from:', url);
-                const res = await fetch(url);
-
-                if (!res.ok) {
-                    const text = await res.text();
-                    console.error(`🌊 Backend sync failed: ${res.status} ${res.statusText}`, text.substring(0, 200));
-                    return;
-                }
-
-                const data = await res.json();
-                const backendTargets: string[] = data.targets || [];
-
-                if (backendTargets.length > 0) {
-                    console.log("🌊 Backend reports targets:", backendTargets);
-
-                    // Add any missing users from backend
-                    setTargets(prev => {
-                        const existingUsernames = new Set(prev.map(t => t.username));
-                        const newTargets: CopyTarget[] = [];
-
-                        for (const username of backendTargets) {
-                            if (!existingUsernames.has(username)) {
-                                newTargets.push({
-                                    id: uuidv4(),
-                                    username,
-                                    label: username,
-                                    active: true,
-                                    createdAt: Date.now()
-                                });
-                            }
-                        }
-
-                        if (newTargets.length > 0) {
-                            console.log(`🌊 Adding ${newTargets.length} new users from backend`);
-                            return [...prev, ...newTargets];
-                        }
-                        return prev;
-                    });
-
-                    // Fetch wallets for all backend targets
-                    for (const username of backendTargets) {
-                        const wallets = await fetchWalletsForUser(username);
-                        if (wallets.length > 0) {
-                            setWalletCache(prev => ({
-                                ...prev,
-                                [username]: wallets
-                            }));
-                        }
-                    }
-                }
-            } catch (e) {
-                const error = e as Error;
-                console.error("🌊 Backend sync failed (backend might be offline)", e);
-                console.error("🌊 Error details:", error.message, "URL was:", `${API_BASE_URL}/api/fathom/targets`);
-            }
-        };
-
-        syncBackend();
     }, []);
 
-    // Save to local storage whenever targets change
+    // Load targets from Supabase (primary) or localStorage (fallback)
     useEffect(() => {
-        if (!isLoading) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(targets));
-        }
-    }, [targets, isLoading]);
+        const loadTargets = async () => {
+            let loadedTargets: CopyTarget[] = [];
 
-    // Fetch wallets for all targets on mount and when targets change
+            // Try Supabase first if configured
+            if (isSupabaseConfigured()) {
+                try {
+                    const supabase = getSupabaseClient();
+                    const { data, error } = await supabase
+                        .from('copy_trading_targets')
+                        .select('*')
+                        .not('username', 'is', null)
+                        .order('created_at', { ascending: false });
+
+                    if (error) {
+                        console.error('🌊 Failed to load targets from Supabase:', error);
+                    } else if (data && data.length > 0) {
+                        console.log(`🌊 Loaded ${data.length} targets from Supabase`);
+                        loadedTargets = data.map((target: {
+                            id?: string;
+                            username: string;
+                            label?: string;
+                            active?: boolean;
+                            created_at?: string;
+                            pfp_url?: string;
+                            max_allocation?: number;
+                        }) => ({
+                            id: target.id || uuidv4(),
+                            username: target.username,
+                            label: target.label || target.username,
+                            active: target.active !== false,
+                            createdAt: target.created_at ? new Date(target.created_at).getTime() : Date.now(),
+                            pfpUrl: target.pfp_url,
+                            maxAllocation: target.max_allocation ? Number(target.max_allocation) : undefined
+                        }));
+                    }
+                } catch (e) {
+                    console.error('🌊 Supabase load error:', e);
+                }
+            }
+
+            // Fallback to localStorage if Supabase didn't return anything
+            if (loadedTargets.length === 0) {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        // Handle migration from old format (wallets) to new format (users)
+                        if (parsed.length > 0 && parsed[0].address) {
+                            // Old format - convert to new format
+                            const userMap = new Map<string, CopyTarget>();
+                            parsed.forEach((old: { label?: string; address: string; active?: boolean; createdAt?: number; pfpUrl?: string; maxAllocation?: number }) => {
+                                const username = old.label || old.address;
+                                if (!userMap.has(username)) {
+                                    userMap.set(username, {
+                                        id: uuidv4(),
+                                        username,
+                                        label: username,
+                                        active: old.active !== false,
+                                        createdAt: old.createdAt || Date.now(),
+                                        pfpUrl: old.pfpUrl,
+                                        maxAllocation: old.maxAllocation
+                                    });
+                                }
+                            });
+                            loadedTargets = Array.from(userMap.values());
+                        } else {
+                            loadedTargets = parsed;
+                        }
+                        console.log(`🌊 Loaded ${loadedTargets.length} targets from localStorage (fallback)`);
+                    } catch (e) {
+                        console.error("Failed to parse copy targets from localStorage", e);
+                    }
+                }
+            }
+
+            setTargets(loadedTargets);
+            setIsLoading(false);
+        };
+
+        loadTargets();
+    }, []);
+
+    // Save to Supabase and localStorage whenever targets change
     useEffect(() => {
         if (isLoading) return;
 
-        const fetchAllWallets = async () => {
-            for (const target of targets) {
-                if (!walletCache[target.username]) {
-                    const wallets = await fetchWalletsForUser(target.username);
-                    if (wallets.length > 0) {
-                        setWalletCache(prev => ({
-                            ...prev,
-                            [target.username]: wallets
-                        }));
-                    }
-                }
-            }
-        };
+        // Save to localStorage (always, as backup)
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(targets));
 
-        fetchAllWallets();
+        // Save to Supabase if configured
+        if (isSupabaseConfigured() && targets.length > 0) {
+            const supabase = getSupabaseClient();
+            // Batch upsert all targets
+            const records = targets.map(target => ({
+                username: target.username,
+                label: target.label,
+                active: target.active,
+                pfp_url: target.pfpUrl,
+                max_allocation: target.maxAllocation,
+                updated_at: new Date().toISOString()
+            }));
+
+            (async () => {
+                try {
+                    const { error } = await supabase
+                        .from('copy_trading_targets')
+                        .upsert(records, { onConflict: 'username', ignoreDuplicates: false });
+
+                    if (error) {
+                        console.error('🌊 Failed to save targets to Supabase:', error);
+                    } else {
+                        console.debug(`🌊 Saved ${targets.length} targets to Supabase`);
+                    }
+                } catch (e) {
+                    console.error('🌊 Supabase save error:', e);
+                }
+            })();
+        }
     }, [targets, isLoading]);
+
+    // TEMPORARILY DISABLED: Auto-fetching wallets to prevent infinite loops
+    // TODO: Fix wallet fetching to only run once, or move to Supabase
+    // useEffect(() => {
+    //     if (isLoading) return;
+    //     // ... wallet fetching code disabled
+    // }, [targets, isLoading, fetchWalletsForUser]);
 
     const lookupUser = async (query: string) => {
         try {
@@ -204,18 +211,20 @@ export function useCopyTrading() {
     };
 
     const addTarget = async (username: string, label?: string, maxAllocation?: number, pfpUrl?: string) => {
+        const trimmedUsername = username.trim();
+
         // Check if user already exists
         setTargets(prev => {
-            const exists = prev.find(t => t.username.toLowerCase() === username.toLowerCase());
+            const exists = prev.find(t => t.username.toLowerCase() === trimmedUsername.toLowerCase());
             if (exists) {
-                console.log(`User ${username} already exists`);
+                console.log(`User ${trimmedUsername} already exists`);
                 return prev;
             }
 
             const newTarget: CopyTarget = {
                 id: uuidv4(),
-                username: username.trim(),
-                label: label || username.trim(),
+                username: trimmedUsername,
+                label: label || trimmedUsername,
                 maxAllocation,
                 active: true,
                 createdAt: Date.now(),
@@ -225,54 +234,101 @@ export function useCopyTrading() {
             return [newTarget, ...prev];
         });
 
+        // Save to Supabase immediately
+        if (isSupabaseConfigured()) {
+            try {
+                const supabase = getSupabaseClient();
+                await supabase
+                    .from('copy_trading_targets')
+                    .upsert({
+                        username: trimmedUsername,
+                        label: label || trimmedUsername,
+                        active: true,
+                        pfp_url: pfpUrl,
+                        max_allocation: maxAllocation,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'username' });
+                console.log(`🌊 Added ${trimmedUsername} to Supabase`);
+            } catch (e) {
+                console.error('🌊 Failed to add target to Supabase:', e);
+            }
+        }
+
         // Fetch wallets for the new user
-        const wallets = await fetchWalletsForUser(username);
+        const wallets = await fetchWalletsForUser(trimmedUsername);
         if (wallets.length > 0) {
             setWalletCache(prev => ({
                 ...prev,
-                [username]: wallets
+                [trimmedUsername]: wallets
             }));
         }
 
-        // Also add to backend
-        try {
-            await fetch(`${API_BASE_URL}/api/fathom/targets`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ target: username })
-            });
-        } catch (e) {
-            console.error("Failed to add target to backend:", e);
-        }
+            // No backend sync needed - everything is in Supabase now
     };
 
-    const removeTarget = (id: string) => {
+    const removeTarget = async (id: string) => {
+        let targetToRemove: CopyTarget | undefined;
+
         setTargets(prev => {
-            const target = prev.find(t => t.id === id);
-            if (!target) return prev;
+            targetToRemove = prev.find(t => t.id === id);
+            if (!targetToRemove) return prev;
 
             // Remove from wallet cache
             setWalletCache(prevCache => {
                 const newCache = { ...prevCache };
-                delete newCache[target.username];
+                delete newCache[targetToRemove!.username];
                 return newCache;
             });
 
-            // Remove from backend
-            fetch(`${API_BASE_URL}/api/fathom/targets`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ target: target.username })
-            }).catch(e => console.error("Failed to remove target from backend:", e));
-
             return prev.filter(t => t.id !== id);
         });
+
+        if (targetToRemove) {
+            // Remove from Supabase
+            if (isSupabaseConfigured()) {
+                try {
+                    const supabase = getSupabaseClient();
+                    await supabase
+                        .from('copy_trading_targets')
+                        .delete()
+                        .eq('username', targetToRemove.username);
+                    console.log(`🌊 Removed ${targetToRemove.username} from Supabase`);
+                } catch (e) {
+                    console.error('🌊 Failed to remove target from Supabase:', e);
+                }
+            }
+
+            // No backend sync needed - everything is in Supabase now
+        }
     };
 
-    const toggleTarget = (id: string) => {
-        setTargets(prev => prev.map(t =>
-            t.id === id ? { ...t, active: !t.active } : t
-        ));
+    const toggleTarget = async (id: string) => {
+        let targetToUpdate: CopyTarget | undefined;
+
+        setTargets(prev => {
+            const updated = prev.map(t => {
+                if (t.id === id) {
+                    targetToUpdate = { ...t, active: !t.active };
+                    return targetToUpdate;
+                }
+                return t;
+            });
+            return updated;
+        });
+
+        // Update in Supabase
+        if (targetToUpdate && isSupabaseConfigured()) {
+            try {
+                const supabase = getSupabaseClient();
+                await supabase
+                    .from('copy_trading_targets')
+                    .update({ active: targetToUpdate.active, updated_at: new Date().toISOString() })
+                    .eq('username', targetToUpdate.username);
+                console.log(`🌊 Updated ${targetToUpdate.username} active status in Supabase: ${targetToUpdate.active}`);
+            } catch (e) {
+                console.error('🌊 Failed to update target in Supabase:', e);
+            }
+        }
     };
 
     const toggleWalletVisibility = (username: string, address: string) => {

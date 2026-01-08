@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Backend URL - stored in ONE place (environment variable)
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
+// Backend URL (never derive from Next.js dev server port)
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5101';
 
 /**
  * Proxy route for /api/swap endpoint

@@ -65,5 +65,49 @@
         "lower_fees_desc": "启动与架构师的谈判协议，以暂时降低交易税。",
         "features_title": "4. 贡献规则",
         "features_desc": "视觉代理必须遵守 Star.fun 美学：高对比度、大展示区和极简的界面元素。"
+    },
+    "Navigation": {
+        "trade": "交易",
+        "agents": "代理",
+        "markets": "市场",
+        "portfolio": "投资组合",
+        "mint": "铸造",
+        "docs": "文档",
+        "system_status": "系统状态",
+        "copy_trade": "跟单交易"
+    },
+    "Footer": {
+        "system_name": "FATHOM_SYS",
+        "online": "在线",
+        "offline": "离线",
+        "latency": "延迟",
+        "agents_active": "代理",
+        "active_count": "活跃",
+        "babylon_uplink": "BABYLON_UPLINK",
+        "clanker_market": "CLANKER_MARKET",
+        "retake_stream": "RETAKE_STREAM",
+        "docs": "文档",
+        "terms": "条款",
+        "contract_address": "合约地址 (Base)"
+    },
+    "Mint": {
+        "title": "铸造 Fathom NFT",
+        "subtitle": "加入核心圈",
+        "description": "铸造限制机制确保独家访问权限。50% 的收益被销毁，50% 资助国库。",
+        "price_label": "价格",
+        "burn_label": "🔥 销毁",
+        "treasury_label": "🏦 国库",
+        "action_mint": "铸造 NFT",
+        "action_approving": "批准 FTHM...",
+        "action_minting": "正在铸造...",
+        "status_success": "铸造成功！",
+        "action_connect": "连接钱包",
+        "balance_error": "FTHM 余额不足"
+    },
+    "Common": {
+        "connect_wallet": "连接钱包",
+        "disconnect": "断开连接",
+        "enter_terminal": "进入终端",
+        "read_protocols": "阅读协议"
     }
 }

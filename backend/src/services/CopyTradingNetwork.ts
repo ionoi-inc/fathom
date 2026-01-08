@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { AgentSignalService, TradingSignal } from './AgentSignalService';
 import { CopyTrader } from './CopyTrader';
+import { CuratorService } from './CuratorService';
 
 export interface CopyTrade {
     id: string;
@@ -32,13 +33,15 @@ import { SolanaWalletManager } from './SolanaWalletManager';
 export class CopyTradingNetwork extends EventEmitter {
     private signalService: AgentSignalService;
     private copyTrader: CopyTrader;
+    private curatorService?: CuratorService;
     private trades: Map<string, CopyTrade> = new Map();
     private traderStats: Map<string, { trades: number; totalProfit: number; wins: number }> = new Map();
     private readonly MAX_TRADE_HISTORY = 5000;
 
-    constructor(signalService: AgentSignalService, rpcUrl: string) {
+    constructor(signalService: AgentSignalService, rpcUrl: string, curatorService?: CuratorService) {
         super();
         this.signalService = signalService;
+        this.curatorService = curatorService;
         const walletManager = new SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader(walletManager);
 
@@ -90,7 +93,7 @@ export class CopyTradingNetwork extends EventEmitter {
             copyTrade.status = 'EXECUTING';
 
             // --- TRADING LOGIC PAUSED FOR SOLANA MIGRATION ---
-            // The CopyTrader service was simplified. 
+            // The CopyTrader service was simplified.
             // We will mock a successful trade here for the network simulation.
 
             /*
@@ -174,6 +177,16 @@ export class CopyTradingNetwork extends EventEmitter {
 
         trade.result = { profit, isWin };
         this.updateTraderStats(trade.wallet, profit, isWin);
+
+        // Update curator stats if signal has curator
+        const signal = this.signalService.getSignal(trade.signalId);
+        if (signal?.curatorWallet && this.curatorService) {
+            await this.curatorService.updateCuratorStats(
+                signal.curatorWallet,
+                profit,
+                isWin
+            );
+        }
 
         this.emit('tradeResult', trade);
     }

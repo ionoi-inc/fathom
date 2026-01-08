@@ -1,0 +1,19 @@
+{
+  "miniapp": {
+    "version": "1",
+    "name": "Fathom NFT Mint",
+    "iconUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+    "homeUrl": "https://fathomtheabyss.xyz/miniapp/mint",
+    "imageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+    "buttonTitle": "Mint NFT",
+    "splashImageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
+    "tagline": "Mint Fathom NFT"
+  },
+  "accountAssociation": {
+    "header": "eyJmaWQiOjQ3NDg2NywidHlwZSI6ImF1dGgiLCJrZXkiOiIweDhERkJkRUVDOGM1ZDQ5NzBCQjVGNDgxQzZlYzdmNzNmYTFDNjViZTUifQ",
+    "payload": "eyJkb21haW4iOiJmYXRob210aGVhYnlzcy54eXoifQ",
+    "signature": "w4dxwAMWRoZjewDU38a/sF+ZAscbVqs4ebUDesVDKKI8QhlSgEurIgp0GbD6sW8Btok9QC8DvkrW0Fq3q98I7hs="
+  }
+}

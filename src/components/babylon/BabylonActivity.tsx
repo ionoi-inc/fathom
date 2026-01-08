@@ -47,7 +47,7 @@ export default function BabylonActivity() {
     const fetchBabylonData = async () => {
         try {
             const marketsRes = await fetch('/api/babylon/markets');
-            const predictionsRes = await fetch('/api/babylon/predictions');
+            const predictionsRes = await fetch('/api/babylon/markets');
             const performanceRes = await fetch('/api/babylon/performance');
 
             if (marketsRes.ok) {
