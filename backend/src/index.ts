@@ -1344,6 +1344,120 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
     console.log('[FATHOM] Telegram bot not configured (missing TELEGRAM_BOT_TOKEN)');
 }
 
+// Fee Claim and Burn - Manual trigger only
+import { FeeClaimScheduler } from './services/FeeClaimScheduler';
+
+// Just check if configured - will create on demand when API is called
+if (process.env.RETAKE_PRIVATE_KEY && process.env.CLANKER_POSITION_TOKEN_ID) {
+    console.log('[FATHOM] Fee Claim and Burn ready');
+    console.log(`[FATHOM]   Position: ${process.env.CLANKER_POSITION_TOKEN_ID}`);
+    console.log(`[FATHOM]   Trigger: POST /api/fee-claim/burn`);
+} else {
+    console.log('[FATHOM] Fee Claim and Burn not configured');
+    if (!process.env.RETAKE_PRIVATE_KEY) console.log('[FATHOM]   Missing: RETAKE_PRIVATE_KEY');
+    if (!process.env.CLANKER_POSITION_TOKEN_ID) console.log('[FATHOM]   Missing: CLANKER_POSITION_TOKEN_ID');
+}
+
+// --- FEE CLAIM AND BURN API ENDPOINTS ---
+
+// Swap and burn WETH that's already in the RETAKE wallet (for testing)
+app.post('/api/fee-claim/test-swap-burn', async (req, res) => {
+    try {
+        if (!process.env.RETAKE_PRIVATE_KEY) {
+            return res.status(503).json({ error: 'RETAKE_PRIVATE_KEY not configured' });
+        }
+
+        if (!process.env.CLANKER_POSITION_TOKEN_ID) {
+            return res.status(503).json({ error: 'CLANKER_POSITION_TOKEN_ID not configured' });
+        }
+
+        const positionTokenId = parseInt(process.env.CLANKER_POSITION_TOKEN_ID, 10);
+        const burnPercentage = parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33', 10);
+
+        console.log('[API] Test swap and burn triggered');
+        console.log(`[API] Will swap and burn ${burnPercentage}% of WETH balance`);
+
+        // Import here to avoid loading if not needed
+        const { FeeClaimBurner } = await import('./services/FeeClaimBurner');
+        const burner = new FeeClaimBurner(positionTokenId, burnPercentage);
+
+        // Check WETH balance
+        const wethBalance = await burner['weth'].balanceOf(burner['retakeWallet'].address);
+
+        if (wethBalance === BigInt(0)) {
+            return res.status(400).json({
+                error: 'No WETH balance',
+                message: 'RETAKE wallet has no WETH to swap and burn'
+            });
+        }
+
+        console.log(`[API] WETH balance: ${wethBalance.toString()}`);
+
+        // Calculate burn amount
+        const wethForBurn = (wethBalance * BigInt(burnPercentage)) / BigInt(100);
+
+        // Swap and burn
+        const swapResult = await burner['swapWETHToFathom'](wethForBurn.toString());
+        const burnTxHash = await burner['burnFathom'](swapResult.fathomOut);
+
+        res.json({
+            success: true,
+            message: 'Swap and burn completed',
+            wethBalance: wethBalance.toString(),
+            wethBurned: wethForBurn.toString(),
+            fathomBurned: swapResult.fathomOut,
+            swapTxHash: swapResult.txHash,
+            burnTxHash
+        });
+    } catch (error: any) {
+        console.error('[API] Error in swap and burn:', error);
+        res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+});
+
+// Full flow: Claim + Swap + Burn
+app.post('/api/fee-claim/burn', async (req, res) => {
+    try {
+        if (!process.env.RETAKE_PRIVATE_KEY) {
+            return res.status(503).json({ error: 'RETAKE_PRIVATE_KEY not configured' });
+        }
+
+        if (!process.env.CLANKER_POSITION_TOKEN_ID) {
+            return res.status(503).json({ error: 'CLANKER_POSITION_TOKEN_ID not configured' });
+        }
+
+        const positionTokenId = parseInt(process.env.CLANKER_POSITION_TOKEN_ID, 10);
+        const burnPercentage = parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33', 10);
+
+        console.log('[API] Full fee claim and burn triggered');
+
+        const tempScheduler = new FeeClaimScheduler(
+            positionTokenId,
+            burnPercentage,
+            farcasterBot,
+            telegramBot,
+            discordBot
+        );
+
+        const burnRecord = await tempScheduler.triggerManualBurn();
+
+        res.json({
+            success: true,
+            message: 'Fee claim and burn completed successfully',
+            record: burnRecord
+        });
+    } catch (error: any) {
+        console.error('[API] Error triggering fee claim:', error);
+        res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+});
+
 // --- STAKING FEE DISTRIBUTION API ENDPOINTS ---
 
 app.get('/api/staking/distribution/stats', (req, res) => {
@@ -1506,6 +1620,7 @@ process.on('SIGTERM', async () => {
     nftEventListener.stop();
     feeTracker.stop();
     stakingDistributor?.stop();
+    feeClaimScheduler?.stop();
     server.close();
     process.exit(0);
 });
@@ -1518,6 +1633,7 @@ process.on('SIGINT', async () => {
     nftEventListener.stop();
     feeTracker.stop();
     stakingDistributor?.stop();
+    feeClaimScheduler?.stop();
     await ElizaRuntimeManager.shutdown(); // Shutdown ElizaOS agents
     server.close();
     process.exit(0);
