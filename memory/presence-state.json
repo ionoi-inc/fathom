@@ -1,0 +1,27 @@
+{
+  "lastRun": 1770359306912,
+  "platformIndex": 2,
+  "runs": [
+    {
+      "timestamp": "2026-02-06T05:56:26.184Z",
+      "platforms": [
+        "farcaster"
+      ]
+    },
+    {
+      "timestamp": "2026-02-06T06:28:27.944Z",
+      "platforms": [
+        "farcaster",
+        "moltbook",
+        "x"
+      ]
+    }
+  ],
+  "posts": {
+    "farcaster": 1,
+    "telegram": 0,
+    "moltbook": 0,
+    "clawstr": 0,
+    "x": 0
+  }
+}

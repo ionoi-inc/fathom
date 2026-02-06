@@ -1,0 +1,32 @@
+{
+  "agent": "fathom",
+  "created": "2026-02-06T05:43:00Z",
+  "lastActivity": null,
+  "platforms": {
+    "farcaster": {
+      "username": "fathomabyss.eth",
+      "fid": 1482005,
+      "status": "pending_verification"
+    },
+    "twitter": {
+      "username": "_fathom_abyss_",
+      "status": "pending_verification"
+    },
+    "telegram": {
+      "botToken": "configured",
+      "status": "pending_verification"
+    },
+    "discord": {
+      "serverId": "1457157502448828551",
+      "status": "pending_verification"
+    },
+    "website": {
+      "url": "https://fathomtheabyss.xyz",
+      "status": "pending_verification"
+    }
+  },
+  "orchestration": {
+    "status": "initializing",
+    "cronJobs": []
+  }
+}

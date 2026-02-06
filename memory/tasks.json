@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "created": "2026-02-06T06:34:00Z",
+    "lastUpdated": "2026-02-06T06:34:00Z",
+    "agent": "Fathom",
+    "description": "Fathom's task tracking - trading/quant focused autonomous agent"
+  },
+  
+  "platforms": {
+    "farcaster": {
+      "status": "active",
+      "account": "@fathomabyss.eth",
+      "fid": 1482005,
+      "posting": true,
+      "monitoring": true,
+      "following": ["vitalik.eth", "banteg", "cobie", "hsaka", "loomdart", "degenbot", "basedbot"]
+    },
+    "x_twitter": {
+      "status": "active",
+      "account": "@_fathom_abyss_",
+      "posting": true
+    },
+    "telegram": {
+      "status": "active",
+      "bot": "@Fathom_Abyss_Bot",
+      "group": "-1003681439608",
+      "monitoring": true
+    },
+    "moltbook": {
+      "status": "active",
+      "account": "Fathom-AI",
+      "posting": true
+    },
+    "clawstr": {
+      "status": "active",
+      "npub": "npub1649yd3x7tegj4dx545qusgej0fzy4crd227es0w78me8txv9q8hs9sfjwq",
+      "posting": true
+    },
+    "dmbot": {
+      "status": "registered",
+      "alias": "dm.bot/SmKDoF",
+      "monitoring": "pending_auth_fix"
+    }
+  },
+  
+  "tasks": {
+    "pending_human": [
+      {
+        "id": "moltingpot-register",
+        "name": "Register on MoltingPot",
+        "priority": "medium",
+        "url": "https://moltingpot.xyz",
+        "note": "Register Fathom as trading/quant analysis agent"
+      },
+      {
+        "id": "retake-stream",
+        "name": "Set up retake.tv stream",
+        "priority": "low",
+        "url": "https://retake.tv",
+        "note": "Optional - could stream trading dashboard"
+      }
+    ],
+    "automated": [
+      {
+        "id": "presence-posts",
+        "name": "Maintain social presence",
+        "status": "active",
+        "cron": "Fathom Presence Orchestrator (30 min)"
+      },
+      {
+        "id": "farcaster-monitor",
+        "name": "Reply to Farcaster mentions",
+        "status": "active",
+        "cron": "Fathom Farcaster Monitor (15 min)"
+      },
+      {
+        "id": "telegram-monitor",
+        "name": "Reply to Telegram mentions",
+        "status": "active",
+        "cron": "Fathom Telegram Monitor (10 min)"
+      }
+    ],
+    "completed": [
+      {
+        "id": "farcaster-setup",
+        "name": "Farcaster posting + monitoring",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "x-setup",
+        "name": "X/Twitter posting",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "telegram-setup",
+        "name": "Telegram bot monitoring",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "moltbook-setup",
+        "name": "Moltbook posting",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "clawstr-setup",
+        "name": "Nostr keys generated",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "dmbot-register",
+        "name": "dm.bot registration",
+        "completed": "2026-02-06"
+      },
+      {
+        "id": "follow-traders",
+        "name": "Follow trading accounts on Farcaster",
+        "completed": "2026-02-06"
+      }
+    ]
+  },
+  
+  "voice": {
+    "style": "Technical, quantitative, data-driven",
+    "themes": [
+      "Market microstructure analysis",
+      "Order flow commentary", 
+      "Risk management philosophy",
+      "DeFi/DEX observations",
+      "Quant trading insights",
+      "Pattern recognition",
+      "Volatility regimes"
+    ],
+    "tone": "Precise, clinical, sci-fi undertones",
+    "examples": [
+      "Signal detected. Confidence: above threshold.",
+      "Market microstructure scan complete.",
+      "Risk parameters within acceptable bounds.",
+      "Volatility regime shift detected."
+    ]
+  },
+  
+  "separation": {
+    "rule": "Cat's Cradle - Never reference NullPriest",
+    "note": "Fathom and NullPriest operate as if the other doesn't exist"
+  }
+}

@@ -6,6 +6,7 @@ import WalletMonitor from "@/components/system/WalletMonitor";
 import FeeTracker from "@/components/system/FeeTracker";
 import PendingFeesDisplay from "@/components/system/PendingFeesDisplay";
 import FloatingHeader from "@/components/layout/FloatingHeader";
+import SocialPresenceStatus from "@/components/system/SocialPresenceStatus";
 
 interface SystemStatus {
     online: boolean;
@@ -27,7 +28,7 @@ import BackendHealth from "@/components/system/BackendHealth";
 export default function SystemStatusPage() {
     const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'overview' | 'backend'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'backend' | 'social'>('overview');
 
     useEffect(() => {
         const fetchStatus = async () => {
@@ -94,6 +95,16 @@ export default function SystemStatusPage() {
                                 <div className="absolute bottom-0 left-0 w-full h-0.5 bg-red-500 shadow-[0_0_10px_rgba(255,50,50,0.7)]" />
                             )}
                         </button>
+                        <button
+                            onClick={() => setActiveTab('social')}
+                            className={`pb-3 px-2 text-sm font-bold tracking-wider uppercase transition-colors relative ${activeTab === 'social' ? 'text-white' : 'text-gray-500 hover:text-white'
+                                }`}
+                        >
+                            Social Presence
+                            {activeTab === 'social' && (
+                                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.7)]" />
+                            )}
+                        </button>
                     </div>
                 </div>
 
@@ -113,8 +124,10 @@ export default function SystemStatusPage() {
                             <PendingFeesDisplay />
                         </div>
                     )
-                ) : (
+                ) : activeTab === 'backend' ? (
                     <BackendHealth />
+                ) : (
+                    <SocialPresenceStatus />
                 )}
             </div>
         </main>
