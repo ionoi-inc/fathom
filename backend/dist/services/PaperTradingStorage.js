@@ -138,8 +138,8 @@ class PaperTradingStorage {
      */
     async getDailySummary(date) {
         const trades = await this.loadTradesForDate(date);
-        const architectTrades = trades.filter((t) => t.agent === 'ARCHITECT');
-        const hunterTrades = trades.filter((t) => t.agent === 'HUNTER');
+        const fathomTrades = trades.filter((t) => t.agent === 'FATHOM');
+        const abyssTrades = trades.filter((t) => t.agent === 'ABYSS');
         const calculateStats = (agentTrades) => {
             const closedTrades = agentTrades.filter((t) => t.outcome);
             const totalPnl = closedTrades.reduce((sum, t) => sum + (t.outcome?.pnl || 0), 0);
@@ -151,9 +151,9 @@ class PaperTradingStorage {
                 winRate,
             };
         };
-        const architectStats = calculateStats(architectTrades);
-        const hunterStats = calculateStats(hunterTrades);
-        const totalPnl = architectStats.pnl + hunterStats.pnl;
+        const fathomStats = calculateStats(fathomTrades);
+        const abyssStats = calculateStats(abyssTrades);
+        const totalPnl = fathomStats.pnl + abyssStats.pnl;
         // Find best/worst trades
         const closedTrades = trades.filter((t) => t.outcome);
         const bestTrade = closedTrades.reduce((best, t) => {
@@ -164,8 +164,8 @@ class PaperTradingStorage {
         }, closedTrades[0] || null);
         return {
             date,
-            architect: architectStats,
-            hunter: hunterStats,
+            fathom: fathomStats,
+            abyss: abyssStats,
             totalPnl,
             bestTrade,
             worstTrade,
@@ -208,10 +208,10 @@ class PaperTradingStorage {
             lastUpdated: Date.now(),
         });
         return {
-            ARCHITECT: createAgentPortfolio('ARCHITECT'),
-            HUNTER: createAgentPortfolio('HUNTER'),
+            FATHOM: createAgentPortfolio('FATHOM'),
+            ABYSS: createAgentPortfolio('ABYSS'),
             comparison: {
-                architectOutperformance: 0,
+                fathomOutperformance: 0,
                 totalCombinedPnl: 0,
                 totalCombinedValue: constants_1.PAPER_TRADING_CONFIG.STARTING_CAPITAL_USD * 2,
             },

@@ -88,6 +88,7 @@
         "retake_stream": "RETAKE_STREAM",
         "docs": "DOCS",
         "terms": "TERMINI",
+        "privacy": "PRIVACY",
         "contract_address": "Indirizzo Contratto (Base)"
     },
     "Mint": {

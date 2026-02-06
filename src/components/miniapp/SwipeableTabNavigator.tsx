@@ -6,6 +6,7 @@ export type TabVariant = 'fixed-top' | 'floating' | 'integrated';
 
 interface SwipeableTabNavigatorProps {
     tabs: { id: string; label: string }[];
+    moreTabs?: { id: string; label: string }[];
     activeTab: string;
     onTabChange: (tabId: string) => void;
     variant?: TabVariant;
@@ -14,6 +15,7 @@ interface SwipeableTabNavigatorProps {
 
 export function SwipeableTabNavigator({
     tabs,
+    moreTabs = [],
     activeTab,
     onTabChange,
     variant = 'integrated',
@@ -22,14 +24,30 @@ export function SwipeableTabNavigator({
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
     const [showHint, setShowHint] = useState(true);
+    const [showMoreDropdown, setShowMoreDropdown] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
+    const isMoreTabActive = moreTabs.some(tab => tab.id === activeTab);
 
     // Hide hint after first interaction
     useEffect(() => {
         const timer = setTimeout(() => setShowHint(false), 3000);
         return () => clearTimeout(timer);
     }, []);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setShowMoreDropdown(false);
+            }
+        };
+        if (showMoreDropdown) {
+            document.addEventListener('mousedown', handleClickOutside);
+            return () => document.removeEventListener('mousedown', handleClickOutside);
+        }
+    }, [showMoreDropdown]);
 
     const minSwipeDistance = 50;
 
@@ -50,23 +68,30 @@ export function SwipeableTabNavigator({
         const isLeftSwipe = distance > minSwipeDistance;
         const isRightSwipe = distance < -minSwipeDistance;
 
-        if (isLeftSwipe && activeIndex < tabs.length - 1) {
-            onTabChange(tabs[activeIndex + 1].id);
+        const allTabs = [...tabs, ...moreTabs];
+        const currentIndex = allTabs.findIndex(tab => tab.id === activeTab);
+
+        if (isLeftSwipe && currentIndex < allTabs.length - 1) {
+            onTabChange(allTabs[currentIndex + 1].id);
         }
-        if (isRightSwipe && activeIndex > 0) {
-            onTabChange(tabs[activeIndex - 1].id);
+        if (isRightSwipe && currentIndex > 0) {
+            onTabChange(allTabs[currentIndex - 1].id);
         }
     };
 
     const handlePrevious = () => {
-        if (activeIndex > 0) {
-            onTabChange(tabs[activeIndex - 1].id);
+        const allTabs = [...tabs, ...moreTabs];
+        const currentIndex = allTabs.findIndex(tab => tab.id === activeTab);
+        if (currentIndex > 0) {
+            onTabChange(allTabs[currentIndex - 1].id);
         }
     };
 
     const handleNext = () => {
-        if (activeIndex < tabs.length - 1) {
-            onTabChange(tabs[activeIndex + 1].id);
+        const allTabs = [...tabs, ...moreTabs];
+        const currentIndex = allTabs.findIndex(tab => tab.id === activeTab);
+        if (currentIndex < allTabs.length - 1) {
+            onTabChange(allTabs[currentIndex + 1].id);
         }
     };
 
@@ -153,12 +178,12 @@ export function SwipeableTabNavigator({
     );
 
     const renderIntegrated = () => (
-        <div className="mb-6">
-            <div className="bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl p-4">
+        <div className="mb-6 relative z-[100]">
+            <div className="bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl p-4 relative z-[100]">
                 <div className="flex items-center justify-between mb-3">
                     <button
                         onClick={handlePrevious}
-                        disabled={activeIndex === 0}
+                        disabled={activeIndex === 0 && !isMoreTabActive}
                         className="p-2 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 transition-colors"
                     >
                         <svg className="w-5 h-5 text-electric-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -190,10 +215,52 @@ export function SwipeableTabNavigator({
                                 </button>
                             );
                         })}
+                        {moreTabs.length > 0 && (
+                            <div className="relative z-[9999]" ref={dropdownRef}>
+                                <button
+                                    onClick={() => setShowMoreDropdown(!showMoreDropdown)}
+                                    className={`px-4 py-2 rounded-lg font-mono text-sm font-bold transition-all duration-300 ${
+                                        isMoreTabActive
+                                            ? 'bg-electric-blue text-black shadow-[0_0_20px_rgba(0,240,255,0.5)]'
+                                            : 'text-gray-400 hover:text-white'
+                                    }`}
+                                >
+                                    More
+                                    <svg
+                                        className={`w-4 h-4 inline-block ml-1 transition-transform ${showMoreDropdown ? 'rotate-180' : ''}`}
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                {showMoreDropdown && (
+                                    <div className="absolute top-full right-0 mt-2 bg-black/95 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl z-[9999] min-w-[150px] overflow-hidden">
+                                        {moreTabs.map((tab) => (
+                                            <button
+                                                key={tab.id}
+                                                onClick={() => {
+                                                    onTabChange(tab.id);
+                                                    setShowMoreDropdown(false);
+                                                }}
+                                                className={`w-full text-left px-4 py-3 font-mono text-sm transition-colors ${
+                                                    activeTab === tab.id
+                                                        ? 'bg-electric-blue/20 text-electric-blue'
+                                                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                     <button
                         onClick={handleNext}
-                        disabled={activeIndex === tabs.length - 1}
+                        disabled={activeIndex === tabs.length - 1 && !isMoreTabActive}
                         className="p-2 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 transition-colors"
                     >
                         <svg className="w-5 h-5 text-electric-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -211,6 +278,9 @@ export function SwipeableTabNavigator({
                             }`}
                         />
                     ))}
+                    {isMoreTabActive && (
+                        <div className="h-2 w-6 rounded-full bg-electric-blue transition-all" />
+                    )}
                 </div>
             </div>
             {showHint && (

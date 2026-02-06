@@ -1,4 +1,4 @@
-import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@ai16z/eliza';
+import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@elizaos/core';
 
 /**
  * ElizaOS Action: Execute Paper Trade
@@ -63,7 +63,7 @@ export const executePaperTradeAction: Action = {
         state: State | undefined,
         options: any,
         callback?: HandlerCallback
-    ): Promise<boolean> => {
+    ): Promise<void> => {
         console.log(`[${runtime.character.name}] Executing paper trade...`);
 
         const text = message.content.text || '';
@@ -115,36 +115,37 @@ export const executePaperTradeAction: Action = {
         // In production, this would call PaperTradingService.executeTrade()
         // For now, just create memory and log
 
-        // Create memory
-        await runtime.messageManager.createMemory({
-            userId: message.userId,
+        // Store trade in memory
+        // v1.7.2: createMemory(memory, tableName, unique)
+        await runtime.createMemory({
+            entityId: message.entityId,
             agentId: runtime.agentId,
             roomId: message.roomId,
             content: {
-                text: `Executed paper trade: ${action} $${amount} ${token} @ $${mockPrice}`,
-                action: 'paper_trade_executed',
+                text: `Executed paper trade: ${action} ${amount} ${token}`,
+                action: 'execute_paper_trade',
                 metadata: result
             }
-        } as Memory);
+        } as Memory, 'messages');
 
         // Format response
         const response = isArchitect
             ? `**[PAPER TRADE EXECUTED]**\n\n` +
-              `**Trade ID**: ${tradeId}\n` +
-              `**Action**: ${action}\n` +
-              `**Asset**: ${token}\n` +
-              `**Position Size**: $${amount.toLocaleString()} (${positionMultiplier}x base)\n` +
-              `**Entry Price**: $${mockPrice}\n` +
-              `**Timestamp**: ${new Date().toISOString()}\n\n` +
-              `**Strategy**: ${reasoning}\n\n` +
-              `**Expected Outcome**: ${expectedOutcome}\n\n` +
-              `✅ Trade logged. Monitoring performance.`
+            `**Trade ID**: ${tradeId}\n` +
+            `**Action**: ${action}\n` +
+            `**Asset**: ${token}\n` +
+            `**Position Size**: $${amount.toLocaleString()} (${positionMultiplier}x base)\n` +
+            `**Entry Price**: $${mockPrice}\n` +
+            `**Timestamp**: ${new Date().toISOString()}\n\n` +
+            `**Strategy**: ${reasoning}\n\n` +
+            `**Expected Outcome**: ${expectedOutcome}\n\n` +
+            `✅ Trade logged. Monitoring performance.`
             : `**[PAPER TRADE: ${action}]**\n\n` +
-              `${token} @ $${mockPrice}\n` +
-              `Size: $${amount.toLocaleString()} (${positionMultiplier}x)\n` +
-              `ID: ${tradeId.substring(0, 20)}...\n\n` +
-              `${reasoning}\n\n` +
-              `Target: Moon. Risk: Full send. 🚀`;
+            `${token} @ $${mockPrice}\n` +
+            `Size: $${amount.toLocaleString()} (${positionMultiplier}x)\n` +
+            `ID: ${tradeId.substring(0, 20)}...\n\n` +
+            `${reasoning}\n\n` +
+            `Target: Moon. Risk: Full send. 🚀`;
 
         if (callback) {
             callback({
@@ -155,20 +156,18 @@ export const executePaperTradeAction: Action = {
         }
 
         console.log(`[${runtime.character.name}] Paper trade: ${action} $${amount} ${token}`);
-
-        return true;
     },
 
     examples: [
         [
             {
-                user: '{{user1}}',
+                name: '{{user1}}',
                 content: {
                     text: 'Let\'s paper trade a buy on $ETH'
                 }
             },
             {
-                user: '{{agent}}',
+                name: '{{agent}}',
                 content: {
                     text: 'Executing paper trade: BUY ETH. Position size: $1400 (1.4x base). Entry: $3250. Stop: -5%, Target: +12%.',
                     action: 'EXECUTE_PAPER_TRADE'

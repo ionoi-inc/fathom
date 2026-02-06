@@ -3,9 +3,15 @@ require('dotenv').config();
 
 /**
  * Extract Uniswap V3 position token ID from a transaction
+ *
+ * Usage:
+ *   node scripts/get-position-from-tx.cjs <transaction_hash>
+ *
+ * Example:
+ *   node scripts/get-position-from-tx.cjs 0xb22b3b48b3fbffdee4a3b0359a30ffbe8c1339e3152eff0047f15adf82e51a29
  */
 
-const TX_HASH = '0xb22b3b48b3fbffdee4a3b0359a30ffbe8c1339e3152eff0047f15adf82e51a29';
+const TX_HASH = process.argv[2];
 
 const POSITION_MANAGER_ABI = [
     'event IncreaseLiquidity(uint256 indexed tokenId, uint128 liquidity, uint256 amount0, uint256 amount1)',
@@ -13,6 +19,13 @@ const POSITION_MANAGER_ABI = [
 ];
 
 async function main() {
+    if (!TX_HASH) {
+        console.error("❌ Please provide a transaction hash");
+        console.log("\nUsage: node scripts/get-position-from-tx.cjs <transaction_hash>");
+        console.log("Example: node scripts/get-position-from-tx.cjs 0xb22b3b48b3fbffdee4a3b0359a30ffbe8c1339e3152eff0047f15adf82e51a29");
+        process.exit(1);
+    }
+
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     console.log("🔍 EXTRACTING POSITION TOKEN ID FROM TX");
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from '@jest/globals';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { Connection, Keypair } from '@solana/web3.js';
 import { BabylonIntegration } from '../../src/services/BabylonIntegration';
 import { AnalysisService } from '../../src/services/AnalysisService';

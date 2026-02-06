@@ -37,11 +37,15 @@ The **Fathom Staking System** allows FTHM token holders to stake their tokens an
 - **30 days** → 1.5x multiplier
 - **90 days** → 2x multiplier
 
-### Fee Split (Internal)
+### Fee Split (Dynamic Based on MCAP Tier)
 
-- **60%** to stakers (proportional to weighted stake)
-- **25%** to treasury
-- **15%** burned
+Fee distribution percentages are dynamic based on FATHOM's market cap:
+
+- **Tier 1 ($25k-$50k):** 7.5% to stakers, 7.5% to burn, 85% to treasury
+- **Tier 2 ($50k-$100k):** 15% to stakers, 15% to burn, 70% to treasury
+- **Tier 3 ($100k+):** 33% to stakers, 33% to burn, 34% to treasury
+
+*Note: Contract has default percentages (60/25/15) but these are updated dynamically before each distribution.*
 
 ## How to Stake
 
@@ -129,13 +133,16 @@ Revenue Sources
 StakingFeeDistributor (Backend Service)
          │
          ▼
-FathomStaking.distributeFees()
+FathomStaking.distributeFeesWETH()
          │
     ┌────┴─────┐
     │          │          │
     ▼          ▼          ▼
 Stakers    Treasury    Burn
-(60%)      (25%)      (15%)
+(Dynamic)  (Dynamic)  (Dynamic)
+Tier 1: 7.5% / 85% / 7.5%
+Tier 2: 15% / 70% / 15%
+Tier 3: 33% / 34% / 33%
 ```
 
 ### StakingFeeDistributor Service
@@ -168,7 +175,7 @@ Edit `backend/data/staking-fee-config.json`:
 2. **Backend service** tracks accumulated fees
 3. **Configurable percentage** calculated per source
 4. **distributeFees()** called on contract with total amount
-5. **Contract splits** 60% to stakers, 25% treasury, 15% burn
+5. **Contract splits** dynamically based on MCAP tier (7.5%/15%/33% for burn/staking, remainder to treasury)
 6. **Stakers claim** proportional to their weighted stake
 
 **Example:**

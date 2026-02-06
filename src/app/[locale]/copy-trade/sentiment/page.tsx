@@ -4,6 +4,7 @@ import AgentTabs from "@/components/agents/AgentTabs";
 import FloatingHeader from "@/components/layout/FloatingHeader";
 import { useCopyTrading } from "@/hooks/useCopyTrading";
 import { useNFTOwnership } from "@/hooks/useNFTOwnership";
+import { useStakingEVM } from "@/hooks/useStakingEVM";
 import { API_BASE_URL, FATHOM_TOKEN_ADDRESS } from "@/lib/constants";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import Link from "next/link";
@@ -26,6 +27,8 @@ interface TokenMention {
 interface UserSentimentInsights {
     username: string;
     fid: number;
+    pfpUrl?: string;
+    label?: string;
     lastFetched: string;
     lastAnalyzed: string;
     tradingStyle: string;
@@ -55,15 +58,13 @@ interface UserSentimentInsights {
 }
 
 export default function SentimentAnalysisPage() {
-    const { targets, walletCache, isLoading: targetsLoading } = useCopyTrading();
+    const { targets, walletCache, isLoading: targetsLoadingFromHook } = useCopyTrading(); // Use targets directly from hook, just like copy trade page
     const [insights, setInsights] = useState<Record<string, UserSentimentInsights>>({});
-    // Removed unused loadingUsers state
     const [analyzingUsers, setAnalyzingUsers] = useState<Set<string>>(new Set());
     const [expandedUsers, setExpandedUsers] = useState<Set<string>>(new Set());
     const [tokenGateError, setTokenGateError] = useState<string | null>(null);
     const fetchingInsightsRef = useRef<Set<string>>(new Set()); // Track ongoing insight fetches
     const fetchedInsightsRef = useRef<Set<string>>(new Set()); // Track which users we've already fetched for
-    const hasLoadedInitialInsightsRef = useRef<boolean>(false); // Track if we've loaded insights on mount
 
     // Wallet Connection (Base/EVM)
     const { address: evmAddress, isConnected: evmConnected, chain } = useAccount();
@@ -72,7 +73,7 @@ export default function SentimentAnalysisPage() {
     // Check NFT ownership
     const { ownsNFT } = useNFTOwnership();
 
-    // Check FATHOM token balance
+    // Check FATHOM token balance (wallet)
     const { data: fthomBalance, isLoading: tokenBalanceLoading } = useReadContract({
         address: FATHOM_TOKEN_ADDRESS as `0x${string}`,
         abi: erc20Abi,
@@ -81,56 +82,50 @@ export default function SentimentAnalysisPage() {
         query: { enabled: !!evmAddress && isMainnet }
     });
 
-    // Token gating: Require 50 Million FATHOM tokens AND NFT
+    // Check FATHOM staked tokens
+    const { totalStaked, isLoading: stakingLoading } = useStakingEVM();
+    const stakedAmount = totalStaked ? Number(totalStaked) : 0;
+
+    // Token gating: Require 50 Million FATHOM tokens (wallet + staked) AND NFT
     const REQUIRED_FTHM = 50_000_000; // 50 Million tokens
-    const fthomBalanceNumber = fthomBalance ? Number(formatUnits(fthomBalance as bigint, 18)) : 0;
-    const hasRequiredTokens = fthomBalanceNumber >= REQUIRED_FTHM && ownsNFT;
+    const fthomWalletBalance = fthomBalance ? Number(formatUnits(fthomBalance as bigint, 18)) : 0;
+    const fthomTotalBalance = fthomWalletBalance + stakedAmount; // Wallet + Staked
+    const hasRequiredTokens = fthomTotalBalance >= REQUIRED_FTHM && ownsNFT;
 
-    // Load sentiment insights from Supabase (not backend API)
+    // Load sentiment insights ONLY - targets come directly from hook (just like copy trade page)
     useEffect(() => {
-        // CRITICAL: Check ref FIRST to prevent multiple runs
-        if (hasLoadedInitialInsightsRef.current) {
+        if (!targets || targets.length === 0 || !isSupabaseConfigured()) {
             return;
         }
 
-        // Wait for targets to be loaded
-        if (targetsLoading || targets.length === 0) {
-            return;
-        }
-
-        // Check if Supabase is configured
-        if (!isSupabaseConfigured()) {
-            console.warn('[Sentiment] Supabase not configured - skipping sentiment load');
-            return;
-        }
-
-        // Mark as loaded IMMEDIATELY to prevent duplicate runs
-        hasLoadedInitialInsightsRef.current = true;
-
-        const loadInsightsFromSupabase = async () => {
+        const loadInsights = async () => {
             try {
                 const supabase = getSupabaseClient();
-                const usernames = targets.map(t => t.username);
+                const usernames = targets.map(t => t.username).filter(Boolean);
 
-                // Fetch sentiment data for all target usernames
+                if (usernames.length === 0) {
+                    return;
+                }
+
                 const { data, error } = await supabase
                     .from('user_sentiment_insights')
                     .select('*')
-                    .in('username', usernames);
+                    .in('username', usernames)
+                    .order('username', { ascending: true });
 
                 if (error) {
-                    console.error('[Sentiment] Failed to load from Supabase:', error);
+                    console.error('[Sentiment] Failed to load insights from Supabase:', error);
                     return;
                 }
 
                 if (data && data.length > 0) {
                     const newInsights: Record<string, UserSentimentInsights> = {};
-
                     for (const row of data) {
-                        // Transform Supabase row to UserSentimentInsights format
                         newInsights[row.username] = {
                             username: row.username,
                             fid: row.fid || 0,
+                            pfpUrl: row.pfp_url || undefined,
+                            label: row.label || row.username,
                             lastFetched: row.last_fetched || '',
                             lastAnalyzed: row.last_analyzed || '',
                             tradingStyle: row.trading_style || '',
@@ -159,23 +154,16 @@ export default function SentimentAnalysisPage() {
                             summary: row.summary || ''
                         };
                     }
-
-                    if (Object.keys(newInsights).length > 0) {
-                        setInsights(newInsights);
-                        console.log(`[Sentiment] Loaded ${Object.keys(newInsights).length} sentiment insights from Supabase`);
-                    }
-                } else {
-                    console.log('[Sentiment] No sentiment data found in Supabase for target users');
+                    setInsights(newInsights);
+                    console.log(`[Sentiment] Loaded ${Object.keys(newInsights).length} sentiment insights`);
                 }
             } catch (error) {
-                console.error('[Sentiment] Error loading from Supabase:', error);
+                console.error('[Sentiment] Error loading insights:', error);
             }
         };
 
-        loadInsightsFromSupabase();
-        // Only depend on targetsLoading - ref prevents multiple loads
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [targetsLoading]);
+        loadInsights();
+    }, [targets]); // Only load insights when targets change (from hook)
 
     const handleAnalyze = async (username: string) => {
         setTokenGateError(null);
@@ -186,8 +174,8 @@ export default function SentimentAnalysisPage() {
             return;
         }
 
-        if (tokenBalanceLoading) {
-            setTokenGateError('Checking token balance and NFT ownership...');
+        if (tokenBalanceLoading || stakingLoading) {
+            setTokenGateError('Checking token balance, staking, and NFT ownership...');
             return;
         }
 
@@ -195,21 +183,25 @@ export default function SentimentAnalysisPage() {
             const requiredFTHM = (REQUIRED_FTHM / 1_000_000).toFixed(0);
             let errorMsg = '';
 
-            if (!ownsNFT && fthomBalanceNumber < REQUIRED_FTHM) {
-                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+            if (!ownsNFT && fthomTotalBalance < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomTotalBalance;
                 const neededM = (needed / 1_000_000).toFixed(2);
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: To analyze sentiment, you need:\n\n• Fathom NFT (you don't have one)\n• ${requiredFTHM}M FTHM tokens (you have ${currentM}M, need ${neededM}M more)\n\nVisit the MINT page to get your NFT and acquire tokens.`;
+                const walletM = (fthomWalletBalance / 1_000_000).toFixed(2);
+                const stakedM = (stakedAmount / 1_000_000).toFixed(2);
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: To analyze sentiment, you need:\n\n• Fathom NFT (you don't have one)\n• ${requiredFTHM}M FATHOM tokens (wallet: ${walletM}M + staked: ${stakedM}M = ${totalM}M total, need ${neededM}M more)\n\nVisit the MINT page to get your NFT and acquire tokens.`;
             } else if (!ownsNFT) {
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need a Fathom NFT.\n\nVisit the MINT page to mint your NFT.`;
-            } else if (fthomBalanceNumber < REQUIRED_FTHM) {
-                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${totalM}M FATHOM tokens (wallet + staked) but need a Fathom NFT.\n\nVisit the MINT page to mint your NFT.`;
+            } else if (fthomTotalBalance < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomTotalBalance;
                 const neededM = (needed / 1_000_000).toFixed(2);
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need ${requiredFTHM}M total.\n\nYou need ${neededM}M more FTHM tokens to analyze sentiment.`;
+                const walletM = (fthomWalletBalance / 1_000_000).toFixed(2);
+                const stakedM = (stakedAmount / 1_000_000).toFixed(2);
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${totalM}M FATHOM (wallet: ${walletM}M + staked: ${stakedM}M) but need ${requiredFTHM}M total.\n\nYou need ${neededM}M more FATHOM tokens to analyze sentiment.`;
             } else {
-                errorMsg = `🔒 Access Locked: You must hold a Fathom NFT AND ${requiredFTHM}M FTHM tokens to analyze sentiment.`;
+                errorMsg = `🔒 Access Locked: You must hold a Fathom NFT AND ${requiredFTHM}M FATHOM tokens to analyze sentiment.`;
             }
 
             setTokenGateError(errorMsg);
@@ -311,6 +303,9 @@ export default function SentimentAnalysisPage() {
                         <p className="text-gray-400 font-mono text-sm">
                             QUANTMUSE // LLM-POWERED USER SENTIMENT
                         </p>
+                        <p className="text-gray-500 font-mono text-xs mt-2">
+                            📊 Public sentiment data viewable by all. Connect wallet to run new analyses.
+                        </p>
                     </div>
                     <Link
                         href="/copy-trade/intelligence"
@@ -321,17 +316,23 @@ export default function SentimentAnalysisPage() {
                 </div>
 
                 {/* Content */}
-                {targetsLoading ? (
+                {targetsLoadingFromHook ? (
                     <div className="bg-[#0A0A0A] border border-white/10 rounded-xl p-12 text-center">
-                        <p className="text-gray-400 font-mono">Loading tracked users...</p>
+                        <p className="text-gray-400 font-mono">Loading sentiment data...</p>
                     </div>
                 ) : targets.length === 0 ? (
                     <div className="bg-[#0A0A0A] border border-white/10 rounded-xl p-12 text-center">
-                        <div className="text-6xl mb-4">🤖</div>
-                        <h2 className="text-2xl font-bold mb-2">No Users Tracked</h2>
+                        <div className="text-6xl mb-4">📊</div>
+                        <h2 className="text-2xl font-bold mb-2">No Copy Trade Targets Found</h2>
                         <p className="text-gray-400 font-mono text-sm mb-6">
-                            Add users on the Copy Trade page to analyze their sentiment
+                            Add users to copy trade targets first, then return here to analyze their sentiment.
                         </p>
+                        <Link
+                            href="/copy-trade"
+                            className="inline-block px-4 py-2 bg-electric-blue/20 text-electric-blue border border-electric-blue/50 rounded-lg font-mono text-xs hover:bg-electric-blue/30 transition-colors"
+                        >
+                            GO TO COPY TRADE →
+                        </Link>
                     </div>
                 ) : (
                     <div className="flex flex-col gap-6">
@@ -352,21 +353,29 @@ export default function SentimentAnalysisPage() {
                             const userInsights = insights[target.username];
                             const isAnalyzing = analyzingUsers.has(target.username);
                             const isExpanded = expandedUsers.has(target.username);
+                            // Use pfpUrl from insights if available, otherwise from target
+                            const displayPfpUrl = userInsights?.pfpUrl || target.pfpUrl;
+                            const displayLabel = userInsights?.label || target.label || target.username;
 
                             return (
                                 <div key={target.id} className="bg-[#0A0A0A] border border-white/10 rounded-xl p-6 relative overflow-hidden group hover:border-white/20 transition-all">
                                     {/* User Header */}
                                     <div className="flex items-center justify-between mb-6 relative z-10">
                                         <div className="flex items-center gap-4">
-                                            {target.pfpUrl ? (
-                                                <img src={target.pfpUrl} alt={target.label} className="w-14 h-14 rounded-full border-2 border-electric-blue/20" />
-                                            ) : (
-                                                <div className="w-14 h-14 rounded-full bg-electric-blue/10 border-2 border-electric-blue/20 flex items-center justify-center text-2xl">
-                                                    👤
-                                                </div>
-                                            )}
+                                            {displayPfpUrl ? (
+                                                <img src={displayPfpUrl} alt={displayLabel} className="w-14 h-14 rounded-full border-2 border-electric-blue/20 object-cover" onError={(e) => {
+                                                    // Fallback to placeholder if image fails to load
+                                                    const target = e.currentTarget as HTMLImageElement;
+                                                    target.style.display = 'none';
+                                                    const placeholder = target.nextElementSibling as HTMLElement;
+                                                    if (placeholder) placeholder.style.display = 'flex';
+                                                }} />
+                                            ) : null}
+                                            <div className={`w-14 h-14 rounded-full bg-electric-blue/10 border-2 border-electric-blue/20 flex items-center justify-center text-2xl ${displayPfpUrl ? 'hidden' : 'flex'}`}>
+                                                👤
+                                            </div>
                                             <div>
-                                                <h3 className="text-xl font-bold text-white tracking-tight">{target.label}</h3>
+                                                <h3 className="text-xl font-bold text-white tracking-tight">{displayLabel}</h3>
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <span className="text-xs font-mono text-gray-500 bg-white/5 px-2 py-0.5 rounded">
                                                         @{target.username}
@@ -400,6 +409,7 @@ export default function SentimentAnalysisPage() {
                                                     ? 'bg-gray-500/20 text-gray-400 cursor-not-allowed'
                                                     : 'bg-electric-blue/20 text-electric-blue border border-electric-blue/50 hover:bg-electric-blue/30'
                                                     }`}
+                                                title={!hasRequiredTokens ? 'Connect wallet and hold 50M FATHOM tokens + NFT to analyze' : ''}
                                             >
                                                 {isAnalyzing ? 'ANALYZING...' : !hasRequiredTokens ? 'LOCKED' : userInsights ? 'RE-ANALYZE' : 'ANALYZE'}
                                             </button>
@@ -527,8 +537,15 @@ export default function SentimentAnalysisPage() {
                                             )}
                                         </div>
                                     ) : (
-                                        <div className="text-center py-8 text-gray-500 text-sm">
-                                            <p>No sentiment data available. Click &quot;ANALYZE&quot; to fetch and analyze this user&apos;s casts.</p>
+                                        <div className="text-center py-8 text-gray-400 text-sm">
+                                            <p className="mb-2">No sentiment data available yet.</p>
+                                            {!evmConnected ? (
+                                                <p className="text-xs text-gray-500">Connect your wallet and hold required tokens/NFT to run analysis.</p>
+                                            ) : !hasRequiredTokens ? (
+                                                <p className="text-xs text-gray-500">You need 50M FATHOM tokens and a Fathom NFT to analyze sentiment.</p>
+                                            ) : (
+                                                <p className="text-xs text-gray-500">Click &quot;ANALYZE&quot; to fetch and analyze this user&apos;s casts.</p>
+                                            )}
                                         </div>
                                     )}
 

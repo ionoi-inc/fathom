@@ -1,0 +1,78 @@
+[
+  {
+    "id": "22c2acae-e5e7-49de-8538-a53a78d7d505",
+    "timestamp": 1768055281026,
+    "agent": "ABYSS",
+    "action": "BUY",
+    "entryPrice": 2.298e-7,
+    "amount": 196692776.3272411,
+    "usdValue": 45.2,
+    "reason": "Strong 20d momentum (+477.4%); Strong 60d momentum (+214.2%); Low volume; RSI in bullish zone (59.1); Price above 20-SMA (+162.9%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.6300000000000001,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 4.773923137121372,
+        "momentum_60d": 2.1421391294996317,
+        "momentum_acceleration_20d": -0.7915298207161747,
+        "momentum_252d": 27.910158127190886,
+        "volume_momentum_20d": -5.399486488027705,
+        "volume_momentum_60d": -1.0518016055537815,
+        "volume_price_trend": -0.2577673347376968,
+        "volatility_20d": 22.855620401343053,
+        "volatility_60d": 23.14290392928009,
+        "max_drawdown": 15.774541967693976,
+        "average_volume": 10072.056936382085,
+        "liquidity_score": 20.604323416182925,
+        "price_vs_sma20": 1.6291362878346316,
+        "price_vs_sma60": 6.141981284949938,
+        "rsi": 59.11910075551188
+      },
+      "score": 50.25919119116513
+    }
+  },
+  {
+    "id": "22c2acae-e5e7-49de-8538-a53a78d7d505",
+    "timestamp": 1768055281026,
+    "agent": "ABYSS",
+    "action": "BUY",
+    "entryPrice": 2.298e-7,
+    "amount": 196692776.3272411,
+    "usdValue": 45.2,
+    "reason": "Strong 20d momentum (+477.4%); Strong 60d momentum (+214.2%); Low volume; RSI in bullish zone (59.1); Price above 20-SMA (+162.9%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.6300000000000001,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 4.773923137121372,
+        "momentum_60d": 2.1421391294996317,
+        "momentum_acceleration_20d": -0.7915298207161747,
+        "momentum_252d": 27.910158127190886,
+        "volume_momentum_20d": -5.399486488027705,
+        "volume_momentum_60d": -1.0518016055537815,
+        "volume_price_trend": -0.2577673347376968,
+        "volatility_20d": 22.855620401343053,
+        "volatility_60d": 23.14290392928009,
+        "max_drawdown": 15.774541967693976,
+        "average_volume": 10072.056936382085,
+        "liquidity_score": 20.604323416182925,
+        "price_vs_sma20": 1.6291362878346316,
+        "price_vs_sma60": 6.141981284949938,
+        "rsi": 59.11910075551188
+      },
+      "score": 50.25919119116513
+    },
+    "outcome": {
+      "exitPrice": 1.79e-7,
+      "exitTimestamp": 1768321429684,
+      "exitReason": "ABYSS tight stop at -22.11%",
+      "pnl": -9.991993037423848,
+      "pnlPercent": -22.106179286335944,
+      "holdTimeHours": 73.93018277777777
+    }
+  }
+]

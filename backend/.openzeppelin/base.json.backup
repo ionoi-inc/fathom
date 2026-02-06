@@ -1,0 +1,912 @@
+{
+  "manifestVersion": "3.2",
+  "proxies": [
+    {
+      "address": "0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E",
+      "kind": "uups"
+    },
+    {
+      "address": "0x7de5DE890c0b9CD067aA91AD00cd14fabE84a131",
+      "txHash": "0xcc5d329cdb3b53fbe9e06db558cd9aea7830187c9565b097ea56ee3c17c295f7",
+      "kind": "uups"
+    },
+    {
+      "address": "0x43747872Cb0755c55Ab84f29D3c42a2d5a138c4f",
+      "txHash": "0x4f3d4f98a31f4f11d28006b63f438cac59b0faad93b426789e1172690614968f",
+      "kind": "uups"
+    },
+    {
+      "address": "0x0E7Bb36b5E846344451c74662480A5083625Ea18",
+      "txHash": "0xd01772a4546bb294be8425cd927cf5dfccf285fab71bf9cd828c23d413f8949e",
+      "kind": "uups"
+    },
+    {
+      "address": "0x826dC7e6Af5F99cA72fc50Ec3736CBC6039b015d",
+      "txHash": "0x36f1d2664a9d19d0427189c528c638903b8d88507d7886196b9a3b47cf51f609",
+      "kind": "uups"
+    },
+    {
+      "address": "0xd62C4C153bb26e1d32C6a3d14cacE61f522Db45D",
+      "txHash": "0x723cb2ea7be2f113598492be043813a7d8da55c2c317abc7b3d0df733ff7eda0",
+      "kind": "uups"
+    },
+    {
+      "address": "0x981B880fD9c4C5E40f0f30379945eEeEcF5901a4",
+      "txHash": "0x17f60fbd88d764f55d16d0a8a7b7e5e2d207309edf8116c81ba47ff9fa0c17f8",
+      "kind": "uups"
+    },
+    {
+      "address": "0x7bAc92B5D2B01AE81Fba8f914d464bB513AD7EaD",
+      "txHash": "0xf7deb5f73ed92e05b8e891499596438d31b4e8e4a472ae6e9fa152ebd90c73ab",
+      "kind": "uups"
+    },
+    {
+      "address": "0xca82F73dE2De751e01242Ebd113bE45aF6741378",
+      "txHash": "0xe939ec53774495bd4d30584c433d395df599a405e4a37ed20d3bc05884cc3213",
+      "kind": "uups"
+    }
+  ],
+  "impls": {
+    "e28abd3b81bb8fa17315156e511eb471cd63bdb7b07d06c9d395aa59e0726356": {
+      "address": "0x68C8cac7e81E4cE75a95C5b5A1E3C9b89E6Fd58b",
+      "txHash": "0xa0ba4d948bc8f9bc58580fb7b0ca9dde42de4059ee5d84d3bb374bbf66d0bc50",
+      "layout": {
+        "solcVersion": "0.8.22",
+        "storage": [
+          {
+            "label": "paymentToken",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(IERC20)1232",
+            "contract": "FathomNFT",
+            "src": "contracts\\FathomNFT.sol:12"
+          },
+          {
+            "label": "mintPrice",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "FathomNFT",
+            "src": "contracts\\FathomNFT.sol:13"
+          },
+          {
+            "label": "maxSupply",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_uint256",
+            "contract": "FathomNFT",
+            "src": "contracts\\FathomNFT.sol:14"
+          },
+          {
+            "label": "treasury",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_address",
+            "contract": "FathomNFT",
+            "src": "contracts\\FathomNFT.sol:15"
+          },
+          {
+            "label": "baseTokenURI",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_string_storage",
+            "contract": "FathomNFT",
+            "src": "contracts\\FathomNFT.sol:16"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_struct(InitializableStorage)73_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(OwnableStorage)13_storage": {
+            "label": "struct OwnableUpgradeable.OwnableStorage",
+            "members": [
+              {
+                "label": "_owner",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ReentrancyGuardStorage)226_storage": {
+            "label": "struct ReentrancyGuardUpgradeable.ReentrancyGuardStorage",
+            "members": [
+              {
+                "label": "_status",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_contract(IERC20)1232": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.ReentrancyGuard": [
+            {
+              "contract": "ReentrancyGuardUpgradeable",
+              "label": "_status",
+              "type": "t_uint256",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\ReentrancyGuardUpgradeable.sol:43",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Ownable": [
+            {
+              "contract": "OwnableUpgradeable",
+              "label": "_owner",
+              "type": "t_address",
+              "src": "@openzeppelin\\contracts-upgradeable\\access\\OwnableUpgradeable.sol:24",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      },
+      "allAddresses": [
+        "0x68C8cac7e81E4cE75a95C5b5A1E3C9b89E6Fd58b"
+      ]
+    },
+    "51654be649a05620c40cf919ecce073ca9f4f536c655d276350e873072c5cfc9": {
+      "address": "0x15698267EeFe844d3017679FaC6c9d7ffa381772",
+      "txHash": "0x4166ffd917281fc012e6708f94449f7cc902c8a094d210557be5848b301d7539",
+      "layout": {
+        "solcVersion": "0.8.22",
+        "storage": [
+          {
+            "label": "fathomToken",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(IERC20)1482",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:26"
+          },
+          {
+            "label": "claimAmount",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:29"
+          },
+          {
+            "label": "ethClaimAmount",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_uint256",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:32"
+          },
+          {
+            "label": "hasClaimed",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:35"
+          },
+          {
+            "label": "totalClaims",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_uint256",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:38"
+          },
+          {
+            "label": "totalDistributed",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_uint256",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:41"
+          },
+          {
+            "label": "totalEthDistributed",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_uint256",
+            "contract": "FathomFaucet",
+            "src": "contracts\\FathomFaucet.sol:44"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_struct(InitializableStorage)73_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(OwnableStorage)13_storage": {
+            "label": "struct OwnableUpgradeable.OwnableStorage",
+            "members": [
+              {
+                "label": "_owner",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(PausableStorage)224_storage": {
+            "label": "struct PausableUpgradeable.PausableStorage",
+            "members": [
+              {
+                "label": "_paused",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ReentrancyGuardStorage)288_storage": {
+            "label": "struct ReentrancyGuardUpgradeable.ReentrancyGuardStorage",
+            "members": [
+              {
+                "label": "_status",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_contract(IERC20)1482": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.ReentrancyGuard": [
+            {
+              "contract": "ReentrancyGuardUpgradeable",
+              "label": "_status",
+              "type": "t_uint256",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\ReentrancyGuardUpgradeable.sol:43",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Pausable": [
+            {
+              "contract": "PausableUpgradeable",
+              "label": "_paused",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\PausableUpgradeable.sol:21",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Ownable": [
+            {
+              "contract": "OwnableUpgradeable",
+              "label": "_owner",
+              "type": "t_address",
+              "src": "@openzeppelin\\contracts-upgradeable\\access\\OwnableUpgradeable.sol:24",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    },
+    "85fa509b612970195eaa19ff0509c111dfbb9540349c9c4441542fae1e407d0a": {
+      "address": "0x829C4615B426232346885D4d4E2E97D13c15586d",
+      "txHash": "0x2b46321233a34a9333d8f5685042a901a4798d6e855647265566214c72e83faa",
+      "layout": {
+        "solcVersion": "0.8.22",
+        "storage": [
+          {
+            "label": "baseTokenURI",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_string_storage",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:36"
+          },
+          {
+            "label": "signerAddress",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_address",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:39"
+          },
+          {
+            "label": "lastShareEpoch",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:42"
+          },
+          {
+            "label": "currentStreak",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_mapping(t_address,t_uint32)",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:45"
+          },
+          {
+            "label": "totalSharesCompleted",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_mapping(t_address,t_uint32)",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:48"
+          },
+          {
+            "label": "hasClaimed",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_mapping(t_address,t_mapping(t_enum(AchievementType)7170,t_bool))",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:52"
+          },
+          {
+            "label": "dayShared",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_mapping(t_address,t_mapping(t_uint8,t_bool))",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:56"
+          },
+          {
+            "label": "nonces",
+            "offset": 0,
+            "slot": "7",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "FathomAchievementNFT",
+            "src": "contracts\\FathomAchievementNFT.sol:59"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_struct(InitializableStorage)73_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(OwnableStorage)13_storage": {
+            "label": "struct OwnableUpgradeable.OwnableStorage",
+            "members": [
+              {
+                "label": "_owner",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(PausableStorage)224_storage": {
+            "label": "struct PausableUpgradeable.PausableStorage",
+            "members": [
+              {
+                "label": "_paused",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ReentrancyGuardStorage)288_storage": {
+            "label": "struct ReentrancyGuardUpgradeable.ReentrancyGuardStorage",
+            "members": [
+              {
+                "label": "_status",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_enum(AchievementType)7170": {
+            "label": "enum FathomAchievementNFT.AchievementType",
+            "members": [
+              "SOCIAL_PIONEER",
+              "BETA_TESTER"
+            ],
+            "numberOfBytes": "1"
+          },
+          "t_mapping(t_address,t_mapping(t_enum(AchievementType)7170,t_bool))": {
+            "label": "mapping(address => mapping(enum FathomAchievementNFT.AchievementType => bool))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_mapping(t_uint8,t_bool))": {
+            "label": "mapping(address => mapping(uint8 => bool))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint32)": {
+            "label": "mapping(address => uint32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_enum(AchievementType)7170,t_bool)": {
+            "label": "mapping(enum FathomAchievementNFT.AchievementType => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint8,t_bool)": {
+            "label": "mapping(uint8 => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.Pausable": [
+            {
+              "contract": "PausableUpgradeable",
+              "label": "_paused",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\PausableUpgradeable.sol:21",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.ReentrancyGuard": [
+            {
+              "contract": "ReentrancyGuardUpgradeable",
+              "label": "_status",
+              "type": "t_uint256",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\ReentrancyGuardUpgradeable.sol:43",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Ownable": [
+            {
+              "contract": "OwnableUpgradeable",
+              "label": "_owner",
+              "type": "t_address",
+              "src": "@openzeppelin\\contracts-upgradeable\\access\\OwnableUpgradeable.sol:24",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    },
+    "f7f49f6b418fe327047f2433636d6d550699ba2b30192461d92d890dd1d46fac": {
+      "address": "0x59AD2deDd8E47617321D58dC02e200cAB44cCA27",
+      "txHash": "0xab1ad29c107b74398e79f9ba9eb12d8e321b47ef64608d0841b0b313c59a5d38",
+      "layout": {
+        "solcVersion": "0.8.22",
+        "storage": [
+          {
+            "label": "fathomToken",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_contract(IERC20)1232",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:19"
+          },
+          {
+            "label": "wethToken",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_contract(IERC20)1232",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:20"
+          },
+          {
+            "label": "treasury",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:21"
+          },
+          {
+            "label": "stakerFeePercent",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:39"
+          },
+          {
+            "label": "treasuryFeePercent",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:40"
+          },
+          {
+            "label": "burnFeePercent",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:41"
+          },
+          {
+            "label": "totalWeightedStake",
+            "offset": 0,
+            "slot": "6",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:44"
+          },
+          {
+            "label": "unclaimedFees",
+            "offset": 0,
+            "slot": "7",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:47"
+          },
+          {
+            "label": "feePerWeightedStake",
+            "offset": 0,
+            "slot": "8",
+            "type": "t_uint256",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:50"
+          },
+          {
+            "label": "userStakes",
+            "offset": 0,
+            "slot": "9",
+            "type": "t_mapping(t_address,t_array(t_struct(Stake)1720_storage)dyn_storage)",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:62"
+          },
+          {
+            "label": "totalStaked",
+            "offset": 0,
+            "slot": "10",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:65"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "11",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "FathomStaking",
+            "src": "contracts\\FathomStaking.sol:497"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_struct(InitializableStorage)73_storage": {
+            "label": "struct Initializable.InitializableStorage",
+            "members": [
+              {
+                "label": "_initialized",
+                "type": "t_uint64",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "_initializing",
+                "type": "t_bool",
+                "offset": 8,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(OwnableStorage)13_storage": {
+            "label": "struct OwnableUpgradeable.OwnableStorage",
+            "members": [
+              {
+                "label": "_owner",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_struct(ReentrancyGuardStorage)226_storage": {
+            "label": "struct ReentrancyGuardUpgradeable.ReentrancyGuardStorage",
+            "members": [
+              {
+                "label": "_status",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              }
+            ],
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint64": {
+            "label": "uint64",
+            "numberOfBytes": "8"
+          },
+          "t_array(t_struct(Stake)1720_storage)dyn_storage": {
+            "label": "struct FathomStaking.Stake[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_contract(IERC20)1232": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_array(t_struct(Stake)1720_storage)dyn_storage)": {
+            "label": "mapping(address => struct FathomStaking.Stake[])",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Stake)1720_storage": {
+            "label": "struct FathomStaking.Stake",
+            "members": [
+              {
+                "label": "amount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "lockPeriod",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "unlockTime",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "multiplier",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "weightedAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "feeDebt",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "5"
+              }
+            ],
+            "numberOfBytes": "192"
+          }
+        },
+        "namespaces": {
+          "erc7201:openzeppelin.storage.ReentrancyGuard": [
+            {
+              "contract": "ReentrancyGuardUpgradeable",
+              "label": "_status",
+              "type": "t_uint256",
+              "src": "@openzeppelin\\contracts-upgradeable\\utils\\ReentrancyGuardUpgradeable.sol:43",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Ownable": [
+            {
+              "contract": "OwnableUpgradeable",
+              "label": "_owner",
+              "type": "t_address",
+              "src": "@openzeppelin\\contracts-upgradeable\\access\\OwnableUpgradeable.sol:24",
+              "offset": 0,
+              "slot": "0"
+            }
+          ],
+          "erc7201:openzeppelin.storage.Initializable": [
+            {
+              "contract": "Initializable",
+              "label": "_initialized",
+              "type": "t_uint64",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:69",
+              "offset": 0,
+              "slot": "0"
+            },
+            {
+              "contract": "Initializable",
+              "label": "_initializing",
+              "type": "t_bool",
+              "src": "@openzeppelin\\contracts-upgradeable\\proxy\\utils\\Initializable.sol:73",
+              "offset": 8,
+              "slot": "0"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

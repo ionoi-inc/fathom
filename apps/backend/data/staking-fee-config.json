@@ -1,0 +1,7 @@
+{
+  "lpFeePercent": 50,
+  "agentTradingPercent": 30,
+  "predictionMarketPercent": 100,
+  "minDistributionAmount": "1",
+  "checkIntervalSeconds": 3600
+}

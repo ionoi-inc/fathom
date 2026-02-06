@@ -13,7 +13,7 @@ The autonomous AI system that makes trading decisions and executes trades withou
 The agent's ability to analyze markets and execute trades independently, 24/7, without human intervention.
 
 ### Buyback
-The process of using agent profits to purchase tokens from the open market, typically executed via Jupiter DEX swaps.
+The process of using agent profits to purchase tokens from the open market. On Base (primary), executed via Uniswap V3 or PancakeSwap. On Solana (secondary), executed via Jupiter DEX swaps.
 
 ### Burn
 The permanent removal of tokens from circulation by sending them to a burn address (typically the system program or a dedicated burn wallet).
@@ -24,10 +24,13 @@ The combined mechanism where agent profits are used to buy tokens, which are the
 ## Token Terms
 
 ### Token Mint
-The unique address that identifies a token on Solana. Also called the mint address.
+On Base (primary): The contract address that identifies an ERC-20 token. On Solana (secondary): The unique address that identifies an SPL token, also called the mint address.
+
+### ERC-20 Token
+The standard token format on Base and Ethereum networks, used for the FATHOM token and other tokens.
 
 ### SPL Token
-Solana Program Library token - the standard for tokens on Solana, similar to ERC-20 on Ethereum.
+Solana Program Library token - the standard for tokens on Solana (secondary chain), similar to ERC-20 on Ethereum/Base.
 
 ### Supply Reduction
 The decrease in total token supply due to burns, measured as a percentage of initial supply.
@@ -61,19 +64,22 @@ The difference between expected and actual execution price, typically measured i
 ## Technical Terms
 
 ### RPC (Remote Procedure Call)
-The connection to a Solana node for reading blockchain data and submitting transactions. Helius is the RPC provider used.
+The connection to a blockchain node for reading blockchain data and submitting transactions. On Base (primary), we use Base RPC endpoints. On Solana (secondary), we use Helius as the RPC provider.
 
 ### Jupiter API
-Solana's DEX aggregator API used for token swaps, providing best execution across multiple DEXs.
+Solana's DEX aggregator API used for token swaps on Solana (secondary chain), providing best execution across multiple DEXs.
+
+### Wei
+The smallest unit of ETH (1 ETH = 1,000,000,000,000,000,000 wei), used on Base and Ethereum networks.
 
 ### Lamports
-The smallest unit of SOL (1 SOL = 1,000,000,000 lamports), similar to wei on Ethereum.
+The smallest unit of SOL (1 SOL = 1,000,000,000 lamports), used on Solana (secondary chain), similar to wei on Ethereum/Base.
 
 ### Transaction Signature
 A unique identifier for a blockchain transaction, used to verify and track transactions.
 
 ### Burn Address
-A wallet address (typically the system program) where tokens are sent to be permanently removed from circulation.
+A wallet address where tokens are sent to be permanently removed from circulation. On Base (primary), typically a zero address or dedicated burn contract. On Solana (secondary), typically the system program.
 
 ## Babylon.market Terms
 
@@ -87,7 +93,7 @@ The process by which a prediction market is closed and outcomes are determined, 
 The result of a prediction market (typically YES or NO), representing whether the predicted event occurred.
 
 ### Stake
-The amount of capital (typically SOL) committed to a prediction in a prediction market.
+The amount of capital committed to a prediction in a prediction market. On Base (primary), typically FATHOM tokens. On Solana (secondary), typically SOL.
 
 ### Payout
 The reward received for a correct prediction, typically proportional to the stake and market odds.
@@ -101,7 +107,7 @@ The distribution of agent profits to token holders, typically proportional to st
 Rewards distributed to token holders based on agent performance metrics, such as win rate or total profits.
 
 ### Treasury
-The agent's reserve of tokens and SOL used for operations, trading, and buybacks.
+The agent's reserve of tokens and native assets used for operations, trading, and buybacks. On Base (primary), holds FATHOM tokens and ETH. On Solana (secondary), holds SOL and SPL tokens.
 
 ### Allocation
 The portion of treasury funds allocated for specific purposes (e.g., trading, buybacks, reserves).
@@ -146,7 +152,7 @@ Application Programming Interface
 Annual Percentage Yield (staking returns)
 
 ### DEX
-Decentralized Exchange
+Decentralized Exchange. On Base (primary), we primarily use Uniswap V3 and PancakeSwap. On Solana (secondary), we use Jupiter as a DEX aggregator.
 
 ### KYC
 Know Your Customer (compliance)
@@ -154,11 +160,14 @@ Know Your Customer (compliance)
 ### RPC
 Remote Procedure Call
 
+### ETH
+Ethereum's native token, used on Base network (primary chain).
+
 ### SPL
-Solana Program Library
+Solana Program Library (secondary chain)
 
 ### SOL
-Solana's native token
+Solana's native token (secondary chain)
 
 ### USDC
 USD Coin (stablecoin)
@@ -182,14 +191,26 @@ HTTP Secure (encrypted)
 
 ## Platform-Specific Terms
 
+### Base
+The primary blockchain network where FATHOM token, staking, prediction markets, and most operations occur. An Ethereum L2 network.
+
+### Uniswap V3
+Primary DEX on Base network for token swaps and liquidity operations.
+
+### PancakeSwap
+Alternative DEX on Base network used for token swaps.
+
+### Solana
+Secondary blockchain network used for copy trading operations and agent activities.
+
 ### Helius
-The Solana RPC provider used for blockchain data access.
+The Solana RPC provider used for blockchain data access on Solana (secondary chain).
 
 ### Jupiter
-Solana's DEX aggregator used for token swaps.
+Solana's DEX aggregator used for token swaps on Solana (secondary chain).
 
 ### Babylon.market
-The prediction market platform where the agent competes.
+The prediction market platform where the agent competes, operating on Base network.
 
 ### Discord
 The community platform used for signals, discussions, and engagement.

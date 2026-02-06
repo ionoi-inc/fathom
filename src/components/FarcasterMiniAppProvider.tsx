@@ -86,22 +86,31 @@ export function FarcasterMiniAppProvider({
       console.log('[FarcasterMiniAppProvider] Starting initialization');
 
       // Dynamically import SDK to avoid bundling it in main chunk
-      const { sdk } = await import('@farcaster/miniapp-sdk');
+      let sdk;
+      try {
+        const sdkModule = await import('@farcaster/miniapp-sdk');
+        sdk = sdkModule.sdk;
+      } catch (importErr) {
+        console.error('[FarcasterMiniAppProvider] Failed to import SDK:', importErr);
+        setIsLoading(false);
+        return;
+      }
 
-      // ALWAYS call ready() to hide splash screen, even if no context
-      // This is critical for the page to render
+      // ALWAYS call ready() IMMEDIATELY to hide splash screen
+      // This is critical for the page to render - do NOT delay this call
       if (!hasCalledReady.current) {
         hasCalledReady.current = true;
-        setTimeout(async () => {
-          try {
-            console.log('[FarcasterMiniAppProvider] Calling sdk.actions.ready()...');
-            await sdk.actions.ready();
-            console.log('[FarcasterMiniAppProvider] sdk.actions.ready() completed');
-          } catch (err) {
-            console.error('[FarcasterMiniAppProvider] Failed to call sdk.actions.ready():', err);
-            // Don't set error here - ready() can fail in standalone mode, that's OK
-          }
-        }, 100);
+        try {
+          console.log('[FarcasterMiniAppProvider] Calling sdk.actions.ready() immediately...');
+          // Call ready() immediately, not in setTimeout - the SDK expects it ASAP
+          await sdk.actions.ready();
+          console.log('[FarcasterMiniAppProvider] sdk.actions.ready() completed');
+        } catch (err) {
+          console.error('[FarcasterMiniAppProvider] Failed to call sdk.actions.ready():', err);
+          // Don't set error here - ready() can fail in standalone mode, that's OK
+          // But still set loading to false so page can render
+          setIsLoading(false);
+        }
       }
 
       try {

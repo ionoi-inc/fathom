@@ -1,0 +1,15 @@
+{
+  "network": "baseSepolia",
+  "chainId": "84532",
+  "proxyAddress": "0x15698267EeFe844d3017679FaC6c9d7ffa381772",
+  "implementationAddress": "0xBf19f4182b306D36ea1E17Fcf3d11c1B6826Ba20",
+  "deployer": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+  "timestamp": "2026-01-05T15:44:26.721Z",
+  "config": {
+    "paymentToken": "0x945320509683cfc75190684a8d258e8711353b07",
+    "mintPrice": "1000000000000000000000000",
+    "maxSupply": "1000",
+    "treasury": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+    "baseURI": "ipfs://PLACEHOLDER_UPDATE_AFTER_METADATA_UPLOAD/"
+  }
+}

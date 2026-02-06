@@ -137,6 +137,7 @@
         "retake_stream": "RETAKE_STREAM",
         "docs": "DOCS",
         "terms": "CONDITIONS",
+        "privacy": "CONFIDENTIALITÉ",
         "contract_address": "Adresse du Contrat (Base)"
     },
     "Mint": {

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "73e85a61-95a7-40de-ad40-fcaf24cc0a31",
+    "timestamp": 1768329545553,
+    "agent": "ABYSS",
+    "action": "BUY",
+    "entryPrice": 2.266e-7,
+    "amount": 312444836.71668136,
+    "usdValue": 70.8,
+    "reason": "Strong 20d momentum (+703.0%); Strong 60d momentum (+469.6%); Momentum accelerating; Volume surge (644% of avg); RSI overbought (72.2); Price above 20-SMA (+470.1%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.6800000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 7.030348854252932,
+        "momentum_60d": 4.695899259742897,
+        "momentum_acceleration_20d": 6.147456022568298,
+        "momentum_252d": -5.027515896519752,
+        "volume_momentum_20d": 6.443187221420943,
+        "volume_momentum_60d": 2.288631559780141,
+        "volume_price_trend": 0.4529785389985386,
+        "volatility_20d": 19.545868625304195,
+        "volatility_60d": 22.529578198476905,
+        "max_drawdown": 17.774823983912086,
+        "average_volume": 10196.250889546693,
+        "liquidity_score": 20.611775053372803,
+        "price_vs_sma20": 4.7009217781450285,
+        "price_vs_sma60": 4.854523996335658,
+        "rsi": 72.20148039387371
+      },
+      "score": 49.880996142341445
+    },
+    "outcome": {
+      "exitPrice": 2.272e-7,
+      "exitTimestamp": 1768739895095,
+      "exitReason": "Time-based exit (114.0h / 24h max)",
+      "pnl": 0.18746690203000635,
+      "pnlPercent": 0.2647837599293875,
+      "holdTimeHours": 113.9859838888889
+    }
+  },
+  {
+    "id": "175f1162-d23a-49b5-88ea-7c537a491e3b",
+    "timestamp": 1768331196182,
+    "agent": "ABYSS",
+    "action": "BUY",
+    "entryPrice": 2.208e-7,
+    "amount": 420153985.5072464,
+    "usdValue": 92.77,
+    "reason": "Strong 20d momentum (+160.6%); Strong 60d momentum (+694.5%); Momentum accelerating; Volume surge (666% of avg); RSI in bullish zone (62.0); Price above 20-SMA (+241.7%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 1.6058882811707198,
+        "momentum_60d": 6.945104412428904,
+        "momentum_acceleration_20d": 2.886740526885645,
+        "momentum_252d": 32.11889706975421,
+        "volume_momentum_20d": 6.66466267291097,
+        "volume_momentum_60d": 4.746374115794394,
+        "volume_price_trend": 0.10702703684383653,
+        "volatility_20d": 19.52544313157525,
+        "volatility_60d": 20.607074164541032,
+        "max_drawdown": 9.427416207155563,
+        "average_volume": 10014.896445793647,
+        "liquidity_score": 20.60089378674762,
+        "price_vs_sma20": 2.4171637716059013,
+        "price_vs_sma60": 3.6182768054945136,
+        "rsi": 62.00014099838918
+      },
+      "score": 50.196241603896276
+    },
+    "outcome": {
+      "exitPrice": 2.272e-7,
+      "exitTimestamp": 1768739895100,
+      "exitReason": "Time-based exit (113.5h / 24h max)",
+      "pnl": 2.6889855072463784,
+      "pnlPercent": 2.8985507246376834,
+      "holdTimeHours": 113.52747722222222
+    }
+  },
+  {
+    "id": "b64734d0-a8c5-4d58-9c4e-b23968b7c774",
+    "timestamp": 1768331196184,
+    "agent": "FATHOM",
+    "action": "BUY",
+    "entryPrice": 2.208e-7,
+    "amount": 452898550.7246377,
+    "usdValue": 100,
+    "reason": "Strong 20d momentum (+160.6%); Strong 60d momentum (+694.5%); Momentum accelerating; Volume surge (666% of avg); RSI in bullish zone (62.0); Price above 20-SMA (+241.7%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 1.6058882811707198,
+        "momentum_60d": 6.945104412428904,
+        "momentum_acceleration_20d": 2.886740526885645,
+        "momentum_252d": 32.11889706975421,
+        "volume_momentum_20d": 6.66466267291097,
+        "volume_momentum_60d": 4.746374115794394,
+        "volume_price_trend": 0.10702703684383653,
+        "volatility_20d": 19.52544313157525,
+        "volatility_60d": 20.607074164541032,
+        "max_drawdown": 9.427416207155563,
+        "average_volume": 10014.896445793647,
+        "liquidity_score": 20.60089378674762,
+        "price_vs_sma20": 2.4171637716059013,
+        "price_vs_sma60": 3.6182768054945136,
+        "rsi": 62.00014099838918
+      },
+      "score": 50.196241603896276
+    },
+    "outcome": {
+      "exitPrice": 2.272e-7,
+      "exitTimestamp": 1768741127213,
+      "exitReason": "Momentum reversal detected",
+      "pnl": 2.8985507246376834,
+      "pnlPercent": 2.8985507246376834,
+      "holdTimeHours": 113.86973027777778
+    }
+  }
+]

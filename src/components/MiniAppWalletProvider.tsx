@@ -2,25 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-// EVM Imports (RainbowKit + Wagmi)
-import {
-    RainbowKitProvider,
-    darkTheme,
-} from '@rainbow-me/rainbowkit';
-import '@rainbow-me/rainbowkit/styles.css';
+// EVM Imports (Wagmi only - NO RainbowKit for miniapp)
 import {
     QueryClient,
     QueryClientProvider,
 } from "@tanstack/react-query";
-import { WagmiProvider, createConfig, http } from 'wagmi';
+import { WagmiProvider, createConfig } from 'wagmi';
 import { base } from 'wagmi/chains';
-
-// Solana Imports
-import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
-import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
-import '@solana/wallet-adapter-react-ui/styles.css';
-import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
-import { clusterApiUrl } from '@solana/web3.js';
+import { http } from 'viem';
+import AutoSwitchChain from './AutoSwitchChain';
 
 /**
  * Wallet provider specifically for Farcaster miniapp.
@@ -36,8 +26,10 @@ export default function MiniAppWalletProvider({
     const [farcasterConnector, setFarcasterConnector] = useState<(() => unknown) | null>(null);
 
     // Dynamically import Farcaster connector to avoid bundling SDK in main chunk
+    // Per Farcaster docs: https://miniapps.farcaster.xyz/docs/guides/wallets
     useEffect(() => {
         import('@farcaster/miniapp-wagmi-connector').then((module) => {
+            // farcasterMiniApp is a function that returns the connector
             setFarcasterConnector(() => module.farcasterMiniApp);
         });
     }, []);
@@ -45,9 +37,11 @@ export default function MiniAppWalletProvider({
     // Wagmi config with Farcaster connector for miniapp
     // Per official docs: https://miniapps.farcaster.xyz/docs/guides/wallets
     // The Farcaster connector automatically uses SDK's provider for RPC calls
-    // We provide http() transport as per docs - the connector handles the actual RPC
+    // We still provide http() transport as required by wagmi config, but when the connector is active,
+    // all RPC calls go through the SDK's provider, preventing CSP violations
     const wagmiConfig = useMemo(() => {
         if (!farcasterConnector) {
+            // Before connector loads, use minimal config
             return createConfig({
                 chains: [base],
                 connectors: [],
@@ -61,8 +55,9 @@ export default function MiniAppWalletProvider({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const connector = farcasterConnector() as any; // Farcaster connector type from @farcaster/miniapp-wagmi-connector
 
-        // Per Farcaster docs: include http() transport
-        // The connector will use SDK's provider when active, avoiding CSP violations
+        // CRITICAL: The Farcaster connector handles ALL RPC via SDK automatically
+        // When connector is active, it intercepts RPC calls and routes through SDK provider
+        // The http() transport is only a fallback that won't be used when connector is connected
         return createConfig({
             chains: [base],
             transports: {
@@ -73,40 +68,14 @@ export default function MiniAppWalletProvider({
         });
     }, [farcasterConnector]);
 
-    // Solana Wallets
-    const wallets = useMemo(
-        () => [
-            new PhantomWalletAdapter(),
-            new SolflareWalletAdapter(),
-        ],
-        []
-    );
-
-    const endpoint = useMemo(() => clusterApiUrl('mainnet-beta'), []);
-
     const [queryClient] = useState(() => new QueryClient());
 
     return (
-        <ConnectionProvider endpoint={endpoint}>
-            <WalletProvider wallets={wallets} autoConnect>
-                <WalletModalProvider>
-                    <WagmiProvider config={wagmiConfig}>
-                        <QueryClientProvider client={queryClient}>
-                            <RainbowKitProvider
-                                theme={darkTheme({
-                                    accentColor: '#00D9FF',
-                                    accentColorForeground: 'black',
-                                    borderRadius: 'small',
-                                    fontStack: 'system',
-                                    overlayBlur: 'small',
-                                })}
-                            >
-                                {children}
-                            </RainbowKitProvider>
-                        </QueryClientProvider>
-                    </WagmiProvider>
-                </WalletModalProvider>
-            </WalletProvider>
-        </ConnectionProvider>
+        <WagmiProvider config={wagmiConfig}>
+            <QueryClientProvider client={queryClient}>
+                <AutoSwitchChain />
+                {children}
+            </QueryClientProvider>
+        </WagmiProvider>
     );
 }

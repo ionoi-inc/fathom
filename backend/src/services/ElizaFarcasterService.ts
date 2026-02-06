@@ -1,5 +1,5 @@
-import { AgentRuntime, ModelProviderName, CacheManager, MemoryCacheAdapter } from '@ai16z/eliza';
-import { SupabaseDatabaseAdapter } from '@ai16z/adapter-supabase';
+import { AgentRuntime } from '@elizaos/core';
+import createDatabaseAdapter from '@elizaos/plugin-sql';
 import { FarcasterAgentClient } from '@ai16z/client-farcaster';
 import { NeynarAPIClient, Configuration } from '@neynar/nodejs-sdk';
 import { generateSignalAction } from '../actions/generateSignal';
@@ -7,7 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 
-dotenv.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 /**
  * ElizaOS-powered Farcaster Service
@@ -47,7 +48,8 @@ export class ElizaFarcasterService {
         const character = JSON.parse(fs.readFileSync(characterPath, 'utf-8'));
         console.log(`[ElizaFarcaster] Loaded character: ${character.name}`);
 
-        // Initialize Supabase adapter
+        // Initialize database adapter using plugin-sql (Supabase is Postgres-compatible)
+        // v1.7.2 uses createDatabaseAdapter with postgresUrl
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
         const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
@@ -55,7 +57,14 @@ export class ElizaFarcasterService {
             throw new Error('Supabase credentials not found');
         }
 
-        const databaseAdapter = new SupabaseDatabaseAdapter(supabaseUrl, supabaseKey);
+        // Construct Postgres connection string for Supabase
+        const postgresUrl = `postgresql://postgres.${supabaseUrl.split('//')[1].split('.')[0]}:${supabaseKey}@${supabaseUrl.split('//')[1]}/postgres`;
+
+        // Create database adapter
+        const dbAdapter = createDatabaseAdapter(
+            { postgresUrl },
+            character.id || 'farcaster-agent'
+        );
 
         // Initialize Neynar client
         const neynarApiKey = process.env.NEYNAR_API_KEY;
@@ -68,28 +77,24 @@ export class ElizaFarcasterService {
             throw new Error('NEYNAR_SIGNER_UUID not found - required for posting');
         }
 
-        // Create cache manager
-        const cacheManager = new CacheManager(new MemoryCacheAdapter());
-
         // Create AgentRuntime with custom actions
+        // v1.7.2 API: adapter instead of databaseAdapter, no deprecated options
         this.runtime = new AgentRuntime({
-            databaseAdapter,
-            token: process.env.OPENAI_API_KEY || '',
-            serverUrl: 'http://localhost:5101',
-            character,
-            modelProvider: ModelProviderName.OPENAI,
-            cacheManager,
-            actions: [generateSignalAction] // Include our custom signal generation action
+            adapter: dbAdapter,
+            character
         });
+
+        // Register actions after construction (v1.7.2 pattern)
+        this.runtime.registerAction(generateSignalAction);
 
         console.log(`[ElizaFarcaster] Runtime created for agent: ${this.runtime.agentId}`);
 
         // Create Farcaster client (will use manually for posting)
         // Note: FarcasterAgentClient handles its own client initialization
-
         // Note: FarcasterAgentClient will be initialized but we'll use manual control
         // for initial testing rather than autonomous mode
-        this.client = new FarcasterAgentClient(this.runtime);
+        // Type cast needed as AgentRuntime implements IAgentRuntime in v1.7.2
+        this.client = new FarcasterAgentClient(this.runtime as any);
 
         console.log(`[ElizaFarcaster] ✅ ${character.name} initialized successfully`);
     }
@@ -249,11 +254,12 @@ export class ElizaFarcasterService {
 
         try {
             // Fetch recent memories from database
+            // v1.7.2: getMemories requires tableName parameter
             // Generate a stable UUID for farcaster-timeline room
-            // Using a deterministic UUID based on the string 'farcaster-timeline'
             const farcasterRoomId = '00000000-0000-0000-0000-000000000001' as `${string}-${string}-${string}-${string}-${string}`;
-            const memories = await this.runtime.messageManager.getMemories({
-                roomId: farcasterRoomId, // Farcaster timeline as "room" (deterministic UUID)
+            const memories = await this.runtime.getMemories({
+                tableName: 'messages',
+                roomId: farcasterRoomId,
                 count: limit
             });
 

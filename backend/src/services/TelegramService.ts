@@ -1,26 +1,38 @@
 import TelegramBot from 'node-telegram-bot-api';
-import { PersonalityService } from './PersonalityService';
+import { elizaChatService } from './ElizaChatService';
+import { TelegramIntelligenceCollector } from './TelegramIntelligenceCollector';
+import { getParimutuelService, ParimutuelService } from './ParimutuelService';
+import { getTelegramWalletService } from './TelegramWalletService';
+import { getMarketSentimentOracle } from './MarketSentimentOracle';
+import { getOracleNotekeeper } from './OracleNotekeeper';
+import { ethers } from 'ethers';
 
 export interface TelegramConfig {
     token: string;
     autoRespond: boolean;
     conciergeMode: boolean; // Respond to messages occasionally
-    persona?: 'ARCHITECT' | 'HUNTER';
+    persona?: 'FATHOM' | 'ABYSS';
     chatIds?: number[]; // Optional: limit to specific chat IDs
+    intelligenceCollector?: TelegramIntelligenceCollector; // Optional: for meta-prediction
 }
 
 export class TelegramService {
     private bot: TelegramBot | null = null;
     private config: TelegramConfig | null = null;
-    private personalityService: PersonalityService;
     private isConnected: boolean = false;
     private reconnectAttempts: number = 0;
     private maxReconnectAttempts: number = 5;
+    private isReconnecting: boolean = false; // Prevent multiple simultaneous reconnection attempts
     private messageCache: Map<number, number[]> = new Map(); // For spam detection
+    private spamWarningCooldown: Map<number, number> = new Map(); // Track last spam warning per user
+    private spamWarnedUsers: Set<number> = new Set(); // Users who have been warned (snarky message sent)
     private readonly SPAM_THRESHOLD = 5; // messages per 10 seconds
+    private readonly SPAM_WARNING_COOLDOWN = 60000; // 60 seconds between warnings (longer since we're being snarky)
+    private lastMessageReceived: number = 0;
+    private botStartTime: number = 0; // Track when bot started to ignore historical messages
 
     constructor() {
-        this.personalityService = new PersonalityService();
+        // ElizaOS chat service is a singleton, no initialization needed
     }
 
     /**
@@ -28,6 +40,10 @@ export class TelegramService {
      */
     async connect(config: TelegramConfig): Promise<void> {
         this.config = config;
+        this.lastMessageReceived = 0;
+        // Set bot start time to NOW - ignore all messages before this
+        // Telegram message timestamps are in Unix seconds, so we convert to seconds
+        this.botStartTime = Math.floor(Date.now() / 1000);
 
         if (this.bot) {
             await this.disconnect();
@@ -38,10 +54,12 @@ export class TelegramService {
             this.setupEventHandlers();
             this.isConnected = true;
             this.reconnectAttempts = 0;
-            console.log('[TelegramService] Bot connected successfully');
+            this.isReconnecting = false;
+            console.log(`[TelegramService] Bot connected successfully - ignoring messages before ${new Date(this.botStartTime * 1000).toISOString()}`);
         } catch (error: any) {
             console.error('[TelegramService] Failed to connect:', error.message);
             this.isConnected = false;
+            this.isReconnecting = false;
             throw error;
         }
     }
@@ -53,7 +71,23 @@ export class TelegramService {
         if (!this.bot) return;
 
         this.bot.on('polling_error', (error: Error) => {
-            console.error('[TelegramService] Polling error:', error);
+            const errorMessage = error.message || String(error);
+            console.error('[TelegramService] Polling error:', errorMessage);
+
+            // Don't reconnect on conflict errors (another instance is running)
+            if (errorMessage.includes('Conflict') || errorMessage.includes('terminated by other getUpdates')) {
+                console.warn('[TelegramService] Another bot instance detected. Stopping polling to avoid conflicts.');
+                this.isConnected = false;
+                // Don't attempt reconnect - let the other instance handle it
+                return;
+            }
+
+            // Don't reconnect if already reconnecting
+            if (this.isReconnecting) {
+                console.warn('[TelegramService] Reconnection already in progress, skipping...');
+                return;
+            }
+
             this.isConnected = false;
             this.attemptReconnect();
         });
@@ -85,6 +119,16 @@ export class TelegramService {
         // Ignore bot messages (unless it's a reply to our bot)
         if (msg.from?.is_bot && !msg.reply_to_message) return;
 
+        // CRITICAL: Ignore historical messages from before bot started
+        // Telegram message.date is Unix timestamp in seconds
+        // Only process messages that arrived AFTER the bot started
+        if (msg.date && msg.date < this.botStartTime) {
+            // Silently ignore - this is a historical message from before bot was online
+            return;
+        }
+
+        this.lastMessageReceived = Date.now();
+
         // Check if bot is still connected
         if (!this.isConnected) {
             console.warn('[TelegramService] Bot not connected, ignoring message');
@@ -92,6 +136,16 @@ export class TelegramService {
         }
 
         try {
+            // Process message through intelligence collector if available
+            if (this.config?.intelligenceCollector) {
+                try {
+                    await this.config.intelligenceCollector.processMessage(msg);
+                } catch (error: any) {
+                    // Don't fail message handling if intelligence collection fails
+                    console.warn('[TelegramService] Intelligence collection failed:', error.message);
+                }
+            }
+
             // Spam detection
             if (await this.detectSpam(msg)) {
                 await this.handleSpam(msg);
@@ -108,27 +162,38 @@ export class TelegramService {
             const botUsername = botInfo?.username || '';
             const botId = botInfo?.id;
 
+            // Debug logging for group messages
+            const isGroupChat = msg.chat.type === 'group' || msg.chat.type === 'supergroup';
+            if (isGroupChat) {
+                console.log(`[TelegramService] Group message: "${msg.text?.substring(0, 50)}" | Bot: @${botUsername} | Chat: ${msg.chat.title}`);
+            }
+
             // Check if message is a reply to our bot's message
             const isReplyToBot = msg.reply_to_message?.from?.is_bot === true &&
-                                 (msg.reply_to_message?.from?.id === botId ||
-                                  msg.reply_to_message?.from?.username === botUsername);
+                (msg.reply_to_message?.from?.id === botId ||
+                    msg.reply_to_message?.from?.username?.toLowerCase() === botUsername.toLowerCase());
 
             // Check if bot is mentioned (via reply or username mention)
+            // Case-insensitive check for bot username
+            const textLower = msg.text?.toLowerCase() || '';
+            const botUsernameLower = botUsername.toLowerCase();
+
             // Check if any mention entity matches the bot username
             const hasBotMention = msg.entities?.some((e: TelegramBot.MessageEntity) => {
                 if (e.type === 'mention' && msg.text) {
                     const mentionedText = msg.text.substring(e.offset, e.offset + (e.length || 0));
-                    return mentionedText === `@${botUsername}`;
+                    return mentionedText.toLowerCase() === `@${botUsernameLower}`;
                 }
                 return false;
             }) || false;
 
-            const isMentioned = msg.text?.includes(`@${botUsername}`) ||
-                               hasBotMention ||
-                               isReplyToBot;
+            // Also check for simple text mention (case-insensitive)
+            const hasTextMention = botUsername && textLower.includes(`@${botUsernameLower}`);
 
-            if (isMentioned || isReplyToBot) {
-                console.log(`[TelegramService] Bot mentioned/replied by ${msg.from?.username || userId} in chat ${chatId}`);
+            const isMentioned = hasTextMention || hasBotMention || isReplyToBot;
+
+            if (isMentioned) {
+                console.log(`[TelegramService] ✅ Bot mentioned/replied by ${msg.from?.username || userId} in chat ${chatId} (hasTextMention: ${hasTextMention}, hasBotMention: ${hasBotMention}, isReplyToBot: ${isReplyToBot})`);
                 await this.handleConciergeMessage(msg);
                 return;
             }
@@ -146,14 +211,14 @@ export class TelegramService {
                 return;
             }
 
-            // Concierge mode - respond occasionally (30% chance) to avoid spam
-            if (this.config?.conciergeMode && !msg.from?.is_bot && (msg.chat.type === 'private' || msg.chat.type === 'group')) {
-                // Only respond occasionally to avoid spam (30% chance)
-                if (Math.random() < 0.3) {
-                    await this.handleConciergeMessage(msg);
-                }
+            // Always respond to DMs (private messages)
+            if (msg.chat.type === 'private' && !msg.from?.is_bot) {
+                await this.handleConciergeMessage(msg);
                 return;
             }
+
+            // In groups/supergroups - only respond to mentions (handled above)
+            // The isMentioned check at line ~133 handles @mentions and replies
         } catch (error: any) {
             console.error('[TelegramService] Error in handleMessage:', error.message);
             try {
@@ -191,12 +256,23 @@ export class TelegramService {
             let userMessage = msg.text.replace(/@\w+/g, '').trim();
             if (userMessage.length < 3) return;
 
-            const persona = this.config?.persona || 'ARCHITECT';
+            const persona = this.config?.persona || 'FATHOM';
+            const chatId = msg.chat.id.toString();
+            const userId = msg.from?.id?.toString() || 'unknown';
+            const userName = msg.from?.username || undefined;
+            const userDisplayName = msg.from?.first_name || msg.from?.username || undefined;
 
-            // Pass user message directly - PersonalityService now includes knowledge base context
-            // Add timeout to OpenAI call (30 seconds)
+            // Use ElizaOS for chat with cross-platform memory
+            // Add timeout to ElizaOS call (30 seconds)
             const response = await Promise.race([
-                this.personalityService.chatWithPersona(persona, userMessage, 'AUTO'),
+                elizaChatService.chat(
+                    persona,
+                    userMessage,
+                    userId,
+                    `telegram-${chatId}`,
+                    userName,
+                    'telegram'
+                ),
                 new Promise<string>((_, reject) =>
                     setTimeout(() => reject(new Error('Response timeout')), 30000)
                 )
@@ -256,6 +332,34 @@ export class TelegramService {
                     await this.handleStatusCommand(msg);
                     break;
 
+                case '/markets':
+                    await this.handleMarketsCommand(msg);
+                    break;
+
+                case '/odds':
+                    await this.handleOddsCommand(msg, args);
+                    break;
+
+                case '/myposition':
+                    await this.handlePositionCommand(msg, args);
+                    break;
+
+                case '/linkwallet':
+                    await this.handleLinkWalletCommand(msg);
+                    break;
+
+                case '/verify':
+                    await this.handleVerifyCommand(msg, args);
+                    break;
+
+                case '/sentiment':
+                    await this.handleSentimentCommand(msg, args);
+                    break;
+
+                case '/oracle':
+                    await this.handleOracleCommand(msg, args);
+                    break;
+
                 default:
                     // Try as a chat message
                     const userMessage = content.replace(/^\/\w+\s*/i, '').trim();
@@ -281,15 +385,19 @@ export class TelegramService {
 
         const helpText = `🤖 *Fathom Bot Commands*
 
+📊 *Prediction Markets*
+/markets - View active markets
+/odds <id> - Check odds for a market
+/myposition <id> - View your position
+
 📊 *General*
 /help - Show this help
 /status - System status
 
 💬 *Chat*
 Mention @${botUsername} or reply to bot messages to chat
-Or just type a question - the bot may respond when it wants to!
 
-*Note:* The bot can respond proactively or when mentioned/replied to.`;
+_NFT holders can participate in prediction markets!_`;
 
         await this.bot.sendMessage(msg.chat.id, helpText, {
             parse_mode: 'Markdown',
@@ -304,7 +412,8 @@ Or just type a question - the bot may respond when it wants to!
         if (!this.bot || !msg.chat) return;
 
         try {
-            const systemInfo = await this.personalityService.analyzeSystem();
+            // System info - ElizaOS doesn't have analyzeSystem, use static info
+            const systemInfo = 'Fathom System v0.9.2 - ElizaOS Powered';
             await this.bot.sendMessage(msg.chat.id, `🤖 *Fathom Status*\n\n\`\`\`${systemInfo}\`\`\``, {
                 parse_mode: 'Markdown',
                 reply_to_message_id: msg.message_id
@@ -313,6 +422,388 @@ Or just type a question - the bot may respond when it wants to!
             if (this.bot) {
                 await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
             }
+        }
+    }
+
+    /**
+     * Markets command - list active prediction markets
+     */
+    private async handleMarketsCommand(msg: TelegramBot.Message): Promise<void> {
+        if (!this.bot || !msg.chat) return;
+
+        try {
+            const parimutuel = getParimutuelService();
+            if (!parimutuel) {
+                await this.bot.sendMessage(msg.chat.id, '⚠️ Prediction markets not configured.', {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const markets = await parimutuel.getActiveMarkets(0, 10);
+
+            if (markets.length === 0) {
+                await this.bot.sendMessage(msg.chat.id, '📊 No active markets at the moment.', {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            let response = '📊 *Active Prediction Markets*\n\n';
+
+            for (const market of markets) {
+                const odds = await parimutuel.getCurrentOdds(market.id);
+                response += parimutuel.formatMarketForTelegram(market, odds) + '\n\n';
+            }
+
+            response += '_Use /odds <id> for detailed odds_';
+
+            await this.bot.sendMessage(msg.chat.id, response, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleMarketsCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error fetching markets: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Odds command - show detailed odds for a market
+     */
+    private async handleOddsCommand(msg: TelegramBot.Message, args: string[]): Promise<void> {
+        if (!this.bot || !msg.chat) return;
+
+        try {
+            const parimutuel = getParimutuelService();
+            if (!parimutuel) {
+                await this.bot.sendMessage(msg.chat.id, '⚠️ Prediction markets not configured.');
+                return;
+            }
+
+            const marketId = parseInt(args[1]);
+            if (isNaN(marketId)) {
+                await this.bot.sendMessage(msg.chat.id, '❓ Usage: /odds <market_id>\n\nExample: /odds 1', {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const market = await parimutuel.getMarket(marketId);
+            const odds = await parimutuel.getCurrentOdds(marketId);
+
+            const totalPool = market.yesPool + market.noPool;
+            const minBet = await parimutuel.getMinBet();
+
+            const response = `📈 *Market #${marketId} Odds*
+
+❓ ${market.question}
+
+*Current Odds:*
+• YES: ${odds.yesPercent}% (${(odds.yesOdds / 100).toFixed(2)}x payout)
+• NO: ${odds.noPercent}% (${(odds.noOdds / 100).toFixed(2)}x payout)
+
+💰 *Pool Size:* ${ethers.formatEther(totalPool)} FTHM
+👥 *Bettors:* ${market.totalBettors}
+🎯 *Min Bet:* ${ethers.formatEther(minBet)} FTHM
+
+_Hold Fathom NFT to participate!_`;
+
+            await this.bot.sendMessage(msg.chat.id, response, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleOddsCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Position command - show user's position in a market
+     */
+    private async handlePositionCommand(msg: TelegramBot.Message, args: string[]): Promise<void> {
+        if (!this.bot || !msg.chat || !msg.from) return;
+
+        try {
+            const parimutuel = getParimutuelService();
+            if (!parimutuel) {
+                await this.bot.sendMessage(msg.chat.id, '⚠️ Prediction markets not configured.');
+                return;
+            }
+
+            const marketId = parseInt(args[1]);
+            if (isNaN(marketId)) {
+                await this.bot.sendMessage(msg.chat.id, '❓ Usage: /myposition <market_id>\n\nExample: /myposition 1', {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            // Check for linked wallet
+            const walletService = getTelegramWalletService();
+            const wallet = walletService.getWalletForUser(msg.from.id);
+
+            if (!wallet) {
+                await this.bot.sendMessage(msg.chat.id, `🔗 *Wallet Not Linked*
+
+To view your position in market #${marketId}, you need to link your wallet first.
+
+Use /linkwallet to connect your wallet.`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            // Get user position
+            const market = await parimutuel.getMarket(marketId);
+            const position = await parimutuel.getUserPosition(marketId, wallet);
+
+            if (position.yesBet === 0n && position.noBet === 0n) {
+                await this.bot.sendMessage(msg.chat.id, `📊 *Market #${marketId}*\n\n❓ ${market.question}\n\nYou have no position in this market.`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const response = `📊 *Market #${marketId} - Your Position*
+
+❓ ${market.question}
+
+${parimutuel.formatPosition(position, market.resolved, market.outcome)}
+
+💰 Wallet: \`${wallet.slice(0, 6)}...${wallet.slice(-4)}\``;
+
+            await this.bot.sendMessage(msg.chat.id, response, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handlePositionCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Link wallet command - start wallet verification flow
+     */
+    private async handleLinkWalletCommand(msg: TelegramBot.Message): Promise<void> {
+        if (!this.bot || !msg.chat || !msg.from) return;
+
+        try {
+            const walletService = getTelegramWalletService();
+
+            // Check if already linked
+            const existingWallet = walletService.getWalletForUser(msg.from.id);
+            if (existingWallet) {
+                await this.bot.sendMessage(msg.chat.id, `✅ *Wallet Already Linked*
+
+Your wallet is already connected:
+\`${existingWallet}\`
+
+Use /myposition <id> to check your market positions.`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            // Generate challenge
+            const challenge = walletService.generateChallenge(msg.from.id);
+
+            await this.bot.sendMessage(msg.chat.id, `🔗 *Link Your Wallet*
+
+To verify ownership, sign this message with your wallet:
+
+\`\`\`
+${challenge}
+\`\`\`
+
+Then send the signature using:
+/verify <signature>
+
+⏱️ *Expires in 10 minutes*
+
+_You can use a wallet like MetaMask or any EVM wallet to sign._`, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleLinkWalletCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Verify command - complete wallet verification with signature
+     */
+    private async handleVerifyCommand(msg: TelegramBot.Message, args: string[]): Promise<void> {
+        if (!this.bot || !msg.chat || !msg.from) return;
+
+        try {
+            const signature = args.slice(1).join('').trim();
+
+            if (!signature || signature.length < 10) {
+                await this.bot.sendMessage(msg.chat.id, `❓ Usage: /verify <signature>
+
+First use /linkwallet to get a message to sign, then paste your signature here.`, {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const walletService = getTelegramWalletService();
+            const result = await walletService.verifyAndLink(msg.from.id, signature);
+
+            if (result.success) {
+                await this.bot.sendMessage(msg.chat.id, `✅ *Wallet Linked Successfully!*
+
+Your wallet is now connected:
+\`${result.walletAddress}\`
+
+You can now:
+• /myposition <id> - View your market positions
+• Participate in prediction markets!
+
+_Make sure you hold a Fathom NFT to place bets._`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+            } else {
+                await this.bot.sendMessage(msg.chat.id, `❌ *Verification Failed*
+
+${result.error}
+
+Try /linkwallet again to get a fresh challenge.`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+            }
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleVerifyCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Sentiment command - show oracle sentiment for a market
+     */
+    private async handleSentimentCommand(msg: TelegramBot.Message, args: string[]): Promise<void> {
+        if (!this.bot || !msg.chat) return;
+
+        try {
+            const parimutuel = getParimutuelService();
+            if (!parimutuel) {
+                await this.bot.sendMessage(msg.chat.id, '⚠️ Prediction markets not configured.');
+                return;
+            }
+
+            const marketId = parseInt(args[1]);
+            if (isNaN(marketId)) {
+                await this.bot.sendMessage(msg.chat.id, '❓ Usage: /sentiment <market_id>\n\nExample: /sentiment 1', {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const oracle = getMarketSentimentOracle();
+            const signal = await oracle.getSignal(marketId);
+
+            if (!signal) {
+                await this.bot.sendMessage(msg.chat.id, `📊 No sentiment data yet for market #${marketId}.\n\n_Community discussion will build the oracle signal._`, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const response = oracle.formatSignalForTelegram(signal);
+
+            await this.bot.sendMessage(msg.chat.id, response, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleSentimentCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
+        }
+    }
+
+    /**
+     * Oracle command - admin view of resolution readiness
+     */
+    private async handleOracleCommand(msg: TelegramBot.Message, args: string[]): Promise<void> {
+        if (!this.bot || !msg.chat) return;
+
+        try {
+            const parimutuel = getParimutuelService();
+            if (!parimutuel) {
+                await this.bot.sendMessage(msg.chat.id, '⚠️ Prediction markets not configured.');
+                return;
+            }
+
+            const marketId = parseInt(args[1]);
+
+            // If no market ID, show all markets with resolution status
+            if (isNaN(marketId)) {
+                const oracle = getMarketSentimentOracle();
+                const signals = await oracle.getAllActiveSignals();
+
+                if (signals.length === 0) {
+                    await this.bot.sendMessage(msg.chat.id, '📊 No active markets with oracle data.', {
+                        reply_to_message_id: msg.message_id
+                    });
+                    return;
+                }
+
+                let response = '🔮 *Oracle Status - All Markets*\n\n';
+                for (const signal of signals) {
+                    const readiness = oracle.getResolutionReadiness(signal);
+                    const statusEmoji = readiness.ready ? '✅' : '⏳';
+                    response += `${statusEmoji} #${signal.marketId}: ${signal.predictedOutcome} @ ${(signal.confidenceScore * 100).toFixed(0)}%\n`;
+                }
+                response += '\n_Use /oracle <id> for details_';
+
+                await this.bot.sendMessage(msg.chat.id, response, {
+                    parse_mode: 'Markdown',
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            // Get detailed oracle info for specific market
+            const oracle = getMarketSentimentOracle();
+            const notekeeper = getOracleNotekeeper();
+
+            const signal = await oracle.getSignal(marketId, true); // Force refresh
+            if (!signal) {
+                await this.bot.sendMessage(msg.chat.id, `📊 No oracle data for market #${marketId}.`, {
+                    reply_to_message_id: msg.message_id
+                });
+                return;
+            }
+
+            const readiness = oracle.getResolutionReadiness(signal);
+            const notes = notekeeper.getNotes(marketId);
+
+            let response = notekeeper.formatNotesForTelegram(notes!);
+            response += '\n\n---\n';
+            response += `*Resolution Status:* ${readiness.ready ? '✅ READY' : '⏳ NOT READY'}\n`;
+            response += `_${readiness.reason}_\n`;
+
+            if (readiness.ready && readiness.suggestedOutcome !== undefined) {
+                response += `\n*Suggested Outcome:* ${readiness.suggestedOutcome ? 'YES ✅' : 'NO ❌'}`;
+            }
+
+            await this.bot.sendMessage(msg.chat.id, response, {
+                parse_mode: 'Markdown',
+                reply_to_message_id: msg.message_id
+            });
+        } catch (error: any) {
+            console.error('[TelegramService] Error in handleOracleCommand:', error);
+            await this.bot.sendMessage(msg.chat.id, `❌ Error: ${error.message}`).catch(() => { });
         }
     }
 
@@ -344,9 +835,47 @@ Or just type a question - the bot may respond when it wants to!
     private async handleSpam(msg: TelegramBot.Message): Promise<void> {
         if (!this.bot || !msg.chat) return;
 
+        const userId = msg.from?.id;
+        if (!userId) return;
+
+        const chatId = msg.chat.id;
+        const now = Date.now();
+        const lastWarning = this.spamWarningCooldown.get(userId) || 0;
+        const hasBeenWarned = this.spamWarnedUsers.has(userId);
+
+        // If user has been warned and cooldown hasn't passed, silently ignore
+        if (hasBeenWarned && now - lastWarning < this.SPAM_WARNING_COOLDOWN) {
+            // Silently delete the message if possible (only works in groups where bot has permissions)
+            try {
+                await this.bot.deleteMessage(chatId, msg.message_id).catch(() => { });
+            } catch {
+                // Ignore deletion errors
+            }
+            return;
+        }
+
+        // First time or cooldown passed - send snarky message
+        const snarkyMessages = [
+            `🐌 Slow down there, speed demon. I'm not going anywhere.`,
+            `⏰ Take a breath, champ. Messages aren't going to expire.`,
+            `🚦 Red light! You're sending messages faster than I can process them.`,
+            `💨 Whoa there, turbo. One message at a time, please.`,
+            `🎯 I see you're excited, but let's pace ourselves, shall we?`
+        ];
+        const snarkyMessage = snarkyMessages[Math.floor(Math.random() * snarkyMessages.length)];
+
         try {
-            // Warn user about spam
-            await this.bot.sendMessage(msg.chat.id, `⚠️ Please slow down. You're sending messages too quickly.`).catch(() => { });
+            await this.bot.sendMessage(chatId, snarkyMessage, {
+                reply_to_message_id: msg.message_id
+            }).catch(() => { });
+            // Mark user as warned and update cooldown
+            this.spamWarningCooldown.set(userId, now);
+            this.spamWarnedUsers.add(userId);
+
+            // Clean up old warned users (remove after 1 hour of no spam)
+            setTimeout(() => {
+                this.spamWarnedUsers.delete(userId);
+            }, 3600000); // 1 hour
         } catch (error: any) {
             console.error('[TelegramService] Error handling spam:', error.message);
         }
@@ -356,11 +885,17 @@ Or just type a question - the bot may respond when it wants to!
      * Attempt to reconnect after disconnection
      */
     private async attemptReconnect(): Promise<void> {
+        // Prevent multiple simultaneous reconnection attempts
+        if (this.isReconnecting) {
+            return;
+        }
+
         if (this.reconnectAttempts >= this.maxReconnectAttempts) {
             console.error('[TelegramService] Max reconnect attempts reached. Bot will remain disconnected.');
             // Reset attempts after a longer delay
             setTimeout(() => {
                 this.reconnectAttempts = 0;
+                this.isReconnecting = false;
                 console.log('[TelegramService] Reconnect attempts reset. Will attempt reconnection on next error.');
             }, 300000); // 5 minutes
             return;
@@ -368,9 +903,11 @@ Or just type a question - the bot may respond when it wants to!
 
         if (!this.config) {
             console.error('[TelegramService] Cannot reconnect - no config');
+            this.isReconnecting = false;
             return;
         }
 
+        this.isReconnecting = true;
         this.reconnectAttempts++;
         const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
 
@@ -389,9 +926,12 @@ Or just type a question - the bot may respond when it wants to!
                 }
 
                 await this.connect(this.config!);
+                this.isReconnecting = false;
+                this.reconnectAttempts = 0; // Reset on success
                 console.log('[TelegramService] Reconnection successful');
             } catch (error: any) {
                 console.error('[TelegramService] Reconnect failed:', error.message);
+                this.isReconnecting = false;
                 // Continue attempting reconnection
                 this.attemptReconnect();
             }
@@ -449,5 +989,12 @@ Or just type a question - the bot may respond when it wants to!
         } catch {
             return null;
         }
+    }
+
+    /**
+     * Get timestamp of last message received
+     */
+    getLastMessageReceived(): number {
+        return this.lastMessageReceived;
     }
 }

@@ -2,7 +2,7 @@ import axios, { AxiosInstance } from 'axios';
 import { AgentSignalService } from './AgentSignalService';
 import { AnalysisService } from './AnalysisService';
 import { PatternAnalyzer } from './PatternAnalyzer';
-import { PersonalityService } from './PersonalityService';
+import { elizaChatService } from './ElizaChatService';
 import { FactorResult, QuantFactorService } from './QuantFactorService';
 import { BaseDataAdapter } from './adapters/BaseDataAdapter';
 import { CopyTradeOpportunityEngine, TokenIntelligence } from './CopyTradeOpportunityEngine';
@@ -56,7 +56,6 @@ export interface MarketTokenMapping {
 export class BabylonIntegration {
     private apiClient: AxiosInstance;
     private analysisService: AnalysisService;
-    private personalityService: PersonalityService;
     private signalService: AgentSignalService;
     private patternAnalyzer: PatternAnalyzer;
     private curatorService?: CuratorService;
@@ -75,7 +74,6 @@ export class BabylonIntegration {
     constructor(
         apiKey: string,
         analysisService: AnalysisService,
-        personalityService: PersonalityService,
         signalService: AgentSignalService,
         patternAnalyzer: PatternAnalyzer,
         baseRpcUrl?: string,
@@ -93,7 +91,6 @@ export class BabylonIntegration {
         });
 
         this.analysisService = analysisService;
-        this.personalityService = personalityService;
         this.signalService = signalService;
         this.patternAnalyzer = patternAnalyzer;
         this.curatorService = curatorService;
@@ -392,8 +389,8 @@ CONFIDENCE: ${intelligence.confidenceScore}/100
 `;
             }
 
-            // Use PersonalityService to make decision
-            const persona = market.currentPrice > 0.7 || market.currentPrice < 0.3 ? 'HUNTER' : 'ARCHITECT';
+            // Use ElizaOS to make decision
+            const persona = market.currentPrice > 0.7 || market.currentPrice < 0.3 ? 'ABYSS' : 'FATHOM';
             const prompt = `Market: "${market.question}"
 Current probability: ${(market.currentPrice * 100).toFixed(1)}%
 ${intelligenceContext}
@@ -402,10 +399,14 @@ Pattern insights: ${insights.map(i => i.recommendation).join('; ')}${factorConte
 
 Should we predict YES or NO? What's our confidence (0-100)? How much should we stake?`;
 
-            const response = await this.personalityService.chatWithPersona(
+            // Use ElizaOS for decision making
+            const response = await elizaChatService.chat(
                 persona,
                 prompt,
-                'en'
+                'babylon-system',
+                `api-babylon-market-${market.id}`,
+                'BabylonIntegration',
+                'api'
             );
 
             // Parse prediction from response

@@ -40,6 +40,9 @@
     "node_modules",
     "backend",
     "scripts",
-    "research"
+    "research",
+    "streaming-dashboard",
+    "vibe-starter",
+    "apps/backend"
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "network": "base",
+  "chainId": 8453,
+  "timestamp": "2026-01-08T05:54:29.128Z",
+  "contracts": {
+    "fathomFaucet": "0x0E7Bb36b5E846344451c74662480A5083625Ea18",
+    "implementation": "0x15698267EeFe844d3017679FaC6c9d7ffa381772",
+    "fathomToken": "0x945320509683cfc75190684a8d258e8711353b07"
+  },
+  "config": {
+    "claimAmount": "100000000000000000000000",
+    "ethClaimAmount": "6367196205151",
+    "ethUsdValue": 0.02,
+    "ethPrice": 3141.1,
+    "owner": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126"
+  },
+  "explorer": {
+    "proxy": "https://basescan.org/address/0x0E7Bb36b5E846344451c74662480A5083625Ea18",
+    "implementation": "https://basescan.org/address/0x15698267EeFe844d3017679FaC6c9d7ffa381772",
+    "token": "https://basescan.org/address/0x945320509683cfc75190684a8d258e8711353b07"
+  }
+}

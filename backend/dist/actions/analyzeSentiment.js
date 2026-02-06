@@ -107,7 +107,7 @@ exports.analyzeSentimentAction = {
         let reasoning;
         let characterPerspective;
         if (isArchitect) {
-            // ARCHITECT: Conservative interpretation
+            // FATHOM: Conservative interpretation
             // - Ignores hype
             // - Requires data-backed signals
             // - Downgrades sentiment if only social (no fundamentals)
@@ -140,7 +140,7 @@ exports.analyzeSentimentAction = {
             }
         }
         else {
-            // HUNTER: Aggressive interpretation
+            // ABYSS: Aggressive interpretation
             // - Chases momentum
             // - Weights social signals heavily
             // - Upgrades sentiment if trending

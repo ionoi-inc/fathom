@@ -8,8 +8,8 @@ process.env.SOLANA_RPC_URL = 'https://api.mainnet-beta.solana.com';
 process.env.OPENAI_API_KEY = 'test-openai-key';
 process.env.GEMINI_API_KEY = 'test-gemini-key';
 
-// Increase timeout for integration tests
-jest.setTimeout(30000);
+// Vitest timeout is configured in vitest.config.ts
+// No need to set timeout here - vitest handles it via config
 
 // Suppress console logs during tests (optional)
 // global.console = {

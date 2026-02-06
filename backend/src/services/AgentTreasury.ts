@@ -1,7 +1,7 @@
 import { Connection, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { getAssociatedTokenAddress, getAccount } from '@solana/spl-token';
 import { CopyTrader } from './CopyTrader';
-import { PersonalityService } from './PersonalityService';
+// PersonalityService removed - using ElizaOS via elizaChatService when needed
 import { SolanaWalletManager } from './SolanaWalletManager';
 
 export interface TreasuryConfig {
@@ -32,7 +32,6 @@ export class AgentTreasury {
     private connection: Connection;
     private config: TreasuryConfig;
     private copyTrader: CopyTrader;
-    private personalityService: PersonalityService;
     private performanceMetrics: PerformanceMetrics;
     private readonly STAKING_TIERS = {
         BRONZE: 1000,
@@ -47,7 +46,6 @@ export class AgentTreasury {
         this.connection = new Connection(config.rpcUrl);
         const walletManager = new SolanaWalletManager(config.rpcUrl);
         this.copyTrader = new CopyTrader(walletManager);
-        this.personalityService = new PersonalityService();
 
         // Initialize performance metrics
         this.performanceMetrics = {

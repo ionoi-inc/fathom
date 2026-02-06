@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 // Import shared type or define compatible one
 import { TransactionRecord } from "@/hooks/usePortfolio";
 
@@ -36,7 +36,7 @@ export default function TransactionHistory({ transactions = [], className = "" }
         return `https://etherscan.io/tx/${tx.signature}`;
     };
 
-    const getChainIcon = (chain: 'SOL' | 'EVM' | undefined) => {
+    const getChainIcon = (chain: 'SOL' | 'EVM' | undefined): React.ReactElement => {
         const chainType = chain ?? 'EVM';
         if (chainType === 'SOL') return <div className="w-4 h-4 rounded-full bg-[#9945FF] mr-2" title="Solana" />;
         return <div className="w-4 h-4 rounded-full bg-[#627EEA] mr-2" title="EVM" />;

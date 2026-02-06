@@ -38,6 +38,9 @@ CREATE INDEX IF NOT EXISTS idx_user_sentiment_username ON user_sentiment_insight
 CREATE INDEX IF NOT EXISTS idx_user_sentiment_fid ON user_sentiment_insights(fid) WHERE fid IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_user_sentiment_updated_at ON user_sentiment_insights(updated_at DESC);
 
+-- Enable RLS (REQUIRED for policies to work!)
+ALTER TABLE user_sentiment_insights ENABLE ROW LEVEL SECURITY;
+
 -- RLS Policies - Allow public read access (frontend can read sentiment data)
 -- SAFE: DROP IF EXISTS only drops policies we're about to recreate (if they exist)
 -- This ensures our policies are correct without affecting any other policies

@@ -121,9 +121,9 @@ export default function WalletMonitor() {
                                     {agent.evm.fthmBalance !== undefined && agent.evm.fthmBalance > 0 && (
                                         <div className="mt-2 pt-2 border-t border-white/5">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[10px] text-gray-500 uppercase">FTHM</span>
+                                                <span className="text-[10px] text-gray-500 uppercase">FATHOM</span>
                                                 <p className="text-xs font-bold text-electric-blue">
-                                                    {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FTHM
+                                                    {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FATHOM
                                                 </p>
                                             </div>
                                         </div>

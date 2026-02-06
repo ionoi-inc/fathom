@@ -60,6 +60,7 @@ class TelegramBot {
             initialized: this.isInitialized,
             connected: this.telegramService.isBotConnected(),
             botInfo: await this.telegramService.getBotInfo(),
+            lastMessageReceived: this.telegramService.getLastMessageReceived()
         };
     }
     /**

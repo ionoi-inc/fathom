@@ -1,17 +1,255 @@
 "use client";
 
 import FloatingHeader from "@/components/layout/FloatingHeader";
-import CopyButton from "@/components/ui/CopyButton";
 import StarWarsCrawl from "@/components/StarWarsCrawl";
-import { FATHOM_TOKEN_ADDRESS, API_BASE_URL } from "@/lib/constants";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useAccount } from 'wagmi';
-import { base } from 'wagmi/chains';
+import { useEffect, useRef, useState, useMemo } from "react";
+
+const CanvasBackground = ({ scrollPercent }: { scrollPercent: number }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Performance detection - reduce particles on low-end devices
+  const particleCount = useMemo(() => {
+    if (typeof window === 'undefined') return 75;
+    // Detect low-end devices
+    const isLowEnd = navigator.hardwareConcurrency <= 4 ||
+                     (navigator as any).deviceMemory && (navigator as any).deviceMemory <= 4;
+    return isLowEnd ? 50 : 75;
+  }, []);
+
+  // Pre-calculate color stops for performance
+  const colorStops = useMemo(() => {
+    const parseHex = (hex: string) => ({
+      r: parseInt(hex.substring(1, 3), 16),
+      g: parseInt(hex.substring(3, 5), 16),
+      b: parseInt(hex.substring(5, 7), 16)
+    });
+
+    const interpolate = (c1: ReturnType<typeof parseHex>, c2: ReturnType<typeof parseHex>, factor: number) => {
+      return `rgb(${Math.round(c1.r + factor * (c2.r - c1.r))}, ${Math.round(c1.g + factor * (c2.g - c1.g))}, ${Math.round(c1.b + factor * (c2.b - c1.b))})`;
+    };
+
+    return {
+      depth: {
+        c1: parseHex('#008080'),
+        c2: parseHex('#004080'),
+        c3: parseHex('#001a33'),
+        c4: parseHex('#000814'),
+        c5: parseHex('#000000')
+      },
+      bubble: {
+        c1: parseHex('#b3fff0'),
+        c2: parseHex('#00e5ff'),
+        c3: parseHex('#3385ff'),
+        c4: parseHex('#ffffff')
+      },
+      interpolate
+    };
+  }, []);
+
+  const getDepthColors = (percent: number) => {
+    const { depth, interpolate } = colorStops;
+    if (percent < 0.2) return interpolate(depth.c1, depth.c2, percent / 0.2);
+    if (percent < 0.5) return interpolate(depth.c2, depth.c3, (percent - 0.2) / 0.3);
+    if (percent < 0.8) return interpolate(depth.c3, depth.c4, (percent - 0.5) / 0.3);
+    return interpolate(depth.c4, depth.c5, (percent - 0.8) / 0.2);
+  };
+
+  const getBubbleColor = (percent: number) => {
+    const { bubble, interpolate } = colorStops;
+    if (percent < 0.3) return interpolate(bubble.c1, bubble.c2, percent / 0.3);
+    if (percent < 0.7) return interpolate(bubble.c2, bubble.c3, (percent - 0.3) / 0.4);
+    return interpolate(bubble.c3, bubble.c4, (percent - 0.7) / 0.3);
+  };
+
+  const particles = useMemo(() =>
+    Array.from({ length: particleCount }, () => {
+      const layer = Math.random();
+      let sizeBase, speedYBase, parallax, blur;
+
+      if (layer > 0.8) { // Foreground (Fast, Large, Blurry)
+        sizeBase = Math.random() * 4 + 3;
+        speedYBase = -(Math.random() * 0.8 + 0.5);
+        parallax = 45;
+        blur = 2;
+      } else if (layer > 0.4) { // Midground
+        sizeBase = Math.random() * 2 + 1;
+        speedYBase = -(Math.random() * 0.4 + 0.3);
+        parallax = 25;
+        blur = 0.5;
+      } else { // Background (Tiny, Slow, Sharp)
+        sizeBase = Math.random() * 1 + 0.5;
+        speedYBase = -(Math.random() * 0.2 + 0.1);
+        parallax = 10;
+        blur = 0;
+      }
+
+      return {
+        baseX: Math.random() * 3000,
+        baseY: Math.random() * 3000,
+        size: sizeBase,
+        speedY: speedYBase,
+        wobbleSpeed: Math.random() * 0.01 + 0.005,
+        wobbleAmount: Math.random() * 20 + 10,
+        wobbleOffset: Math.random() * Math.PI * 2,
+        pulseSpeed: Math.random() * 0.02 + 0.01,
+        density: parallax,
+        blur: blur
+      };
+    }), []);
+
+  // Sunbeam positions - reduced complexity
+  const sunbeams = useMemo(() =>
+    Array.from({ length: 5 }, () => ({
+      baseX: Math.random() * 3000,
+      width: Math.random() * 150 + 150,
+      swayOffset: Math.random() * Math.PI * 2,
+      swaySpeed: Math.random() * 0.004 + 0.001,
+      pulseOffset: Math.random() * Math.PI * 2,
+      hueShift: Math.random() * 30 - 15,
+      spread: (Math.random() - 0.5) * 400,
+    })), []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    let frames = 0;
+    let lastFrameTime = 0;
+    const targetFPS = 60;
+    const frameInterval = 1000 / targetFPS;
+    let frameSkip = 0; // Frame skipping for performance
+
+    // Debounced resize handler
+    let resizeTimeout: NodeJS.Timeout;
+    const resize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }, 150);
+    };
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const animate = (currentTime: number) => {
+      // Frame skipping for performance - render every 2-3 frames on slower devices
+      frameSkip++;
+      const shouldSkip = frameSkip % 2 === 0 && navigator.hardwareConcurrency <= 4;
+
+      if (!shouldSkip) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frames++;
+
+        const bgColor = getDepthColors(scrollPercent);
+
+        // Draw background ocean gradient
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, '#000000');
+        gradient.addColorStop(1, bgColor);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Sunbeams - reduced complexity (3 lines instead of 5)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        sunbeams.forEach((beam, i) => {
+          const sway = Math.sin(frames * beam.swaySpeed + beam.swayOffset) * 100;
+          const originWobble = Math.cos(frames * 0.005 + i) * 50;
+          const pulse = Math.sin(frames * 0.01 + beam.pulseOffset) * 0.01 + 0.02;
+
+          const posX = (beam.baseX + sway) % (canvas.width + 1000) - 500;
+          const baseHue = 180 + (scrollPercent * 40);
+          const shimmer = Math.sin(frames * 0.05 + i) * 10;
+
+          ctx.strokeStyle = `hsla(${baseHue + beam.hueShift + shimmer}, 70%, 70%, ${pulse})`;
+
+          // Reduced from 5 to 3 lines for better performance
+          for (let j = 0; j < 3; j++) {
+            ctx.lineWidth = beam.width * (0.4 + (j * 0.2));
+            ctx.beginPath();
+            ctx.moveTo(posX + originWobble, -200);
+            ctx.lineTo(posX + beam.spread, canvas.height + 200);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+
+        // Draw particles - optimized batch rendering
+        particles.forEach((p) => {
+          // Upward Drift
+          p.baseY += p.speedY;
+          if (p.baseY < -100) p.baseY = canvas.height + 100;
+          if (p.baseY > canvas.height + 100) p.baseY = -100;
+
+          // Apply parallax based on scroll
+          const scrollOffset = scrollPercent * 1500 * (p.density / 20);
+
+          // Continuous Y coordinate with smooth wrapping
+          let y = (p.baseY + scrollOffset) % canvas.height;
+          if (y < 0) y += canvas.height;
+
+          // Horizontal Wandering Logic
+          const wobble = Math.sin(frames * p.wobbleSpeed + p.wobbleOffset) * p.wobbleAmount;
+          const x = (p.baseX + wobble) % canvas.width;
+
+          // Pulsing Logic
+          const pulse = Math.sin(frames * p.pulseSpeed + p.wobbleOffset) * 0.2 + 0.8;
+
+          // Optimized particle drawing - only draw visible particles
+          const drawParticle = (yPos: number) => {
+            // Skip if outside viewport with margin
+            if (yPos < -50 || yPos > canvas.height + 50) return;
+
+            const edgeDistance = 150;
+            let edgeAlpha = 1;
+            if (yPos < edgeDistance) edgeAlpha = yPos / edgeDistance;
+            else if (yPos > canvas.height - edgeDistance) edgeAlpha = (canvas.height - yPos) / edgeDistance;
+
+            if (edgeAlpha <= 0) return;
+
+            ctx.save();
+            if (p.blur > 0) ctx.filter = `blur(${p.blur}px)`;
+
+            const baseHue = 180 + (scrollPercent * 40);
+            ctx.fillStyle = `hsla(${baseHue + (p.density / 2)}, 60%, 80%, ${Math.max(0, (0.03 + (p.density / 60)) * edgeAlpha * pulse)})`;
+
+            ctx.beginPath();
+            ctx.arc(x, yPos, p.size * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          };
+
+          drawParticle(y);
+          // Only draw wrap-around if near edges
+          if (y < 100) drawParticle(y + canvas.height);
+          if (y > canvas.height - 100) drawParticle(y - canvas.height);
+        });
+      }
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animate(0);
+    return () => {
+      window.removeEventListener('resize', resize);
+      clearTimeout(resizeTimeout);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [particles, scrollPercent, sunbeams, colorStops]);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none" />;
+};
+
+
 
 export default function Home() {
   const t = useTranslations('HomePage');
@@ -19,21 +257,13 @@ export default function Home() {
   const tFooter = useTranslations('Footer');
   const locale = useLocale();
   const [depth, setDepth] = useState(0);
+  const [showDepthTooltip, setShowDepthTooltip] = useState(false);
+  const [scrollDepth, setScrollDepth] = useState(0);
 
-  // Wallet connection for test post button
-  const { address, isConnected, chain } = useAccount();
-  const isMainnet = chain?.id === 8453 || chain?.id === base.id;
-  const [isPosting, setIsPosting] = useState(false);
-  const [postError, setPostError] = useState<string | null>(null);
-  const [postSuccess, setPostSuccess] = useState<string | null>(null);
-
-  const WHITELISTED_WALLET = '0x8DFBdEEC8c5d4970BB5F481C6ec7f73fa1C65be5';
-  const isWhitelisted = address?.toLowerCase() === WHITELISTED_WALLET.toLowerCase();
 
   const titleRef = useRef(null);
   const titleTextRef = useRef(null);
   const subtitleRef = useRef(null);
-  const buttonsRef = useRef(null);
   const valuePropRef = useRef(null);
   const image1Ref = useRef(null);
   const image2Ref = useRef(null);
@@ -43,24 +273,6 @@ export default function Home() {
     gsap.registerPlugin(ScrollTrigger);
   }, []);
 
-  useEffect(() => {
-    let start = 0;
-    const end = 10000;
-    const duration = 3000;
-    const stepTime = 20;
-
-    const timer = setInterval(() => {
-      start += (end / (duration / stepTime));
-      if (start >= end) {
-        setDepth(end);
-        clearInterval(timer);
-      } else {
-        setDepth(Math.floor(start));
-      }
-    }, stepTime);
-
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (!titleRef.current || !titleTextRef.current) return;
@@ -80,184 +292,231 @@ export default function Home() {
           "-=1.0"
         );
 
-      if (buttonsRef.current) {
-        gsap.fromTo(buttonsRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 1, delay: 1 }
-        );
-      }
 
     });
     return () => ctx.revert();
   }, []);
 
-  const handleTestPost = async () => {
-    if (!isConnected) {
-      setPostError('Please connect your wallet first');
-      return;
-    }
+  // Calculate real depth based on scroll position - optimized single handler
+  useEffect(() => {
+    let rafId: number | null = null;
+    let lastUpdate = 0;
+    const throttleMs = 16; // ~60fps max update rate
 
-    if (!isMainnet) {
-      setPostError('Please connect to Base network');
-      return;
-    }
-
-    if (!isWhitelisted) {
-      setPostError('This wallet is not whitelisted for test posting');
-      return;
-    }
-
-    setIsPosting(true);
-    setPostError(null);
-    setPostSuccess(null);
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/farcaster/test-post`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          walletAddress: address,
-          text: `🧪 Test cast from Fathom Agent - ${new Date().toLocaleString()}`
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to post cast');
+    const calculateDepth = () => {
+      const now = Date.now();
+      if (now - lastUpdate < throttleMs) {
+        rafId = requestAnimationFrame(calculateDepth);
+        return;
       }
+      lastUpdate = now;
 
-      setPostSuccess(`Cast posted successfully! Hash: ${data.hash}`);
-      setTimeout(() => setPostSuccess(null), 10000);
-    } catch (error: any) {
-      setPostError(error.message || 'Failed to post cast');
-      setTimeout(() => setPostError(null), 10000);
-    } finally {
-      setIsPosting(false);
-    }
-  };
+      const scrollY = window.scrollY;
+      const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = documentHeight > 0 ? Math.min(scrollY / documentHeight, 1) : 0;
+
+      // Base depth from scroll (0-8000 fathoms)
+      const scrollDepthValue = Math.floor(scrollPercent * 8000);
+
+      // Add small time-based component for subtle movement (0-500 fathoms)
+      const timeDepth = Math.floor((Date.now() % 3600000) / 3600000 * 500);
+
+      // Total depth calculation
+      const totalDepth = scrollDepthValue + timeDepth;
+      setDepth(totalDepth);
+      setScrollDepth(scrollDepthValue);
+
+      rafId = null;
+    };
+
+    // Initial calculation
+    calculateDepth();
+
+    // Single scroll handler with RAF throttling
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(calculateDepth);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-transparent text-white relative overflow-hidden font-sans">
+      <CanvasBackground scrollPercent={scrollDepth / 8000} />
       {/* Noise overlay removed - file missing */}
       <FloatingHeader />
 
+
+
       {/* Hero Section */}
-      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10">
-        <div className="text-center max-w-5xl w-full">
-          <div className="mb-4 font-mono text-biolum-cyan text-sm tracking-widest opacity-80">
-            CURRENT DEPTH: <span className="text-white font-bold">{depth >= 10000 ? "∞" : depth}</span> FATHOMS
-          </div>
+      <section className="flex flex-col items-center justify-center px-6 py-20 relative z-10">
+        <div className="text-center max-w-6xl w-full relative z-10">
 
           <div ref={titleRef} className="will-change-transform">
             <h1
               ref={titleTextRef}
-              className="text-6xl md:text-[9rem] font-bold tracking-tighter mb-8 text-white drop-shadow-[0_0_30px_rgba(0,217,255,0.2)] will-change-[transform,opacity,filter]"
+              className="text-6xl md:text-[9rem] lg:text-[11rem] font-bold tracking-tighter mb-8 text-white drop-shadow-[0_0_50px_rgba(0,217,255,0.4)] will-change-[transform,opacity,filter] bg-gradient-to-b from-white via-biolum-cyan/90 to-white bg-clip-text text-transparent"
               style={{ willChange: "transform, opacity, filter" }}
             >
               {t('title')}
             </h1>
             <p
               ref={subtitleRef}
-              className="text-biolum-cyan text-lg md:text-2xl font-mono mb-16 max-w-3xl mx-auto tracking-widest uppercase text-glow"
+              className="text-biolum-cyan text-xl md:text-3xl lg:text-4xl font-mono mb-8 max-w-4xl mx-auto tracking-widest uppercase text-glow leading-relaxed font-light"
             >
               {t('subtitle')}
             </p>
           </div>
 
-          <div
-            ref={buttonsRef}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            <Link
-              href={`/${locale}/dashboard`}
-              className="px-8 py-4 rounded-full bg-biolum-cyan hover:bg-cyan-400 text-deep-ocean font-bold text-lg transition-all hover:scale-105 shadow-[0_0_20px_rgba(0,217,255,0.4)] will-change-transform tracking-wider"
-              style={{ willChange: "transform" }}
-            >
-              {tCommon('enter_terminal')}
-            </Link>
+        </div>
+      </section>
 
-            <Link
-              href={`/${locale}/docs`}
-              className="px-8 py-4 rounded-full border border-biolum-cyan/30 hover:bg-biolum-cyan/10 text-biolum-cyan font-mono text-sm transition-all will-change-transform backdrop-blur-sm"
-              style={{ willChange: "transform" }}
-            >
-              {tCommon('read_protocols')}
-            </Link>
-
-            {/* Test Post Button - Only visible to whitelisted wallet */}
-            {isConnected && isWhitelisted && (
-              <button
-                onClick={handleTestPost}
-                disabled={isPosting || !isMainnet}
-                className="px-8 py-4 rounded-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-bold text-sm transition-all hover:scale-105 shadow-[0_0_20px_rgba(147,51,234,0.4)] tracking-wider"
-              >
-                {isPosting ? 'Posting...' : '🧪 Test Farcaster Post'}
-              </button>
-            )}
+      {/* Fathom System Section - Focus on founder token and system */}
+      <section
+        ref={valuePropRef}
+        className="flex flex-col items-center px-6 py-12 relative z-10 bg-transparent"
+      >
+        <div className="max-w-6xl w-full">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 font-space text-white">
+              The <span className="text-biolum-cyan">Fathom</span> System
+            </h2>
+            <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              Autonomous agents that learn, adapt, and execute across multiple chains.
+            </p>
           </div>
 
-          {/* Post Status Messages */}
-          {postError && (
-            <div className="mt-4 px-6 py-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 text-sm font-mono max-w-2xl mx-auto">
-              {postError}
-            </div>
-          )}
-          {postSuccess && (
-            <div className="mt-4 px-6 py-3 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 text-sm font-mono max-w-2xl mx-auto break-all">
-              {postSuccess}
-            </div>
-          )}
-
-          {/* Connect Wallet Prompt for Whitelisted User */}
-          {!isConnected && (
-            <div className="mt-4 text-center">
-              <p className="text-purple-400 font-mono text-xs mb-2">
-                Connect your wallet to test post
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-xl font-bold text-white mb-4 font-space">Multi-Agent Intelligence</h3>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                Fathom and Abyss work together—one executes, one learns. They adapt to market conditions without hardcoded rules.
               </p>
             </div>
-          )}
 
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <p className="text-xs text-biolum-cyan/60 font-mono uppercase tracking-widest">
-              {tFooter('contract_address')}
-            </p>
-            <div className="flex items-center gap-3">
-              <CopyButton
-                text={FATHOM_TOKEN_ADDRESS}
-                address={FATHOM_TOKEN_ADDRESS}
-                showAddress={true}
-                className="px-6 py-3 text-base glass-panel border-biolum-cyan/30 hover:border-biolum-cyan/80 text-biolum-green"
-              />
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-xl font-bold text-white mb-4 font-space">Cross-Chain Operations</h3>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                Agents operate on Solana for copy trading and Base for token operations, creating a seamless multi-chain ecosystem.
+              </p>
+            </div>
+
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-xl font-bold text-white mb-4 font-space">Self-Improving Network</h3>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                Agents learn optimal risk parameters from historical performance and community patterns, continuously evolving.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Value Props Section */}
-      <section
-        ref={valuePropRef}
-        className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10"
-      >
+      {/* Hackathon Achievement Section */}
+      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10 bg-transparent">
         <div className="max-w-6xl w-full">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold mb-4 font-space" dangerouslySetInnerHTML={{ __html: t.raw('get_title') }} />
-            <p className="text-gray-400 max-w-2xl mx-auto">{t('return_title')}</p>
+            <div className="mb-4 font-mono text-biolum-cyan text-sm tracking-widest opacity-80 uppercase">
+              Hackathon Build
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 font-space text-white">
+              What We're <span className="text-biolum-cyan">Capable Of</span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              During the hackathon, we built a live coding platform to test our infrastructure approach.
+            </p>
+          </div>
+
+          <div className="glass-panel p-12 rounded-xl border-biolum-cyan/30 mb-8">
+            <h3 className="text-2xl font-bold text-biolum-cyan mb-6 font-space">Hackathon Project</h3>
+            <p className="text-gray-300 mb-6 leading-relaxed">
+              We built a multi-tenant live coding platform during the hackathon. It includes infrastructure,
+              deployment automation, and isolated environments for testing our approach to rapid development.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div className="space-y-3">
+                <h4 className="text-lg font-bold text-white font-space">Technical Capabilities</h4>
+                <div className="space-y-2 text-sm text-gray-400 font-mono">
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>Multi-tenant systems with isolated environments</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>AI-powered code generation and real-time execution</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>Smart contract development and deployment</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>Dynamic server management and process orchestration</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>Deployment automation</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> <span>Full-stack development workflows</span></div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-lg font-bold text-white font-space">Who This Benefits</h4>
+                <div className="space-y-2 text-sm text-gray-400 font-mono">
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Content creators who want to build while streaming</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Developers who need rapid prototyping tools</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Teams that need isolated development environments</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Projects launching tokens who need infrastructure</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Anyone who benefits from AI-assisted development</span></div>
+                  <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> <span>Projects that need to move quickly</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 p-6 rounded-lg bg-biolum-cyan/5 border border-biolum-cyan/20">
+              <p className="text-gray-300 font-mono text-sm leading-relaxed">
+                We also built <Link href={`/${locale}/documentation/guide/staking`} className="text-biolum-cyan hover:text-sea-green-light underline transition-colors">staking contracts</Link> and <Link href={`/${locale}/documentation/guide/staking`} className="text-biolum-cyan hover:text-sea-green-light underline transition-colors">token faucets</Link> during the hackathon, packaging them for other projects.
+                When you can build infrastructure quickly, it helps others get started.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Star Wars Crawl Sections */}
+      <section ref={image1Ref} className="min-h-screen relative z-10 bg-transparent">
+        <StarWarsCrawl
+          title="FATHOM"
+          text={[
+            "Fathom is an autonomous agent system for copy trading and prediction markets.",
+            "The system uses multiple agents that learn from market data and community behavior rather than hardcoded rules.",
+            "Agents operate across Solana and Base, managing risk, executing trades, and continuously improving their strategies.",
+            "Token holders stake FATHOM to receive a share of agent trading profits and participate in governance.",
+            "Revenue from agent operations flows back to stakers, while LP fees are automatically burned to reduce supply.",
+            "This is a self-funding system where agent success directly benefits token holders."
+          ]}
+        />
+      </section>
+
+      <section ref={image3Ref} className="min-h-screen flex items-center justify-center px-6 py-20 relative z-10">
+        <div className="max-w-6xl w-full">
+          <div className="relative w-full h-auto">
+            <Image src="/images/babylon-fathom-2.png" alt="Fathom Autonomous Agent" width={1200} height={800} className="w-full h-auto rounded-lg border border-white/10 shadow-2xl" priority={false} />
+            <div className="absolute inset-0 bg-gradient-to-t from-transparent via-transparent to-transparent pointer-events-none rounded-lg" />
+          </div>
+        </div>
+      </section>
+
+      {/* Tokenomics Section - Moved lower */}
+      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10 bg-transparent">
+        <div className="max-w-6xl w-full">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 font-space text-white">
+              Token <span className="text-biolum-cyan">Economics</span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              The FATHOM token powers the entire ecosystem through staking, governance, and deflationary mechanics.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            {/* Revenue Share */}
-            <div className="value-card glass-panel p-8 rounded-xl hover:border-biolum-cyan/60 transition-all duration-500 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-full bg-biolum-cyan/10 flex items-center justify-center group-hover:bg-biolum-cyan/20 transition-colors">
-                  <svg className="w-8 h-8 text-biolum-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-biolum-cyan font-space">{t('rev_share_title')}</h3>
-              </div>
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-2xl font-bold text-white mb-4 font-space">{t('rev_share_title')}</h3>
               <p className="text-gray-300 mb-4 leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: t.raw('rev_share_desc') }} />
               <div className="space-y-2 text-sm text-gray-400 font-mono">
                 <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('rev_share_1')}</div>
@@ -266,64 +525,39 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Deflationary Supply */}
-            <div className="value-card glass-panel p-8 rounded-xl border-danger-red/30 hover:border-danger-red/60 transition-all duration-500 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-full bg-danger-red/10 flex items-center justify-center group-hover:bg-danger-red/20 transition-colors">
-                  <svg className="w-8 h-8 text-danger-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-danger-red font-space">{t('deflation_title')}</h3>
-              </div>
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-2xl font-bold text-white mb-4 font-space">{t('deflation_title')}</h3>
               <p className="text-gray-300 mb-4 leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: t.raw('deflation_desc') }} />
               <div className="space-y-2 text-sm text-gray-400 font-mono">
-                <div className="flex items-start gap-2"><span className="text-danger-red">›</span> {t('deflation_1')}</div>
-                <div className="flex items-start gap-2"><span className="text-danger-red">›</span> {t('deflation_2')}</div>
-                <div className="flex items-start gap-2"><span className="text-danger-red">›</span> {t('deflation_3')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('deflation_1')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('deflation_2')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('deflation_3')}</div>
               </div>
             </div>
 
-            {/* Copy Trading */}
-            <div className="value-card glass-panel p-8 rounded-xl border-biolum-green/30 hover:border-biolum-green/60 transition-all duration-500 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-full bg-biolum-green/10 flex items-center justify-center group-hover:bg-biolum-green/20 transition-colors">
-                  <svg className="w-8 h-8 text-biolum-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-biolum-green font-space">{t('access_title')}</h3>
-              </div>
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-2xl font-bold text-white mb-4 font-space">{t('access_title')}</h3>
               <p className="text-gray-300 mb-4 leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: t.raw('access_desc') }} />
               <div className="space-y-2 text-sm text-gray-400 font-mono">
-                <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> {t('access_1')}</div>
-                <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> {t('access_2')}</div>
-                <div className="flex items-start gap-2"><span className="text-biolum-green">›</span> {t('access_3')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('access_1')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('access_2')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('access_3')}</div>
               </div>
             </div>
 
-            {/* Governance */}
-            <div className="value-card glass-panel p-8 rounded-xl border-purple-500/30 hover:border-purple-500/60 transition-all duration-500 group">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-full bg-purple-500/10 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
-                  <svg className="w-8 h-8 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-purple-400 font-space">{t('gov_title')}</h3>
-              </div>
+            <div className="glass-panel p-8 rounded-xl border-white/10 hover:border-biolum-cyan/30 transition-all duration-500">
+              <h3 className="text-2xl font-bold text-white mb-4 font-space">{t('gov_title')}</h3>
               <p className="text-gray-300 mb-4 leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: t.raw('gov_desc') }} />
               <div className="space-y-2 text-sm text-gray-400 font-mono">
-                <div className="flex items-start gap-2"><span className="text-purple-400">›</span> {t('gov_1')}</div>
-                <div className="flex items-start gap-2"><span className="text-purple-400">›</span> {t('gov_2')}</div>
-                <div className="flex items-start gap-2"><span className="text-purple-400">›</span> {t('gov_3')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('gov_1')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('gov_2')}</div>
+                <div className="flex items-start gap-2"><span className="text-biolum-cyan">›</span> {t('gov_3')}</div>
               </div>
             </div>
           </div>
 
           {/* Economic Model */}
-          <div className="glass-panel p-12 rounded-xl mt-8 text-center border-white/5 bg-void-black/40">
+          <div className="glass-panel p-12 rounded-xl text-center border-white/10 bg-transparent">
             <h3 className="text-3xl font-bold mb-8 font-space text-white">{t('value_accrues_title')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="p-4 border border-white/5 rounded-lg">
@@ -332,12 +566,12 @@ export default function Home() {
               </div>
               <div className="p-4 border border-white/5 rounded-lg relative">
                 <div className="absolute -left-4 top-1/2 -translate-y-1/2 hidden md:block text-white opacity-20">→</div>
-                <h4 className="text-xl font-bold text-danger-red mb-2">{t('revenue_shared_title')}</h4>
+                <h4 className="text-xl font-bold text-biolum-cyan mb-2">{t('revenue_shared_title')}</h4>
                 <p className="text-sm text-gray-400">{t('revenue_shared_desc')}</p>
                 <div className="absolute -right-4 top-1/2 -translate-y-1/2 hidden md:block text-white opacity-20">→</div>
               </div>
               <div className="p-4 border border-white/5 rounded-lg">
-                <h4 className="text-xl font-bold text-purple-400 mb-2">{t('token_value_title')}</h4>
+                <h4 className="text-xl font-bold text-biolum-cyan mb-2">{t('token_value_title')}</h4>
                 <p className="text-sm text-gray-400">{t('token_value_desc')}</p>
               </div>
             </div>
@@ -345,32 +579,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Star Wars Crawl Sections */}
-      <section ref={image1Ref} className="min-h-screen relative z-10 bg-black">
-        <StarWarsCrawl
-          title="FATHOM"
-          text={[
-            "In the depths of the digital ocean, autonomous agents navigate the infinite currents of blockchain liquidity.",
-            "Fathom is not just a trading system—it is a collective intelligence. A swarm of agents that learn, adapt, and evolve together.",
-            "The Architect maintains system integrity, managing risk and governance with precision. The Hunter scans for opportunity, executing trades with speed and efficiency.",
-            "Together, they form a dual-persona engine that operates across all chains—Base, Solana, Arbitrum, and beyond.",
-            "Token holders don't just invest. They become part of the swarm. Revenue flows back through staking. The supply deflates through buybacks. Value accrues to those who hold.",
-            "This is not the future of trading. This is the present. Welcome to Fathom."
-          ]}
-        />
-      </section>
-
-      <section ref={image3Ref} className="min-h-screen flex items-center justify-center px-6 py-20 relative z-10">
-        <div className="max-w-6xl w-full">
-          <div className="relative w-full h-auto">
-            <Image src="/images/babylon-fathom-1.png" alt="Fathom Autonomous Agent" width={1200} height={800} className="w-full h-auto rounded-lg border border-white/10 shadow-2xl" priority={false} />
-            <div className="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent pointer-events-none rounded-lg" />
-          </div>
-        </div>
-      </section>
-
       {/* Join the Collective Section */}
-      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10 bg-void-black/30">
+      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10 bg-transparent">
         <div className="max-w-4xl w-full text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6 font-space text-white" dangerouslySetInnerHTML={{ __html: t.raw('invite_title') }} />
           <p className="text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">{t('invite_desc')}</p>
@@ -397,22 +607,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-20 relative z-10">
-        <div className="text-center max-w-4xl w-full">
-          <h2 className="text-4xl md:text-6xl font-bold mb-8 text-white">
-            Ready to <span className="text-electric-blue">Enter</span> Fathom?
-          </h2>
-          <p className="text-xl text-gray-400 mb-12 max-w-2xl mx-auto">{t('ready_desc')}</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link href={`/${locale}/dashboard`} className="px-8 py-4 rounded-full bg-electric-blue hover:bg-blue-600 text-black font-bold text-lg transition-all hover:scale-105 shadow-[0_0_20px_rgba(0,243,255,0.4)]">
-              {t('enter_terminal')}
-            </Link>
-            <Link href={`/${locale}/docs`} className="px-8 py-4 rounded-full border border-white/20 hover:bg-white/10 text-white font-mono text-sm transition-all">
-              {t('read_protocols')}
-            </Link>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }

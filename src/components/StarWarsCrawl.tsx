@@ -33,12 +33,12 @@ export default function StarWarsCrawl({ title, text, className = "" }: StarWarsC
       className={`relative w-full h-screen overflow-hidden perspective-1000 ${className}`}
       style={{
         perspective: '400px',
-        background: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%)'
+        background: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)'
       }}
     >
       <div className="fade absolute top-0 left-0 w-full h-1/3 z-10 pointer-events-none"
         style={{
-          background: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)'
+          background: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)'
         }}
       />
 

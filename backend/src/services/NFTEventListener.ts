@@ -1,5 +1,8 @@
 import { ethers } from 'ethers';
 import { FeeTracker } from './FeeTracker';
+import { FathomPriceService } from './FathomPriceService';
+import { IdentityService } from './IdentityService';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * NFT Event Listener
@@ -8,7 +11,10 @@ import { FeeTracker } from './FeeTracker';
 export class NFTEventListener {
     private provider: ethers.JsonRpcProvider;
     private contract: ethers.Contract;
+    private fathomToken: ethers.Contract;
     private feeTracker: FeeTracker;
+    private priceService: FathomPriceService;
+    private supabase: SupabaseClient | null = null;
     private isListening: boolean = false;
     private pollingInterval: NodeJS.Timeout | null = null;
     private lastProcessedBlock: number = 0;
@@ -38,16 +44,32 @@ export class NFTEventListener {
         const rpcUrl = process.env.BASE_RPC_URL || 'https://mainnet.base.org';
         this.provider = new ethers.JsonRpcProvider(rpcUrl);
 
-        // Create contract instance
+        // Create contract instances
         this.contract = new ethers.Contract(
             this.NFT_CONTRACT_ADDRESS,
             this.NFT_ABI,
             this.provider
         );
 
-        console.log('[NFTEventListener] Initialized');
-        console.log(`  Contract: ${this.NFT_CONTRACT_ADDRESS}`);
-        console.log(`  Treasury: ${this.TREASURY_ADDRESS}`);
+        this.fathomToken = new ethers.Contract(
+            this.FATHOM_TOKEN_ADDRESS,
+            this.ERC20_ABI,
+            this.provider
+        );
+
+        // Initialize price service
+        this.priceService = new FathomPriceService(rpcUrl);
+
+        // Initialize Supabase if configured
+        try {
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+            const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+            if (supabaseUrl && supabaseKey) {
+                this.supabase = createClient(supabaseUrl, supabaseKey);
+            }
+        } catch (error: any) {
+            // Supabase not configured - that's ok
+        }
     }
 
     /**
@@ -60,18 +82,13 @@ export class NFTEventListener {
         }
 
         try {
-            console.log('[NFTEventListener] Starting event listener (polling mode)...');
-
             // Get the current block to start monitoring from
             const currentBlock = await this.provider.getBlockNumber();
             this.lastProcessedBlock = currentBlock;
-            console.log(`  Monitoring from block: ${currentBlock}`);
 
             // Start polling loop
             this.isListening = true;
             this.pollForEvents();
-
-            console.log('[NFTEventListener] ✅ Now listening for NFT mints');
 
         } catch (error: any) {
             console.error('[NFTEventListener] ❌ Failed to start:', error.message);
@@ -102,8 +119,8 @@ export class NFTEventListener {
                     if (!('args' in event) || !event.args) continue;
 
                     const [minter, quantity, totalPrice] = event.args;
-                    // queryFilter returns events with transactionHash directly
                     const txHash = (event as any).transactionHash || (event as any).log?.transactionHash || 'unknown';
+                    const blockNumber = event.blockNumber;
 
                     console.log('[NFTEventListener] 🎨 NFT Minted!');
                     console.log(`  Minter: ${minter}`);
@@ -111,15 +128,93 @@ export class NFTEventListener {
                     console.log(`  Total Price: ${ethers.formatEther(totalPrice)} FATHOM`);
                     console.log(`  Tx Hash: ${txHash}`);
 
-                    // Calculate treasury revenue (50% of mint price)
-                    const treasuryRevenue = Number(quantity) * this.TREASURY_SHARE;
-                    const treasuryRevenueUSD = treasuryRevenue * 0.0001; // Approximate USD value (adjust based on FATHOM price)
+                    // Get transaction receipt to find Transfer events
+                    try {
+                        const receipt = await this.provider.getTransactionReceipt(txHash);
+                        if (!receipt) {
+                            console.warn(`  ⚠️  No receipt found for ${txHash}`);
+                            continue;
+                        }
 
-                    // Track the fee
-                    this.feeTracker.addNFTSalesFees(treasuryRevenueUSD);
+                        // Parse Transfer events to find transfers to treasury
+                        const transferInterface = new ethers.Interface(this.ERC20_ABI);
+                        const treasuryAddress = this.TREASURY_ADDRESS.toLowerCase();
 
-                    console.log(`  Treasury Revenue: ${treasuryRevenue.toLocaleString()} FATHOM (~$${treasuryRevenueUSD.toFixed(2)})`);
-                    console.log('  ✅ Fee tracked successfully');
+                        let treasuryAmount = BigInt(0);
+
+                        for (const log of receipt.logs) {
+                            // Check if this is a FATHOM token transfer
+                            if (log.address.toLowerCase() !== this.FATHOM_TOKEN_ADDRESS.toLowerCase()) {
+                                continue;
+                            }
+
+                            try {
+                                const parsed = transferInterface.parseLog(log);
+                                if (parsed && parsed.name === 'Transfer') {
+                                    const [from, to, value] = parsed.args;
+                                    if (to.toLowerCase() === treasuryAddress) {
+                                        treasuryAmount += BigInt(value);
+                                        console.log(`  Treasury Transfer: ${ethers.formatEther(value)} FATHOM from ${from}`);
+                                    }
+                                }
+                            } catch (e) {
+                                // Not a Transfer event, skip
+                            }
+                        }
+
+                        if (treasuryAmount === BigInt(0)) {
+                            console.warn('  ⚠️  No FATHOM transfer to treasury found in transaction');
+                            continue;
+                        }
+
+                        const fathomAmount = parseFloat(ethers.formatEther(treasuryAmount));
+
+                        // Get FATHOM price in USD
+                        let fathomPriceUSD = 0;
+                        try {
+                            fathomPriceUSD = await this.priceService.getFathomPriceUSD();
+                        } catch (e) {
+                            console.error('[NFTEventListener] Failed to get FATHOM price:', e);
+                            // Continue with 0 price, will be updated later
+                        }
+
+                        const usdValue = fathomAmount * fathomPriceUSD;
+
+                        // Lookup FID/username for minter
+                        let minterFid: number | null = null;
+                        let minterUsername: string | null = null;
+                        try {
+                            const identity = await IdentityService.resolveWalletToUser(minter.toString());
+                            if (identity) {
+                                minterFid = identity.fid;
+                                minterUsername = identity.username;
+                                console.log(`  FID Lookup: @${minterUsername} (${minterFid})`);
+                            }
+                        } catch (e) {
+                            console.warn(`  ⚠️  Failed to lookup FID for ${minter}:`, e);
+                        }
+
+                        // Save to Supabase
+                        await this.saveToSupabase({
+                            txHash,
+                            blockNumber,
+                            minter: minter.toString(),
+                            minterFid,
+                            minterUsername,
+                            quantity: quantity.toString(),
+                            fathomAmount,
+                            fathomPriceUSD,
+                            usdValue
+                        });
+
+                        // Track in FeeTracker
+                        this.feeTracker.addNFTSalesFees(usdValue);
+
+                        console.log(`  Treasury Revenue: ${fathomAmount.toLocaleString()} FATHOM (~$${usdValue.toFixed(2)})`);
+                        console.log('  ✅ Fee tracked successfully');
+                    } catch (error: any) {
+                        console.error(`  ❌ Error processing mint ${txHash}:`, error.message);
+                    }
                 }
 
                 this.lastProcessedBlock = currentBlock;
@@ -197,6 +292,58 @@ export class NFTEventListener {
             console.log('[NFTEventListener] ✅ Sync complete');
         } catch (error: any) {
             console.error('[NFTEventListener] ❌ Sync failed:', error.message);
+        }
+    }
+
+    /**
+     * Save mint data to Supabase
+     */
+    private async saveToSupabase(data: {
+        txHash: string;
+        blockNumber: number;
+        minter: string;
+        minterFid: number | null;
+        minterUsername: string | null;
+        quantity: string;
+        fathomAmount: number;
+        fathomPriceUSD: number;
+        usdValue: number;
+    }): Promise<void> {
+        if (!this.supabase) {
+            console.warn('[NFTEventListener] Supabase not configured, skipping save');
+            return;
+        }
+
+        try {
+            // Get block timestamp
+            const block = await this.provider.getBlock(data.blockNumber);
+            const timestamp = block ? new Date(block.timestamp * 1000).toISOString() : new Date().toISOString();
+
+            const { error } = await this.supabase.from('nft_mints').insert({
+                tx_hash: data.txHash,
+                block_number: data.blockNumber,
+                minter_address: data.minter,
+                minter_fid: data.minterFid,
+                minter_username: data.minterUsername,
+                quantity: data.quantity,
+                fathom_amount: data.fathomAmount.toString(),
+                fathom_price_usd: data.fathomPriceUSD > 0 ? data.fathomPriceUSD : null,
+                usd_value: data.usdValue > 0 ? data.usdValue : null,
+                timestamp
+            });
+
+            if (error) {
+                // Check if it's a duplicate (unique constraint on tx_hash)
+                if (error.code === '23505') {
+                    console.log(`  ⏭️  Mint ${data.txHash} already in database`);
+                } else {
+                    console.error('[NFTEventListener] Failed to save to Supabase:', error.message);
+                }
+            } else {
+                console.log('[NFTEventListener] ✅ Saved to Supabase');
+            }
+        } catch (error: any) {
+            console.error('[NFTEventListener] Error saving to Supabase:', error.message);
         }
     }
 

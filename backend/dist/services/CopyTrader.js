@@ -21,7 +21,7 @@ class CopyTrader {
     }
     async start() {
         this.isRunning = true;
-        console.log("[CopyTrader] Service started (Silent Mode - awaiting signals)");
+        // CopyTrader started
     }
     async stop() {
         this.isRunning = false;
@@ -50,7 +50,7 @@ class CopyTrader {
         if (!this.isRunning)
             return;
         console.log(`[CopyTrader] Executing COPY SELL for ${tokenMint} (${percentage}%)`);
-        // Note: For sell we need to fetch token balance first 
+        // Note: For sell we need to fetch token balance first
         // This is a simplified version - in prod we check token accounts from WalletManager
     }
     /**

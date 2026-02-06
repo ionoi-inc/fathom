@@ -1,0 +1,13 @@
+{
+  "contractAddress": "0x933D048322066a8d3Bfce85cc23E03Bef3734f72",
+  "burnAddress": "0x000000000000000000000000000000000000dEaD",
+  "treasuryAddress": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+  "wethAddress": "0x4200000000000000000000000000000000000006",
+  "currentBlock": 40815619,
+  "fromBlock": 22000000,
+  "transactions": [],
+  "distributions": [],
+  "stakes": [],
+  "unstakes": [],
+  "claims": []
+}

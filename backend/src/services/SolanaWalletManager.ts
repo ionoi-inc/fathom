@@ -2,9 +2,11 @@
 import { Connection, Keypair, PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
 import dotenv from 'dotenv';
+import path from 'path';
 import fetch from 'cross-fetch';
 
-dotenv.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 /**
  * Manages the Agent's Solana Wallet
@@ -26,7 +28,7 @@ export class SolanaWalletManager {
     private initializeWallet(privateKeyString?: string) {
         try {
             if (!privateKeyString) {
-                console.warn("[SolanaWalletManager] No Private Key provided. Agent functionality limited to read-only.");
+                console.log("[SolanaWalletManager] No Private Key provided. Agent functionality limited to read-only.");
                 return;
             }
 
@@ -48,7 +50,7 @@ export class SolanaWalletManager {
             } else {
                 this.keypair = Keypair.fromSecretKey(secretKey);
             }
-            console.log(`[SolanaWalletManager] Wallet initialized: ${this.keypair.publicKey.toString()}`);
+            // Wallet initialized
         } catch (error) {
             console.error("[SolanaWalletManager] Failed to initialize wallet:", error);
         }

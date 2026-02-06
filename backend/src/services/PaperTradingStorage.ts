@@ -146,8 +146,8 @@ export class PaperTradingStorage {
     async getDailySummary(date: string): Promise<DailyTradingSummary> {
         const trades = await this.loadTradesForDate(date);
 
-        const architectTrades = trades.filter((t) => t.agent === 'ARCHITECT');
-        const hunterTrades = trades.filter((t) => t.agent === 'HUNTER');
+        const fathomTrades = trades.filter((t) => t.agent === 'FATHOM');
+        const abyssTrades = trades.filter((t) => t.agent === 'ABYSS');
 
         const calculateStats = (agentTrades: PaperTrade[]) => {
             const closedTrades = agentTrades.filter((t) => t.outcome);
@@ -162,9 +162,9 @@ export class PaperTradingStorage {
             };
         };
 
-        const architectStats = calculateStats(architectTrades);
-        const hunterStats = calculateStats(hunterTrades);
-        const totalPnl = architectStats.pnl + hunterStats.pnl;
+        const fathomStats = calculateStats(fathomTrades);
+        const abyssStats = calculateStats(abyssTrades);
+        const totalPnl = fathomStats.pnl + abyssStats.pnl;
 
         // Find best/worst trades
         const closedTrades = trades.filter((t) => t.outcome);
@@ -178,8 +178,8 @@ export class PaperTradingStorage {
 
         return {
             date,
-            architect: architectStats,
-            hunter: hunterStats,
+            fathom: fathomStats,
+            abyss: abyssStats,
             totalPnl,
             bestTrade,
             worstTrade,
@@ -224,10 +224,10 @@ export class PaperTradingStorage {
         });
 
         return {
-            ARCHITECT: createAgentPortfolio('ARCHITECT'),
-            HUNTER: createAgentPortfolio('HUNTER'),
+            FATHOM: createAgentPortfolio('FATHOM'),
+            ABYSS: createAgentPortfolio('ABYSS'),
             comparison: {
-                architectOutperformance: 0,
+                fathomOutperformance: 0,
                 totalCombinedPnl: 0,
                 totalCombinedValue: PAPER_TRADING_CONFIG.STARTING_CAPITAL_USD * 2,
             },

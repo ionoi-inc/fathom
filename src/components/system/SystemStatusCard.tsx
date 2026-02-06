@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 interface SystemStatus {
     online: boolean;
     latency: number;
@@ -20,6 +22,18 @@ interface SystemStatusCardProps {
 }
 
 export default function SystemStatusCard({ status }: SystemStatusCardProps) {
+    const [isLocal, setIsLocal] = useState(false);
+
+    useEffect(() => {
+        // Check if we're on localhost
+        setIsLocal(
+            typeof window !== 'undefined' &&
+            (window.location.hostname === 'localhost' ||
+             window.location.hostname === '127.0.0.1' ||
+             window.location.hostname.includes('ngrok') ||
+             window.location.hostname.includes('local'))
+        );
+    }, []);
     if (!status) {
         return (
             <div className="bg-gradient-to-br from-electric-blue/10 to-purple-500/10 border border-electric-blue/30 p-6 rounded-lg">
@@ -81,31 +95,36 @@ export default function SystemStatusCard({ status }: SystemStatusCardProps) {
             <div className="mt-6">
                 <h3 className="text-lg font-semibold text-white mb-4">SERVICES</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-black/40 border border-white/10 p-3 rounded">
-                        <p className="text-xs text-gray-400 uppercase mb-1">Discord Bot</p>
-                        <p className={`text-sm font-bold ${status.services.discord.active ? 'text-green-400' : status.services.discord.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
-                            {status.services.discord.active ? 'ACTIVE' : status.services.discord.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
-                        </p>
-                    </div>
+                    {/* Hide Discord and Farcaster bots in local/dev environment */}
+                    {!isLocal && (
+                        <>
+                            <div className="bg-black/40 border border-white/10 p-3 rounded">
+                                <p className="text-xs text-gray-400 uppercase mb-1">Discord Bot</p>
+                                <p className={`text-sm font-bold ${status.services?.discord?.active ? 'text-green-400' : status.services?.discord?.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
+                                    {status.services?.discord?.active ? 'ACTIVE' : status.services?.discord?.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
+                                </p>
+                            </div>
 
-                    <div className="bg-black/40 border border-white/10 p-3 rounded">
-                        <p className="text-xs text-gray-400 uppercase mb-1">Farcaster Bot</p>
-                        <p className={`text-sm font-bold ${status.services.farcaster.active ? 'text-green-400' : status.services.farcaster.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
-                            {status.services.farcaster.active ? 'ACTIVE' : status.services.farcaster.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
-                        </p>
-                    </div>
+                            <div className="bg-black/40 border border-white/10 p-3 rounded">
+                                <p className="text-xs text-gray-400 uppercase mb-1">Farcaster Bot</p>
+                                <p className={`text-sm font-bold ${status.services?.farcaster?.active ? 'text-green-400' : status.services?.farcaster?.configured ? 'text-yellow-400' : 'text-gray-500'}`}>
+                                    {status.services?.farcaster?.active ? 'ACTIVE' : status.services?.farcaster?.configured ? 'CONFIGURED (Not Running)' : 'NOT CONFIGURED'}
+                                </p>
+                            </div>
+                        </>
+                    )}
 
                     <div className="bg-black/40 border border-white/10 p-3 rounded">
                         <p className="text-xs text-gray-400 uppercase mb-1">Monitoring</p>
-                        <p className={`text-sm font-bold ${status.services.monitoring.active ? 'text-green-400' : 'text-gray-500'}`}>
-                            {status.services.monitoring.active ? `ACTIVE (${status.services.monitoring.targets} targets)` : 'INACTIVE'}
+                        <p className={`text-sm font-bold ${status.services?.monitoring?.active ? 'text-green-400' : 'text-gray-500'}`}>
+                            {status.services?.monitoring?.active ? `ACTIVE (${status.services?.monitoring?.targets || 0} targets)` : 'INACTIVE'}
                         </p>
                     </div>
 
                     <div className="bg-black/40 border border-white/10 p-3 rounded">
                         <p className="text-xs text-gray-400 uppercase mb-1">Copy Trading</p>
-                        <p className={`text-sm font-bold ${status.services.copyTrading.active ? 'text-green-400' : 'text-gray-500'}`}>
-                            {status.services.copyTrading.active ? 'ACTIVE' : 'INACTIVE'}
+                        <p className={`text-sm font-bold ${status.services?.copyTrading?.active ? 'text-green-400' : 'text-gray-500'}`}>
+                            {status.services?.copyTrading?.active ? 'ACTIVE' : 'INACTIVE'}
                         </p>
                     </div>
                 </div>

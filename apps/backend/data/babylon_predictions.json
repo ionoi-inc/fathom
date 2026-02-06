@@ -1,0 +1,117 @@
+[
+  {
+    "marketId": "market-1",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 80,
+    "reasoning": "test",
+    "id": "pos-1",
+    "result": "WIN",
+    "timestamp": "2026-01-07T01:02:15.501Z",
+    "winnings": 0.5
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-1",
+    "result": "WIN",
+    "timestamp": "2026-01-07T01:02:15.506Z",
+    "winnings": 1
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-2",
+    "result": "WIN",
+    "timestamp": "2026-01-07T01:02:15.507Z",
+    "winnings": 1
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-3",
+    "result": "WIN",
+    "timestamp": "2026-01-07T01:02:15.508Z",
+    "winnings": 1
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-4",
+    "result": "LOSS",
+    "timestamp": "2026-01-07T01:02:15.509Z",
+    "losses": 1
+  },
+  {
+    "marketId": "market-1",
+    "outcome": "YES",
+    "confidence": 70,
+    "amount": 0.3,
+    "reasoning": "Predict YES with 70% confidence. Stake 0.3 SOL.",
+    "id": "pos-1",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:02:16.547Z"
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-1",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:09:43.741Z"
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-2",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:09:43.749Z"
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-3",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:09:43.752Z"
+  },
+  {
+    "marketId": "m",
+    "outcome": "YES",
+    "amount": 10,
+    "confidence": 50,
+    "reasoning": "t",
+    "id": "pred-4",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:09:43.771Z"
+  },
+  {
+    "marketId": "market-1",
+    "outcome": "YES",
+    "confidence": 70,
+    "amount": 0.3,
+    "reasoning": "Predict YES with 70% confidence. Stake 0.3 SOL.",
+    "id": "pos-1",
+    "result": "PENDING",
+    "timestamp": "2026-01-07T01:09:44.822Z"
+  }
+]

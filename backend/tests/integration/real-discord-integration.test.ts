@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Connection, Keypair } from '@solana/web3.js';
 import { DiscordService } from '../../src/services/DiscordService';
 import { AgentTreasury } from '../../src/services/AgentTreasury';

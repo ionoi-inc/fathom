@@ -4,7 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 
-dotenv.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv.config({ path: path.join(__dirname, '../../../.env') });
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const CACHE_FILE = path.join(process.cwd(), 'data', 'parsed_tx_cache.json');
@@ -100,7 +101,7 @@ export class TransactionParser {
         };
 
         const prompt = `Analyze this Base (EVM) transaction receipt.
-        
+
 Receipt:
 ${JSON.stringify(receiptSummary, null, 2)}
 

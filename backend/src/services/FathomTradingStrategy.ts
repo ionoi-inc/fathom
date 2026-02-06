@@ -300,18 +300,18 @@ export class FathomTradingStrategy {
      * Get minimum confidence threshold for this agent
      */
     protected getMinConfidence(): number {
-        return this.agent === 'ARCHITECT'
-            ? PAPER_TRADING_CONFIG.ARCHITECT_MIN_CONFIDENCE
-            : PAPER_TRADING_CONFIG.HUNTER_MIN_CONFIDENCE;
+        return this.agent === 'FATHOM'
+            ? PAPER_TRADING_CONFIG.FATHOM_MIN_CONFIDENCE
+            : PAPER_TRADING_CONFIG.ABYSS_MIN_CONFIDENCE;
     }
 
     /**
      * Get maximum hold time for this agent
      */
     protected getMaxHoldHours(): number {
-        return this.agent === 'ARCHITECT'
-            ? PAPER_TRADING_CONFIG.ARCHITECT_MAX_HOLD_HOURS
-            : PAPER_TRADING_CONFIG.HUNTER_MAX_HOLD_HOURS;
+        return this.agent === 'FATHOM'
+            ? PAPER_TRADING_CONFIG.FATHOM_MAX_HOLD_HOURS
+            : PAPER_TRADING_CONFIG.ABYSS_MAX_HOLD_HOURS;
     }
 
     /**
@@ -327,33 +327,33 @@ export class FathomTradingStrategy {
      * Get position size multiplier for this agent
      */
     getSizeMultiplier(): number {
-        return this.agent === 'ARCHITECT'
-            ? PAPER_TRADING_CONFIG.ARCHITECT_SIZE_MULTIPLIER
-            : PAPER_TRADING_CONFIG.HUNTER_SIZE_MULTIPLIER;
+        return this.agent === 'FATHOM'
+            ? PAPER_TRADING_CONFIG.FATHOM_SIZE_MULTIPLIER
+            : PAPER_TRADING_CONFIG.ABYSS_SIZE_MULTIPLIER;
     }
 }
 
 /**
- * Architect Strategy - Conservative, higher confidence required
+ * Fathom Strategy - Conservative, higher confidence required
  */
-export class ArchitectStrategy extends FathomTradingStrategy {
+export class FathomStrategy extends FathomTradingStrategy {
     constructor(quantService: QuantFactorService, priceService: FathomPriceService) {
-        super(quantService, priceService, 'ARCHITECT');
+        super(quantService, priceService, 'FATHOM');
     }
 
     protected evaluateEntry(factors: FactorResult, currentPrice: number): TradeSignal {
         const signal = super.evaluateEntry(factors, currentPrice);
 
-        // Architect requires higher confidence
+        // Fathom requires higher confidence
         if (signal.action === 'BUY' && signal.confidence < 0.70) {
             return {
                 ...signal,
                 action: 'HOLD',
-                reason: `ARCHITECT requires ≥70% confidence (got ${(signal.confidence * 100).toFixed(1)}%); ` + signal.reason,
+                reason: `FATHOM requires ≥70% confidence (got ${(signal.confidence * 100).toFixed(1)}%); ` + signal.reason,
             };
         }
 
-        // Architect takes larger positions when confident
+        // Fathom takes larger positions when confident
         if (signal.action === 'BUY' && signal.size === 'SMALL') {
             return { ...signal, size: 'MEDIUM' };
         }
@@ -366,32 +366,32 @@ export class ArchitectStrategy extends FathomTradingStrategy {
 }
 
 /**
- * Hunter Strategy - Aggressive, lower confidence threshold
+ * Abyss Strategy - Aggressive, lower confidence threshold
  */
-export class HunterStrategy extends FathomTradingStrategy {
+export class AbyssStrategy extends FathomTradingStrategy {
     constructor(quantService: QuantFactorService, priceService: FathomPriceService) {
-        super(quantService, priceService, 'HUNTER');
+        super(quantService, priceService, 'ABYSS');
     }
 
     protected evaluateEntry(factors: FactorResult, currentPrice: number): TradeSignal {
         const signal = super.evaluateEntry(factors, currentPrice);
 
-        // Hunter accepts lower confidence (55%+)
+        // Abyss accepts lower confidence (55%+)
         if (signal.action === 'HOLD' && signal.confidence >= 0.55) {
             return {
                 ...signal,
                 action: 'BUY',
                 size: 'SMALL',
-                reason: `HUNTER aggressive entry at ${(signal.confidence * 100).toFixed(1)}% confidence; ` + signal.reason,
+                reason: `ABYSS aggressive entry at ${(signal.confidence * 100).toFixed(1)}% confidence; ` + signal.reason,
             };
         }
 
-        // Hunter takes smaller positions (managed by multiplier in PaperTradingService)
+        // Abyss takes smaller positions (managed by multiplier in PaperTradingService)
         return signal;
     }
 
     /**
-     * Hunter has tighter stop-loss
+     * Abyss has tighter stop-loss
      */
     async analyzeExit(
         entryPrice: number,
@@ -400,13 +400,13 @@ export class HunterStrategy extends FathomTradingStrategy {
     ): Promise<{ shouldExit: boolean; reason: string }> {
         const baseExit = await super.analyzeExit(entryPrice, entryTimestamp, currentPrice);
 
-        // Hunter exits quicker on losses (tighter stop)
+        // Abyss exits quicker on losses (tighter stop)
         const pnlPercent = ((currentPrice - entryPrice) / entryPrice) * 100;
         if (pnlPercent <= -3) {
-            // 3% stop for Hunter vs 5% for Architect
+            // 3% stop for Abyss vs 5% for Fathom
             return {
                 shouldExit: true,
-                reason: `HUNTER tight stop at ${pnlPercent.toFixed(2)}%`,
+                reason: `ABYSS tight stop at ${pnlPercent.toFixed(2)}%`,
             };
         }
 

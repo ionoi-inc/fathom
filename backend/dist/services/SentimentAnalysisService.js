@@ -5,10 +5,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SentimentAnalysisService = void 0;
 const FarcasterService_1 = require("./FarcasterService");
-const PersonalityService_1 = require("./PersonalityService");
+// PersonalityService removed - using ElizaOS via elizaChatService when needed
 const axios_1 = __importDefault(require("axios"));
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
+const supabase_js_1 = require("@supabase/supabase-js");
 const DATA_DIR = path_1.default.join(process.cwd(), 'data');
 const SENTIMENT_DIR = path_1.default.join(DATA_DIR, 'sentiment');
 const CASTS_DIR = path_1.default.join(SENTIMENT_DIR, 'casts');
@@ -21,11 +22,25 @@ const INSIGHTS_DIR = path_1.default.join(SENTIMENT_DIR, 'insights');
 });
 class SentimentAnalysisService {
     farcasterService;
-    personalityService;
     cacheExpiryMs = 3600000; // 1 hour
+    supabase = null;
     constructor() {
         this.farcasterService = new FarcasterService_1.FarcasterService();
-        this.personalityService = new PersonalityService_1.PersonalityService();
+        // Initialize Supabase for persistence
+        try {
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+            const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+            if (supabaseUrl && supabaseKey) {
+                this.supabase = (0, supabase_js_1.createClient)(supabaseUrl, supabaseKey);
+                console.log('[SentimentAnalysis] Supabase client initialized');
+            }
+            else {
+                console.warn('[SentimentAnalysis] Supabase not configured - insights will only be saved locally');
+            }
+        }
+        catch (error) {
+            console.warn('[SentimentAnalysis] Failed to initialize Supabase:', error.message);
+        }
     }
     /**
      * Normalize username (remove .eth suffix if present)
@@ -34,7 +49,7 @@ class SentimentAnalysisService {
         return username.replace(/\.eth$/i, '');
     }
     /**
-     * Resolve username to FID
+     * Resolve username to FID and fetch user info (including pfp_url)
      */
     async resolveUsernameToFid(username) {
         try {
@@ -55,7 +70,12 @@ class SentimentAnalysisService {
                 const data = await searchResult.json();
                 const users = data.result?.users || data.users || [];
                 if (users.length > 0) {
-                    return users[0].fid;
+                    const user = users[0];
+                    return {
+                        fid: user.fid,
+                        pfpUrl: user.pfp?.url || user.pfp_url || undefined,
+                        label: user.display_name || user.username || undefined
+                    };
                 }
             }
             return null;
@@ -116,11 +136,13 @@ class SentimentAnalysisService {
         fs_1.default.writeFileSync(filePath, JSON.stringify(data, null, 2));
     }
     /**
-     * Save insights to cache
+     * Save insights to local cache AND Supabase
      */
-    saveInsights(username, fid, insights) {
+    async saveInsights(username, fid, insights) {
         const filePath = this.getInsightsFilePath(username);
         fs_1.default.writeFileSync(filePath, JSON.stringify(insights, null, 2));
+        // Also save to Supabase for public viewing
+        await this.saveInsightsToSupabase(insights);
     }
     /**
      * Load cached insights
@@ -151,15 +173,15 @@ class SentimentAnalysisService {
             }
         }
         // Resolve username to FID
-        const fid = await this.resolveUsernameToFid(username);
-        if (!fid) {
+        const userInfo = await this.resolveUsernameToFid(username);
+        if (!userInfo) {
             throw new Error(`Could not resolve username ${username} to FID`);
         }
         // Fetch fresh casts
-        console.log(`[SentimentAnalysis] Fetching casts for ${username} (FID: ${fid})`);
-        const casts = await this.farcasterService.fetchUserCasts(fid, 100);
+        console.log(`[SentimentAnalysis] Fetching casts for ${username} (FID: ${userInfo.fid})`);
+        const casts = await this.farcasterService.fetchUserCasts(userInfo.fid, 100);
         // Save to cache
-        this.saveCasts(username, fid, casts);
+        this.saveCasts(username, userInfo.fid, casts);
         return casts;
     }
     /**
@@ -169,11 +191,12 @@ class SentimentAnalysisService {
         if (casts.length === 0) {
             throw new Error(`No casts available for ${username}`);
         }
-        // Resolve FID
-        const fid = await this.resolveUsernameToFid(username);
-        if (!fid) {
+        // Resolve FID and get user info (pfp, label)
+        const userInfo = await this.resolveUsernameToFid(username);
+        if (!userInfo) {
             throw new Error(`Could not resolve username ${username} to FID`);
         }
+        const { fid, pfpUrl, label } = userInfo;
         // Prepare cast content for analysis
         const castTexts = casts
             .slice(0, 50) // Limit to most recent 50 for token efficiency
@@ -347,6 +370,8 @@ Return ONLY the JSON object, nothing else.`;
             const insights = {
                 username,
                 fid,
+                pfpUrl: pfpUrl || undefined,
+                label: label || undefined,
                 lastFetched: new Date().toISOString(),
                 lastAnalyzed: new Date().toISOString(),
                 tradingStyle: insightsData.tradingStyle || 'Unknown',
@@ -374,14 +399,19 @@ Return ONLY the JSON object, nothing else.`;
                 keyThemes: insightsData.keyThemes || [],
                 summary: insightsData.summary || 'Analysis completed'
             };
-            // Save insights
-            this.saveInsights(username, fid, insights);
+            // Save insights locally AND to Supabase for public viewing
+            await this.saveInsights(username, fid, insights);
             return insights;
         }
         catch (error) {
             console.error(`[SentimentAnalysis] Failed to analyze casts for ${username}:`, error.message);
-            // Return fallback insights
-            return this.createFallbackInsights(username, fid, casts);
+            // Try to get user info for fallback
+            const userInfo = await this.resolveUsernameToFid(username);
+            const fallbackFid = userInfo?.fid || 0;
+            const fallbackPfpUrl = userInfo?.pfpUrl;
+            const fallbackLabel = userInfo?.label;
+            // Return fallback insights (which will be saved to Supabase)
+            return await this.createFallbackInsights(username, fallbackFid, casts, fallbackPfpUrl, fallbackLabel);
         }
     }
     /**
@@ -509,12 +539,14 @@ Return ONLY the JSON object, nothing else.`;
     /**
      * Create fallback insights when analysis fails
      */
-    createFallbackInsights(username, fid, casts) {
+    async createFallbackInsights(username, fid, casts, pfpUrl, label) {
         const postingFrequency = this.calculatePostingFrequency(casts);
         const fallback = this.fallbackAnalysis(casts);
-        return {
+        const fallbackInsights = {
             username,
             fid,
+            pfpUrl: pfpUrl || undefined,
+            label: label || undefined,
             lastFetched: new Date().toISOString(),
             lastAnalyzed: new Date().toISOString(),
             tradingStyle: fallback.tradingStyle,
@@ -532,6 +564,9 @@ Return ONLY the JSON object, nothing else.`;
             keyThemes: fallback.keyThemes,
             summary: fallback.summary
         };
+        // Save fallback insights to Supabase as well
+        await this.saveInsightsToSupabase(fallbackInsights);
+        return fallbackInsights;
     }
     /**
      * Fetch and analyze user (complete flow)
@@ -555,6 +590,61 @@ Return ONLY the JSON object, nothing else.`;
         return await this.analyzeUserCasts(username, casts);
     }
     /**
+     * Save insights to Supabase for public viewing
+     */
+    async saveInsightsToSupabase(insights) {
+        if (!this.supabase) {
+            console.warn('[SentimentAnalysis] Supabase not configured, skipping Supabase save');
+            return;
+        }
+        try {
+            // Transform insights to match Supabase schema
+            // Note: token_mentions is JSONB, so we pass the object directly (Supabase handles conversion)
+            // JSONB fields cannot be null - use empty object {} instead
+            const supabaseData = {
+                username: insights.username,
+                fid: insights.fid || null,
+                pfp_url: insights.pfpUrl || null,
+                label: insights.label || null,
+                last_fetched: insights.lastFetched || null,
+                last_analyzed: insights.lastAnalyzed || new Date().toISOString(),
+                trading_style: insights.tradingStyle || null,
+                token_preferences: insights.tokenPreferences || [],
+                token_mentions: insights.tokenMentions || {}, // JSONB field - use {} instead of null (Supabase rejects null)
+                sentiment_trend_overall: insights.sentimentTrend?.overall || null,
+                sentiment_trend_score: insights.sentimentTrend?.score !== undefined ? insights.sentimentTrend.score : null,
+                sentiment_trend_recent_change: insights.sentimentTrend?.recentChange !== undefined ? insights.sentimentTrend.recentChange : null,
+                posting_frequency_avg_per_day: insights.postingFrequency?.averagePerDay !== undefined ? insights.postingFrequency.averagePerDay : null,
+                posting_frequency_most_active_days: insights.postingFrequency?.mostActiveDays || [],
+                posting_frequency_pattern: insights.postingFrequency?.postingPattern || null,
+                risk_tolerance: insights.riskTolerance || null,
+                market_timing_pattern: insights.marketTiming?.pattern || null,
+                market_timing_typical_hold_time: insights.marketTiming?.typicalHoldTime || null,
+                community_engagement_style: insights.communityEngagement?.style || null,
+                community_engagement_interaction_level: insights.communityEngagement?.interactionLevel || null,
+                key_themes: insights.keyThemes || [],
+                summary: insights.summary || null,
+                updated_at: new Date().toISOString()
+            };
+            // Upsert (insert or update if exists)
+            const { error } = await this.supabase
+                .from('user_sentiment_insights')
+                .upsert(supabaseData, {
+                onConflict: 'username',
+                ignoreDuplicates: false
+            });
+            if (error) {
+                console.error('[SentimentAnalysis] Failed to save to Supabase:', error.message);
+            }
+            else {
+                console.log(`[SentimentAnalysis] ✅ Saved insights to Supabase for ${insights.username}`);
+            }
+        }
+        catch (error) {
+            console.error('[SentimentAnalysis] Error saving to Supabase:', error.message);
+        }
+    }
+    /**
      * Get insights for a user (cached or fresh)
      */
     async getUserInsights(username) {
@@ -570,6 +660,120 @@ Return ONLY the JSON object, nothing else.`;
         return fs_1.default.readdirSync(INSIGHTS_DIR)
             .filter(file => file.endsWith('.json'))
             .map(file => file.replace('.json', ''));
+    }
+    /**
+     * Analyze Discord messages for sentiment and token mentions
+     */
+    async analyzeDiscordMessages(username, messages) {
+        if (messages.length === 0) {
+            return { sentiment: 0.5, tokenMentions: {} };
+        }
+        const messageTexts = messages
+            .slice(0, 50) // Limit to most recent 50
+            .map(msg => `[${new Date(msg.timestamp).toLocaleDateString()}] ${msg.content}`)
+            .join('\n\n');
+        // Use similar analysis approach as Farcaster casts
+        const tokenMentions = this.extractTokensFromText(messageTexts);
+        const sentiment = this.calculateBasicSentiment(messageTexts);
+        return {
+            sentiment,
+            tokenMentions
+        };
+    }
+    /**
+     * Analyze Telegram messages for sentiment and token mentions
+     */
+    async analyzeTelegramMessages(username, messages) {
+        if (messages.length === 0) {
+            return { sentiment: 0.5, tokenMentions: {} };
+        }
+        const messageTexts = messages
+            .slice(0, 50) // Limit to most recent 50
+            .map(msg => `[${new Date(msg.date).toLocaleDateString()}] ${msg.text}`)
+            .join('\n\n');
+        // Use similar analysis approach as Farcaster casts
+        const tokenMentions = this.extractTokensFromText(messageTexts);
+        const sentiment = this.calculateBasicSentiment(messageTexts);
+        return {
+            sentiment,
+            tokenMentions
+        };
+    }
+    /**
+     * Get multi-platform sentiment aggregation
+     */
+    async getMultiPlatformSentiment(username) {
+        const farcasterInsights = await this.getUserInsights(username);
+        // For now, return structure - will be populated when Discord/Telegram collectors are active
+        const multiPlatform = {
+            farcaster: farcasterInsights ? {
+                sentiment: farcasterInsights.sentimentTrend?.score || 0.5,
+                tokenMentions: farcasterInsights.tokenMentions || {}
+            } : undefined,
+            crossPlatformCorrelation: 0.5 // Placeholder - will be calculated with real data
+        };
+        return multiPlatform;
+    }
+    /**
+     * Extract tokens from text using regex patterns
+     */
+    extractTokensFromText(text) {
+        const tokenMentions = {};
+        const tokenPatterns = [
+            /\b([A-Z]{2,6})\b/g,
+            /\$([A-Z]{2,6})\b/g,
+            /\b(ethereum|bitcoin|solana|base|degen|weth|usdc|usdt|dai|matic|avax|arb|op|polygon|arbitrum|optimism)\b/gi
+        ];
+        const commonTokens = new Set(['ETH', 'BTC', 'SOL', 'BASE', 'DEGEN', 'WETH', 'USDC', 'USDT', 'DAI', 'MATIC', 'AVAX', 'ARB', 'OP', 'POLYGON', 'ARBITRUM', 'OPTIMISM']);
+        tokenPatterns.forEach(pattern => {
+            try {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    const token = (match[1] || match[0]).toUpperCase().replace('$', '');
+                    if (token && token.length >= 2 && token.length <= 6 && this.isLikelyToken(token)) {
+                        if (!tokenMentions[token]) {
+                            tokenMentions[token] = {
+                                tokenSymbol: token,
+                                count: 0,
+                                contexts: [],
+                                sentiment: 'NEUTRAL',
+                                firstMentioned: new Date().toISOString(),
+                                lastMentioned: new Date().toISOString(),
+                                averageSentimentScore: 0.5
+                            };
+                        }
+                        tokenMentions[token].count++;
+                    }
+                }
+            }
+            catch (error) {
+                // Skip if pattern matching fails
+            }
+        });
+        return tokenMentions;
+    }
+    /**
+     * Calculate basic sentiment from text
+     */
+    calculateBasicSentiment(text) {
+        const lowercaseText = text.toLowerCase();
+        const bullishKeywords = ['moon', 'bullish', 'buy', 'long', 'pump', 'rocket', 'gem', 'alpha', 'bull'];
+        const bearishKeywords = ['dump', 'bearish', 'sell', 'short', 'crash', 'rug', 'scam', 'warning', 'bear'];
+        let bullishCount = 0;
+        let bearishCount = 0;
+        bullishKeywords.forEach(kw => {
+            if (lowercaseText.includes(kw))
+                bullishCount++;
+        });
+        bearishKeywords.forEach(kw => {
+            if (lowercaseText.includes(kw))
+                bearishCount++;
+        });
+        // Return normalized sentiment score (0-1)
+        if (bullishCount === 0 && bearishCount === 0)
+            return 0.5;
+        const total = bullishCount + bearishCount;
+        return bullishCount / total;
     }
 }
 exports.SentimentAnalysisService = SentimentAnalysisService;

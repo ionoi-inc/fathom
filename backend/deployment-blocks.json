@@ -1,0 +1,37 @@
+{
+  "timestamp": "2026-01-16T14:42:19.355Z",
+  "currentBlock": 40892595,
+  "addresses": {
+    "stakingContract": {
+      "address": "0x933D048322066a8d3Bfce85cc23E03Bef3734f72",
+      "deployment": {
+        "block": 40768793,
+        "timestamp": 1768326933000,
+        "timestampISO": "2026-01-13T17:55:33.000Z"
+      }
+    },
+    "retakeWallet": {
+      "address": "0x407e95e25c5F8a8d9b5011505c259F640B3c5d89",
+      "firstTransaction": {
+        "block": 22000000,
+        "note": "Approximation - manual verification needed"
+      }
+    },
+    "fathomWallet": {
+      "address": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+      "firstTransaction": {
+        "block": 22000000,
+        "note": "Approximation - manual verification needed"
+      }
+    },
+    "clankerFeeLocker": {
+      "address": "0xF3622742b1E446D92e45E22923Ef11C2fcD55D68",
+      "deployment": {
+        "block": 31526701,
+        "timestamp": 1749842749000,
+        "timestampISO": "2025-06-13T19:25:49.000Z"
+      }
+    }
+  },
+  "minimumBlock": 40768793
+}

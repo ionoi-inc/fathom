@@ -1,0 +1,101 @@
+# Bun vs Node.js for ElizaOS - Do You Need to Convert?
+
+## Short Answer: **NO, you don't need Bun**
+
+Your current Node.js/npm setup works fine with ElizaOS. Here's why:
+
+## The Difference
+
+### ElizaOS CLI Requires Bun
+The `elizaos` command-line tool (used for `elizaos create` and `elizaos start`) requires Bun because:
+- It uses Bun-specific APIs for process execution
+- It's designed to work with the ElizaOS monorepo structure
+- It uses Bun's package manager features
+
+### ElizaOS Runtime Works with Node.js
+The **ElizaOS core library** (`@ai16z/eliza` package) works perfectly with Node.js because:
+- It's published as a standard npm package
+- It has Node.js-compatible builds
+- It doesn't use Bun-specific APIs
+- It's just TypeScript/JavaScript code
+
+## Your Current Setup
+
+You're using:
+- ✅ **Node.js** runtime
+- ✅ **npm** package manager
+- ✅ **TypeScript** compiler (`tsc`)
+- ✅ **Published npm package** `@ai16z/eliza@0.1.6`
+
+This is **completely fine** and works correctly!
+
+## When You WOULD Need Bun
+
+You'd only need Bun if you were:
+1. **Using the ElizaOS CLI** (`elizaos create`, `elizaos start`)
+2. **Developing ElizaOS itself** (the monorepo)
+3. **Using workspace dependencies** (`workspace:*` in package.json)
+
+But you're:
+- ✅ Using the **library directly** (not the CLI)
+- ✅ Using **published npm packages** (not source code)
+- ✅ Building with **TypeScript** (not Bun's build system)
+
+## Proof It Works
+
+Your build completed successfully:
+```bash
+npm run build  # ✅ Works fine
+```
+
+The ElizaOS runtime (`AgentRuntime`) runs on Node.js just fine because:
+- It's standard JavaScript/TypeScript
+- No Bun-specific APIs are used in the runtime
+- The published package is Node.js-compatible
+
+## What the Docs Show
+
+The ElizaOS docs show:
+```bash
+bun i -g elizaos    # CLI installation (requires Bun)
+elizaos create      # CLI command (requires Bun)
+elizaos start       # CLI command (requires Bun)
+```
+
+But you're **not using the CLI** - you're:
+- Installing via npm: `npm install @ai16z/eliza`
+- Using the library directly: `import { AgentRuntime } from '@ai16z/eliza'`
+- Building with TypeScript: `tsc`
+
+## Performance Considerations
+
+Bun is faster, but:
+- ✅ Your current setup works fine
+- ✅ Node.js performance is sufficient for your use case
+- ✅ Converting would require significant changes
+- ✅ No functional benefits for your use case
+
+## When to Consider Bun
+
+Consider Bun if:
+- You want faster startup times
+- You want faster package installation
+- You're starting a new project
+- You want to use the ElizaOS CLI
+
+But for your existing setup:
+- ✅ **Stick with Node.js/npm** - it works perfectly
+- ✅ **No conversion needed**
+- ✅ **Focus on fixing the actual issues** (which we just did)
+
+## Summary
+
+**You don't need Bun.** Your Node.js setup works fine with ElizaOS because:
+1. You're using the published npm package (not the CLI)
+2. The runtime library is Node.js-compatible
+3. Your build system works correctly
+4. No Bun-specific features are needed
+
+The TypeScript errors we fixed were unrelated to Bun/Node.js - they were just missing type exports in the package version you're using.
+
+**Keep using Node.js/npm - it's working correctly!** 🎉

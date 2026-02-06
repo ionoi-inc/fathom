@@ -1,23 +1,23 @@
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { DiscordService } from '../../src/services/DiscordService';
 import { AgentTreasury } from '../../src/services/AgentTreasury';
 import { AgentSignalService } from '../../src/services/AgentSignalService';
 
 // Mock Discord.js
-jest.mock('discord.js', () => ({
-    Client: jest.fn().mockImplementation(() => ({
-        login: jest.fn().mockResolvedValue(undefined),
-        on: jest.fn(),
-        once: jest.fn(),
+vi.mock('discord.js', () => ({
+    Client: vi.fn().mockImplementation(() => ({
+        login: vi.fn().mockResolvedValue(undefined),
+        on: vi.fn(),
+        once: vi.fn(),
         channels: {
-            fetch: jest.fn(),
+            fetch: vi.fn(),
         },
         user: {
             username: 'TestBot',
             id: '123456789',
         },
-        isReady: jest.fn().mockReturnValue(true),
-        destroy: jest.fn(),
+        isReady: vi.fn().mockReturnValue(true),
+        destroy: vi.fn(),
     })),
     GatewayIntentBits: {
         Guilds: 1,
@@ -77,13 +77,13 @@ describe('Discord Token Integration Tests', () => {
 
             // Mock channel
             const mockChannel = {
-                send: jest.fn().mockResolvedValue(undefined),
+                send: vi.fn().mockResolvedValue(undefined),
             };
 
             (discordService as any).client = {
-                isReady: jest.fn().mockReturnValue(true),
+                isReady: vi.fn().mockReturnValue(true),
                 channels: {
-                    fetch: jest.fn().mockResolvedValue(mockChannel),
+                    fetch: vi.fn().mockResolvedValue(mockChannel),
                 },
             };
 

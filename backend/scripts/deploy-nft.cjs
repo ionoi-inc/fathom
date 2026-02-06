@@ -133,9 +133,38 @@ async function main() {
     console.log("✅ All validations passed!");
 
     // Save deployment info
+    // ============================================================================
+    // ADDRESS TRACKING SYSTEM:
+    // ============================================================================
+    // All contract addresses are saved to multiple locations for safety:
+    //
+    // 1. Network-specific file: deployments/base-nft.json (or baseSepolia-nft.json)
+    //    - Primary location for this deployment
+    //    - Network-specific, easy to find
+    //    - Used by upgrade scripts
+    //
+    // 2. Timestamped backup: deployments/deployment-{timestamp}.json
+    //    - Historical record of all deployments
+    //    - Useful for tracking deployment history
+    //
+    // 3. Latest reference: deployments/latest-deployment.json
+    //    - Created by post-deployment-update.cjs script
+    //    - Quick reference for most recent deployment
+    //
+    // TO UPDATE ADDRESSES:
+    // - Frontend: Edit src/lib/constants.ts → NFT_CONTRACT_ADDRESS
+    // - Environment: Set NFT_PROXY_ADDRESS in .env for upgrade scripts
+    // - Always use PROXY address (not implementation) for interactions
+    // ============================================================================
+
+    const network = await ethers.provider.getNetwork();
+    const networkName = network.chainId === 8453n ? "base" :
+                       network.chainId === 84532n ? "baseSepolia" :
+                       network.name || "unknown";
+
     const deploymentInfo = {
-        network: (await ethers.provider.getNetwork()).name,
-        chainId: (await ethers.provider.getNetwork()).chainId.toString(),
+        network: networkName,
+        chainId: network.chainId.toString(),
         proxyAddress,
         implementationAddress: implAddress,
         deployer: deployer.address,
@@ -146,6 +175,17 @@ async function main() {
             maxSupply: MAX_SUPPLY.toString(),
             treasury: TREASURY,
             baseURI: BASE_URI
+        },
+        explorer: {
+            proxy: `https://${networkName === "base" ? "basescan.org" : "sepolia.basescan.org"}/address/${proxyAddress}`,
+            implementation: `https://${networkName === "base" ? "basescan.org" : "sepolia.basescan.org"}/address/${implAddress}`
+        },
+        // IMPORTANT: Always use proxyAddress for frontend and interactions
+        // The implementation address is only needed for upgrades
+        notes: {
+            frontendConstant: "src/lib/constants.ts → NFT_CONTRACT_ADDRESS",
+            envVariable: "NFT_PROXY_ADDRESS (for upgrade scripts)",
+            upgradeScript: "Use proxyAddress with upgrades.upgradeProxy()"
         }
     };
 
@@ -154,64 +194,134 @@ async function main() {
         fs.mkdirSync(deploymentDir, { recursive: true });
     }
 
-    const filename = `deployment-${Date.now()}.json`;
+    // Save to network-specific file (primary location)
+    const networkFile = `${networkName}-nft.json`;
+    const networkPath = path.join(deploymentDir, networkFile);
+    fs.writeFileSync(networkPath, JSON.stringify(deploymentInfo, null, 2));
+    console.log("\n💾 Deployment info saved to:", networkFile, "(PRIMARY LOCATION)");
+
+    // Also save timestamped backup for history
+    const timestampFile = `deployment-${Date.now()}.json`;
     fs.writeFileSync(
-        path.join(deploymentDir, filename),
+        path.join(deploymentDir, timestampFile),
         JSON.stringify(deploymentInfo, null, 2)
     );
+    console.log("💾 Backup saved to:", timestampFile, "(HISTORICAL RECORD)");
 
-    console.log("\n💾 Deployment info saved to:", filename);
-    console.log("\n📋 IMPORTANT: Run post-deployment helper to track addresses:");
-    console.log("   node scripts/post-deployment-update.cjs");
-    console.log("\n   This will:");
-    console.log("   - Save addresses to latest-deployment.json");
-    console.log("   - Show instructions for updating frontend");
-    console.log("   - Prepare for future upgrades");
+    // Create/update latest-deployment.json for quick reference
+    const latestPath = path.join(deploymentDir, "latest-deployment.json");
+    fs.writeFileSync(latestPath, JSON.stringify({
+        proxyAddress,
+        implementationAddress: implAddress,
+        network: networkName,
+        chainId: network.chainId.toString(),
+        deploymentFile: networkFile,
+        timestamp: deploymentInfo.timestamp,
+        config: deploymentInfo.config
+    }, null, 2));
+    console.log("💾 Latest reference saved to: latest-deployment.json");
 
-    // Contract Verification
+    // Update master contracts tracking file
+    const allContractsPath = path.join(deploymentDir, "all-contracts.json");
+    let allContracts = {};
+    if (fs.existsSync(allContractsPath)) {
+        allContracts = JSON.parse(fs.readFileSync(allContractsPath, "utf8"));
+    } else {
+        allContracts = {
+            network: networkName,
+            chainId: network.chainId.toString(),
+            lastUpdated: new Date().toISOString()
+        };
+        allContracts[networkName] = {};
+    }
+
+    if (!allContracts[networkName]) allContracts[networkName] = {};
+    allContracts[networkName].nft = {
+        proxy: proxyAddress,
+        implementation: implAddress,
+        deployed: deploymentInfo.timestamp,
+        explorer: deploymentInfo.explorer,
+        config: deploymentInfo.config,
+        notes: {
+            frontendConstant: "src/lib/constants.ts → NFT_CONTRACT_ADDRESS",
+            useProxy: "Always use PROXY address for interactions"
+        }
+    };
+    allContracts.lastUpdated = new Date().toISOString();
+
+    fs.writeFileSync(allContractsPath, JSON.stringify(allContracts, null, 2));
+    console.log("💾 Master contracts file updated: all-contracts.json");
+    console.log("");
+
+    console.log("📋 ADDRESS TRACKING:");
+    console.log("   ✅ Network-specific: deployments/" + networkFile);
+    console.log("   ✅ Historical backup: deployments/" + timestampFile);
+    console.log("   ✅ Latest reference: deployments/latest-deployment.json");
+    console.log("");
+    console.log("💡 OPTIONAL: Run post-deployment helper for frontend auto-update:");
+    console.log("   node scripts/post-deployment-update.cjs --update-frontend");
+    console.log("   (This will auto-update src/lib/constants.ts if needed)");
+
+    // Contract Verification (using Etherscan API v2)
     console.log("\n⏳ Waiting 30 seconds before verification...");
+    console.log("   (Waiting for contract to be indexed on Basescan)");
     await new Promise(resolve => setTimeout(resolve, 30000));
 
-    console.log("🔐 Verifying Implementation Contract...");
+    console.log("🔐 Verifying Implementation Contract (Etherscan API v2)...");
     try {
         await run("verify:verify", {
             address: implAddress,
-            constructorArguments: []
+            constructorArguments: [] // Upgradeable contracts have empty constructor
         });
-        console.log("✅ Implementation verified!");
+        console.log("✅ Implementation verified on Basescan!");
     } catch (error) {
         if (error.message.includes("Already Verified")) {
             console.log("ℹ️  Contract already verified");
         } else {
             console.error("❌ Verification failed:", error.message);
+            console.error("   You can verify manually at: https://basescan.org/address/" + implAddress);
+            console.error("   Make sure BASESCAN_API_KEY is set in your .env file");
         }
     }
 
     console.log("\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     console.log("🎉 DEPLOYMENT COMPLETE!");
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-    console.log("\n📍 IMPORTANT ADDRESSES:");
-    console.log(`   Proxy Address:        ${proxyAddress} ⭐ USE THIS ADDRESS`);
-    console.log(`   Implementation:       ${implAddress}`);
-    console.log("\n💾 All addresses saved to:", filename);
-    console.log("\n📋 POST-DEPLOYMENT ACTIONS:");
-    console.log("\n1. Track addresses (RECOMMENDED):");
-    console.log("   node scripts/post-deployment-update.cjs");
-    console.log("   This creates latest-deployment.json and shows update instructions");
-    console.log("\n2. Update frontend constants:");
-    console.log("   Edit: src/lib/constants.ts");
-    console.log(`   Set: NFT_CONTRACT_ADDRESS = '${proxyAddress}'`);
-    console.log("\n3. Verify contract on Basescan:");
-    console.log(`   ${(await ethers.provider.getNetwork()).chainId === 8453n ? "https://basescan.org" : "https://sepolia.basescan.org"}/address/${proxyAddress}`);
-    console.log("\n4. Test contract functions:");
+    console.log("");
+    console.log("📍 IMPORTANT ADDRESSES:");
+    console.log(`   Proxy Address:        ${proxyAddress} ⭐ USE THIS FOR ALL INTERACTIONS`);
+    console.log(`   Implementation:       ${implAddress} (only needed for upgrades)`);
+    console.log("");
+    console.log("💾 ADDRESSES SAVED TO:");
+    console.log(`   ✅ Primary: deployments/${networkFile}`);
+    console.log(`   ✅ Backup: deployments/${timestampFile}`);
+    console.log(`   ✅ Latest: deployments/latest-deployment.json`);
+    console.log("");
+    console.log("📋 POST-DEPLOYMENT ACTIONS:");
+    console.log("");
+    console.log("1. Update Frontend Constants:");
+    console.log("   File: src/lib/constants.ts");
+    console.log(`   Change: NFT_CONTRACT_ADDRESS = '${proxyAddress}'`);
+    console.log("   OR run: node scripts/post-deployment-update.cjs --update-frontend");
+    console.log("");
+    console.log("2. Verify Contract on Basescan:");
+    console.log(`   Proxy: ${deploymentInfo.explorer.proxy}`);
+    console.log(`   Implementation: ${deploymentInfo.explorer.implementation}`);
+    console.log("");
+    console.log("3. Test Contract Functions:");
     console.log("   - mintPrice() → Should return 2M FTHM");
     console.log("   - maxSupply() → Should return 1000");
     console.log("   - treasury() → Should return treasury address");
     console.log("   - tokenURI(0) → Should return BASE_URI");
-    console.log("\n5. For future upgrades:");
-    console.log("   Add to .env: NFT_PROXY_ADDRESS=" + proxyAddress);
-    console.log("   Or run: node scripts/post-deployment-update.cjs (auto-creates latest-deployment.json)");
-    console.log("\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("");
+    console.log("4. For Future Upgrades:");
+    console.log("   Option A: Set in .env file");
+    console.log(`   NFT_PROXY_ADDRESS=${proxyAddress}`);
+    console.log("");
+    console.log("   Option B: Use network-specific file (recommended)");
+    console.log(`   Scripts automatically read from: deployments/${networkFile}`);
+    console.log("");
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     console.log("");
 }
 

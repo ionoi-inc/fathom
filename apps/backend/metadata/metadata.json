@@ -1,0 +1,24 @@
+{
+  "name": "Fathom Collective",
+  "description": "Fathom Collective NFT - An early adopter badge for the Fathom autonomous trading network. A limited edition collectible for supporters of the Fathom ecosystem.",
+  "image": "ipfs://bafybeidc6fvp5nztblusizu3yn4v53grtuzjavzfd3qnrl2rwxuecvuvna",
+  "external_url": "https://fathomtheabyss.xyz",
+  "attributes": [
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "Early Adopter"
+    },
+    {
+      "trait_type": "Mint Cost",
+      "value": "2M FTHM"
+    },
+    {
+      "trait_type": "Agent Access",
+      "value": "Architect & Hunter"
+    }
+  ]
+}

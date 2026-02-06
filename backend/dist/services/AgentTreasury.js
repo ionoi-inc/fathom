@@ -4,13 +4,12 @@ exports.AgentTreasury = void 0;
 const web3_js_1 = require("@solana/web3.js");
 const spl_token_1 = require("@solana/spl-token");
 const CopyTrader_1 = require("./CopyTrader");
-const PersonalityService_1 = require("./PersonalityService");
+// PersonalityService removed - using ElizaOS via elizaChatService when needed
 const SolanaWalletManager_1 = require("./SolanaWalletManager");
 class AgentTreasury {
     connection;
     config;
     copyTrader;
-    personalityService;
     performanceMetrics;
     STAKING_TIERS = {
         BRONZE: 1000,
@@ -24,7 +23,6 @@ class AgentTreasury {
         this.connection = new web3_js_1.Connection(config.rpcUrl);
         const walletManager = new SolanaWalletManager_1.SolanaWalletManager(config.rpcUrl);
         this.copyTrader = new CopyTrader_1.CopyTrader(walletManager);
-        this.personalityService = new PersonalityService_1.PersonalityService();
         // Initialize performance metrics
         this.performanceMetrics = {
             totalWinnings: 0,

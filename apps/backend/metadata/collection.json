@@ -1,0 +1,8 @@
+{
+  "name": "Fathom Collective",
+  "description": "Fathom Collective NFT - An early adopter badge for the Fathom autonomous trading network. A limited edition collectible for supporters of the Fathom ecosystem.",
+  "image": "ipfs://QmPLACEHOLDER_UPDATE_WITH_ACTUAL_CID/fathom-thinking-nft.png",
+  "external_link": "https://fathomtheabyss.xyz",
+  "seller_fee_basis_points": 500,
+  "fee_recipient": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126"
+}

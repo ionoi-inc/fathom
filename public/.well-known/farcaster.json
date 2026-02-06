@@ -9,7 +9,8 @@
     "splashImageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
     "splashBackgroundColor": "#000000",
     "heroImageUrl": "https://fathomtheabyss.xyz/images/fathom-thinking-nft.png",
-    "tagline": "Mint Fathom NFT"
+    "tagline": "Mint Fathom NFT",
+    "webhookUrl": "https://api.neynar.com/f/app/e277ca87-a125-4753-9a7e-31ca228e6491/event"
   },
   "accountAssociation": {
     "header": "eyJmaWQiOjQ3NDg2NywidHlwZSI6ImF1dGgiLCJrZXkiOiIweDhERkJkRUVDOGM1ZDQ5NzBCQjVGNDgxQzZlYzdmNzNmYTFDNjViZTUifQ",

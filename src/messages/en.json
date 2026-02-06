@@ -231,7 +231,7 @@
         "markets": "MARKETS",
         "portfolio": "PORTFOLIO",
         "mint": "MINT",
-        "docs": "DOCS",
+        "docs": "ABOUT",
         "system_status": "SYSTEM STATUS",
         "copy_trade": "COPY TRADE",
         "paper_trade": "PAPER TRADE"
@@ -248,6 +248,7 @@
         "retake_stream": "RETAKE_STREAM",
         "docs": "DOCS",
         "terms": "TERMS",
+        "privacy": "PRIVACY",
         "contract_address": "Contract Address (Base)"
     },
     "Common": {

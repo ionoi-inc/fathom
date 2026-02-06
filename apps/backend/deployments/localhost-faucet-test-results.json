@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-01-08T05:41:18.944Z",
+  "faucetAddress": "0x9A676e781A523b5d0C0e43731313A708CB607508",
+  "implementationAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "tokenAddress": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+  "testsPassed": 12,
+  "testsFailed": 0,
+  "finalStats": {
+    "claims": "3",
+    "distributed": "300000000000000000000000",
+    "ethDistributed": "30000000000000",
+    "balance": "1000000000000000000000000",
+    "ethBalance": "999970000000000000"
+  }
+}

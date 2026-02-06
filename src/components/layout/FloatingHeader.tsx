@@ -1,7 +1,12 @@
 "use client";
 
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import LanguageSwitcher from "./LanguageSwitcher";
+// CRITICAL: Use WebConnectButton instead of direct ConnectButton import
+// This prevents RainbowKit from being bundled into miniapp routes
+import WebConnectButton from "@/components/wallets/WebConnectButton";
+import SocialsDropdown from "./SocialsDropdown";
+import FinanceDropdown from "./FinanceDropdown";
+import AgentsDropdown from "./AgentsDropdown";
+import { navItems } from "../docs/DocsSidebar";
 import { useState, useRef, useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -14,10 +19,20 @@ export default function FloatingHeader() {
     const locale = useLocale();
     const pathname = usePathname();
     const t = useTranslations('Navigation');
+    const [depth, setDepth] = useState(0);
+    const [showDepthTooltip, setShowDepthTooltip] = useState(false);
+    const [scrollDepth, setScrollDepth] = useState(0);
 
     const isActive = (path: string) => {
         return pathname?.includes(path);
     };
+
+    const isDocsActive = (href: string) => {
+        const fullPath = `/${locale}${href}`;
+        return pathname === fullPath || pathname?.startsWith(fullPath + "/");
+    };
+
+    const isInDocs = pathname?.includes('/documentation');
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -38,6 +53,40 @@ export default function FloatingHeader() {
             document.body.style.overflow = "";
         };
     }, [isMenuOpen]);
+
+    // Depth calculation for depth meter
+    useEffect(() => {
+        const calculateDepth = () => {
+            const scrollY = window.scrollY;
+            const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = documentHeight > 0 ? Math.min(scrollY / documentHeight, 1) : 0;
+
+            // Base depth from scroll (0-8000 fathoms)
+            const scrollDepthValue = Math.floor(scrollPercent * 8000);
+            setScrollDepth(scrollDepthValue);
+
+            // Add small time-based component for subtle movement (0-500 fathoms)
+            const timeDepth = Math.floor((Date.now() % 3600000) / 3600000 * 500);
+
+            // Total depth calculation
+            const totalDepth = scrollDepthValue + timeDepth;
+            setDepth(totalDepth);
+        };
+
+        const handleScroll = () => {
+            calculateDepth();
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        calculateDepth();
+
+        const interval = setInterval(calculateDepth, 500);
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            clearInterval(interval);
+        };
+    }, []);
 
     return (
         <header className="fixed top-6 left-0 right-0 z-50 px-6 flex justify-center pointer-events-none">
@@ -63,73 +112,48 @@ export default function FloatingHeader() {
                 {/* Center: Navigation (Desktop) */}
                 <nav className="hidden md:flex items-center gap-6">
                     <Link
-                        href={`/${locale}/dashboard`}
-                        className={`text-sm font-mono transition-colors ${isActive('/dashboard') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
+                        href={`/${locale}`}
+                        className={`text-sm font-mono transition-colors ${pathname === `/${locale}` || pathname === `/${locale}/` ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
                     >
-                        {t('trade')}
-                    </Link>
-                    <Link
-                        href={`/${locale}/copy-trade`}
-                        className={`text-sm font-mono transition-colors ${isActive('/copy-trade') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
-                    >
-                        {t('agents')}
-                    </Link>
-                    <Link
-                        href={`/${locale}/markets`}
-                        className={`text-sm font-mono transition-colors ${isActive('/markets') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
-                    >
-                        {t('markets')}
-                    </Link>
-                    <Link
-                        href={`/${locale}/portfolio`}
-                        className={`text-sm font-mono transition-colors ${isActive('/portfolio') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
-                    >
-                        {t('portfolio')}
+                        Home
                     </Link>
                     <Link
                         href={`/${locale}/mint`}
-                        className={`text-sm font-mono transition-colors ${isActive('/mint') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
+                        className={`text-sm font-mono transition-colors ${pathname?.includes('/mint') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
                     >
-                        {t('mint')}
+                        Mint
                     </Link>
                     <Link
-                        href={`/${locale}/docs`}
-                        className={`text-sm font-mono transition-colors ${isActive('/docs') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
+                        href={`/${locale}/staking`}
+                        className={`text-sm font-mono transition-colors ${pathname?.includes('/staking') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
                     >
-                        {t('docs')}
+                        Staking
                     </Link>
-                    <Link
-                        href={`/${locale}/system-status`}
-                        className={`text-sm font-mono transition-colors ${isActive('/system-status') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
-                    >
-                        {t('system_status')}
-                    </Link>
-                    <Link
-                        href={`/${locale}/paper-trading`}
-                        className={`text-sm font-mono transition-colors ${isActive('/paper-trading') ? 'text-electric-blue border-b border-electric-blue/50' : 'text-gray-400 hover:text-white'}`}
-                    >
-                        {t('paper_trade')}
-                    </Link>
+                    <AgentsDropdown />
+                    <FinanceDropdown />
                 </nav>
 
                 {/* Right: Actions (Desktop) */}
                 <div className="hidden md:flex items-center gap-4">
-                    <div className="flex items-center gap-3 border-r border-white/10 pr-4 mr-1">
-                        <a href="https://x.com/_fathom_abyss_" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                            </svg>
-                        </a>
-                        <a href="https://discord.gg/RV37Hqxp" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
-                            <svg width="22" height="22" viewBox="0 0 127.14 96.36" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.11,77.11,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.89,105.89,0,0,0,126.6,80.22c1.24-23.28-5.83-49.05-18.9-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z" />
-                            </svg>
-                        </a>
+                    {/* Depth Meter */}
+                    <div className="relative">
+                        <div
+                            className="font-mono text-biolum-cyan text-xs tracking-widest opacity-90 cursor-help px-3 py-1.5 bg-void-black/80 backdrop-blur-md border border-biolum-cyan/30 rounded-lg"
+                            onMouseEnter={() => setShowDepthTooltip(true)}
+                            onMouseLeave={() => setShowDepthTooltip(false)}
+                        >
+                            DEPTH: <span className="text-white font-bold">{depth.toLocaleString()}</span>
+                            {showDepthTooltip && (
+                                <div className="absolute bottom-full right-0 mb-2 px-3 py-2 bg-void-black/95 border border-biolum-cyan/50 rounded-lg text-xs text-biolum-cyan whitespace-nowrap backdrop-blur-md z-50">
+                                    Scroll: {scrollDepth.toLocaleString()} | Time: {(depth - scrollDepth).toLocaleString()}
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    <LanguageSwitcher />
+                    <SocialsDropdown />
 
                     <div className="flex items-center gap-2 min-h-[40px]">
-                        <ConnectButton showBalance={false} />
+                        <WebConnectButton showBalance={false} />
                     </div>
                 </div>
 
@@ -162,88 +186,128 @@ export default function FloatingHeader() {
                         : "opacity-0 invisible -translate-y-4"
                         }`}
                 >
-                    <nav className="flex flex-col p-4 gap-2">
+                    <nav className="flex flex-col p-4 gap-2 max-h-[calc(100vh-120px)] overflow-y-auto custom-scrollbar pb-8">
                         <Link
-                            href={`/${locale}/dashboard`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/dashboard') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                            href={`/${locale}`}
+                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${pathname === `/${locale}` || pathname === `/${locale}/` ? 'text-electric-blue bg-white/5' : 'text-white'}`}
                             onClick={() => setIsMenuOpen(false)}
                         >
-                            {t('trade')}
-                        </Link>
-                        <Link
-                            href={`/${locale}/copy-trade`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/copy-trade') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
-                            onClick={() => setIsMenuOpen(false)}
-                        >
-                            {t('agents')}
-                        </Link>
-                        <Link
-                            href={`/${locale}/markets`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/markets') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
-                            onClick={() => setIsMenuOpen(false)}
-                        >
-                            {t('markets')}
-                        </Link>
-                        <Link
-                            href={`/${locale}/portfolio`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/portfolio') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
-                            onClick={() => setIsMenuOpen(false)}
-                        >
-                            {t('portfolio')}
+                            Home
                         </Link>
                         <Link
                             href={`/${locale}/mint`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/mint') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${pathname?.includes('/mint') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
                             onClick={() => setIsMenuOpen(false)}
                         >
-                            {t('mint')}
+                            Mint
                         </Link>
                         <Link
-                            href={`/${locale}/docs`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/docs') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                            href={`/${locale}/staking`}
+                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${pathname?.includes('/staking') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
                             onClick={() => setIsMenuOpen(false)}
                         >
-                            {t('docs')}
-                        </Link>
-                        <Link
-                            href={`/${locale}/system-status`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/system-status') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
-                            onClick={() => setIsMenuOpen(false)}
-                        >
-                            {t('system_status')}
-                        </Link>
-                        <Link
-                            href={`/${locale}/paper-trading`}
-                            className={`px-4 py-3 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/paper-trading') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
-                            onClick={() => setIsMenuOpen(false)}
-                        >
-                            {t('paper_trade')}
+                            Staking
                         </Link>
 
-                        <div className="border-t border-white/10 my-2" />
-
-                        {/* Social Links */}
-                        <div className="px-4 py-2 flex items-center gap-4 justify-center">
-                            <a href="https://x.com/_fathom_abyss_" target="_blank" rel="noopener noreferrer" className="text-white hover:text-electric-blue transition-colors">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                                </svg>
-                            </a>
-                            <a href="https://discord.gg/RV37Hqxp" target="_blank" rel="noopener noreferrer" className="text-white hover:text-electric-blue transition-colors">
-                                <svg width="22" height="22" viewBox="0 0 127.14 96.36" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.11,77.11,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.89,105.89,0,0,0,126.6,80.22c1.24-23.28-5.83-49.05-18.9-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z" />
-                                </svg>
-                            </a>
+                        {/* Social Links (Moved up for mobile visibility) */}
+                        <div className="px-4 py-2 flex items-center justify-between gap-4 bg-white/5 rounded-xl">
+                            <SocialsDropdown />
                         </div>
 
                         <div className="border-t border-white/10 my-2" />
+
+                        {/* Agents Dropdown */}
+                        <div className="px-4 py-2">
+                            <div className="text-xs text-gray-500 mb-2 font-mono">{t('agents')}</div>
+                            <Link
+                                href={`/${locale}/agents-dashboard`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/agents-dashboard') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                Agents Dashboard
+                            </Link>
+                            <Link
+                                href={`/${locale}/copy-trade/curators`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/copy-trade/curators') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                Curators
+                            </Link>
+                            <Link
+                                href={`/${locale}/copy-trade/backtest`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/copy-trade/backtest') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                Backtest
+                            </Link>
+                            <Link
+                                href={`/${locale}/system-status`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/system-status') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                Status
+                            </Link>
+                        </div>
+
+                        {/* Finance Dropdown */}
+                        <div className="px-4 py-2">
+                            <div className="text-xs text-gray-500 mb-2 font-mono">Finance</div>
+                            <Link
+                                href={`/${locale}/dashboard`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/dashboard') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                {t('trade')}
+                            </Link>
+                            <Link
+                                href={`/${locale}/portfolio`}
+                                className={`block px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${isActive('/portfolio') ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                onClick={() => setIsMenuOpen(false)}
+                            >
+                                {t('portfolio')}
+                            </Link>
+                        </div>
+
+                        <div className="border-t border-white/10 my-2" />
+
+                        {/* Documentation Links - Only show if in docs section */}
+                        {isInDocs && (
+                            <>
+                                <div className="px-4 py-2">
+                                    <div className="text-xs text-gray-500 mb-2 font-mono">Documentation</div>
+                                    <div className="max-h-64 overflow-y-auto space-y-1">
+                                        {navItems.slice(0, 8).map((item) => {
+                                            const fullHref = `/${locale}${item.href}`;
+                                            const active = isDocsActive(item.href);
+                                            return (
+                                                <Link
+                                                    key={item.href}
+                                                    href={fullHref}
+                                                    className={`flex items-center gap-2 px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors ${active ? 'text-electric-blue bg-white/5' : 'text-white'}`}
+                                                    onClick={() => setIsMenuOpen(false)}
+                                                >
+                                                    <span className="w-4 h-4 flex-shrink-0">{item.icon}</span>
+                                                    <span className="truncate">{item.title}</span>
+                                                </Link>
+                                            );
+                                        })}
+                                        {navItems.length > 8 && (
+                                            <Link
+                                                href={`/${locale}/documentation`}
+                                                className="flex items-center gap-2 px-4 py-2 text-sm font-mono hover:bg-white/10 rounded-lg transition-colors text-gray-400"
+                                                onClick={() => setIsMenuOpen(false)}
+                                            >
+                                                <span className="text-xs">View All...</span>
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="border-t border-white/10 my-2" />
+                            </>
+                        )}
 
                         <div className="px-4 py-2 flex flex-col gap-2">
-                            <ConnectButton showBalance={false} />
-                        </div>
-
-                        <div className="px-4 py-2">
-                            <LanguageSwitcher />
+                            <WebConnectButton showBalance={false} />
                         </div>
                     </nav>
                 </div>

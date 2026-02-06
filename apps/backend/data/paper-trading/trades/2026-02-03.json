@@ -1,0 +1,104 @@
+[
+  {
+    "id": "6c0cd233-bb5c-4c28-9996-438d185cdade",
+    "timestamp": 1770130283066,
+    "agent": "FATHOM",
+    "action": "BUY",
+    "entryPrice": 1.255e-7,
+    "amount": 759442231.0756972,
+    "usdValue": 95.31,
+    "reason": "Strong 20d momentum (+350.0%); Strong 60d momentum (+1878.1%); Momentum accelerating; Volume surge (1000% of avg); RSI in bullish zone (53.2); Price above 20-SMA (+109.1%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 3.4998111702603474,
+        "momentum_60d": 18.781235150849884,
+        "momentum_acceleration_20d": 3.819125777112319,
+        "momentum_252d": 27.029047905136494,
+        "volume_momentum_20d": 10.00349890592458,
+        "volume_momentum_60d": -0.48189651221619556,
+        "volume_price_trend": 0.3501035721264201,
+        "volatility_20d": 19.260681139481644,
+        "volatility_60d": 22.00900658955174,
+        "max_drawdown": 10.141706632322338,
+        "average_volume": 9982.623276391114,
+        "liquidity_score": 20.598957396583465,
+        "price_vs_sma20": 1.0911023316088952,
+        "price_vs_sma60": 6.996235300372389,
+        "rsi": 53.187648352940926
+      },
+      "score": 50.25835425560611
+    }
+  },
+  {
+    "id": "3e9014f9-ceed-4c8f-8fff-fd71dcad527c",
+    "timestamp": 1770132083081,
+    "agent": "ABYSS",
+    "action": "BUY",
+    "entryPrice": 1.255e-7,
+    "amount": 689721115.5378486,
+    "usdValue": 86.56,
+    "reason": "Strong 20d momentum (+350.0%); Strong 60d momentum (+1878.1%); Momentum accelerating; Volume surge (1000% of avg); RSI in bullish zone (53.2); Price above 20-SMA (+109.1%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 3.4998111702603474,
+        "momentum_60d": 18.781235150849884,
+        "momentum_acceleration_20d": 3.819125777112319,
+        "momentum_252d": 27.029047905136494,
+        "volume_momentum_20d": 10.00349890592458,
+        "volume_momentum_60d": -0.48189651221619556,
+        "volume_price_trend": 0.3501035721264201,
+        "volatility_20d": 19.260681139481644,
+        "volatility_60d": 22.00900658955174,
+        "max_drawdown": 10.141706632322338,
+        "average_volume": 9982.623276391114,
+        "liquidity_score": 20.598957396583465,
+        "price_vs_sma20": 1.0911023316088952,
+        "price_vs_sma60": 6.996235300372389,
+        "rsi": 53.187648352940926
+      },
+      "score": 50.25835425560611
+    }
+  },
+  {
+    "id": "cc2b8b14-d552-4fc4-bb5e-5c46e629e0c5",
+    "timestamp": 1770132083094,
+    "agent": "FATHOM",
+    "action": "BUY",
+    "entryPrice": 1.255e-7,
+    "amount": 683505976.0956175,
+    "usdValue": 85.78,
+    "reason": "Strong 20d momentum (+350.0%); Strong 60d momentum (+1878.1%); Momentum accelerating; Volume surge (1000% of avg); RSI in bullish zone (53.2); Price above 20-SMA (+109.1%); High volatility (increased risk); Good liquidity",
+    "confidence": 0.8100000000000002,
+    "factors": {
+      "chain": "BASE",
+      "tokenAddress": "0x945320509683cFC75190684A8D258e8711353B07",
+      "symbol": "FATHOM",
+      "factors": {
+        "momentum_20d": 3.4998111702603474,
+        "momentum_60d": 18.781235150849884,
+        "momentum_acceleration_20d": 3.819125777112319,
+        "momentum_252d": 27.029047905136494,
+        "volume_momentum_20d": 10.00349890592458,
+        "volume_momentum_60d": -0.48189651221619556,
+        "volume_price_trend": 0.3501035721264201,
+        "volatility_20d": 19.260681139481644,
+        "volatility_60d": 22.00900658955174,
+        "max_drawdown": 10.141706632322338,
+        "average_volume": 9982.623276391114,
+        "liquidity_score": 20.598957396583465,
+        "price_vs_sma20": 1.0911023316088952,
+        "price_vs_sma60": 6.996235300372389,
+        "rsi": 53.187648352940926
+      },
+      "score": 50.25835425560611
+    }
+  }
+]

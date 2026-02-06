@@ -9,10 +9,21 @@
   --abyss-black: #000000;
   /* Deepest Depth */
 
-  --biolum-cyan: #00D9FF;
-  /* Primary Accent (UI) */
-  --biolum-green: #00FFD1;
-  /* Secondary Accent */
+  /* Sea Green & Deep Sea Palette */
+  --sea-green-light: #9ad399;
+  /* Light sea green accent */
+  --sea-green: #28bb99;
+  /* Primary Accent (Medium teal/sea green) */
+  --sea-blue: #5585e7;
+  /* Secondary Accent (Medium blue) */
+  --deep-teal: #326781;
+  /* Dark teal/blue-green (borders, shadows) */
+  --deep-indigo: #3e4380;
+  /* Deep blue/indigo (deep accents) */
+
+  /* Legacy aliases for compatibility */
+  --biolum-cyan: var(--sea-green);
+  --biolum-green: var(--sea-blue);
 
   --danger-red: #CC0000;
   /* Hunter / Alert */
@@ -32,10 +43,17 @@
   --color-midnight-blue: var(--midnight-blue);
   --color-abyss-black: var(--abyss-black);
 
-  --color-electric-blue: var(--biolum-cyan);
-  /* Mapping old name to new color for compat */
-  --color-biolum-cyan: var(--biolum-cyan);
-  --color-biolum-green: var(--biolum-green);
+  /* Sea Green & Deep Sea Colors */
+  --color-sea-green-light: var(--sea-green-light);
+  --color-sea-green: var(--sea-green);
+  --color-sea-blue: var(--sea-blue);
+  --color-deep-teal: var(--deep-teal);
+  --color-deep-indigo: var(--deep-indigo);
+
+  /* Legacy aliases for compatibility */
+  --color-electric-blue: var(--sea-green);
+  --color-biolum-cyan: var(--sea-green);
+  --color-biolum-green: var(--sea-blue);
 
   --color-burn-orange: var(--danger-red);
   /* Mapping old name to new color */
@@ -52,12 +70,12 @@
 
 /* Nautical UI Utilities */
 .glass-panel {
-  @apply bg-midnight-blue/40 backdrop-blur-md border border-biolum-cyan/20;
-  box-shadow: 0 0 15px rgba(0, 217, 255, 0.05);
+  @apply bg-midnight-blue/40 backdrop-blur-md border border-sea-green/20;
+  box-shadow: 0 0 15px rgba(40, 187, 153, 0.05);
 }
 
 .text-glow {
-  text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+  text-shadow: 0 0 10px rgba(40, 187, 153, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -116,8 +134,49 @@ body {
   50% { opacity: 1; }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-fade-in-out {
   animation: fade-in-out 3s ease-in-out infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 1s ease-out;
+}
+
+.delay-1000 {
+  animation-delay: 1s;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+    opacity: 0.5;
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
 }
 
 .perspective-1000 {
@@ -126,22 +185,22 @@ body {
 
 /* Override RainbowKit ConnectButton default green styling to match theme */
 button[data-rk] {
-  background-color: #00D9FF !important;
-  border: 1px solid #00D9FF !important;
+  background-color: #28bb99 !important;
+  border: 1px solid #28bb99 !important;
   color: #000000 !important;
   font-weight: 600 !important;
   transition: all 0.2s ease !important;
 }
 
 button[data-rk]:hover:not([disabled]) {
-  background-color: #00b8d9 !important;
-  border-color: #00b8d9 !important;
+  background-color: #228a7a !important;
+  border-color: #228a7a !important;
   opacity: 0.9 !important;
 }
 
 button[data-rk]:active:not([disabled]) {
-  background-color: #0099b8 !important;
-  border-color: #0099b8 !important;
+  background-color: #1d6b5f !important;
+  border-color: #1d6b5f !important;
 }
 
 button[data-rk][disabled] {

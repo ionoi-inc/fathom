@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import axios from 'axios';
 import { BabylonIntegration } from '../../src/services/BabylonIntegration';
 import { AnalysisService } from '../../src/services/AnalysisService';
@@ -9,7 +9,7 @@ import { CopyTradingNetwork } from '../../src/services/CopyTradingNetwork';
 import { AgentTreasury } from '../../src/services/AgentTreasury';
 
 // Mock axios
-jest.mock('axios');
+vi.mock('axios');
 const mockedAxios = axios as any;
 
 describe('Babylon Integration Tests', () => {
@@ -23,7 +23,7 @@ describe('Babylon Integration Tests', () => {
 
     beforeEach(() => {
         // Initialize services
-        (mockedAxios.create as jest.Mock).mockReturnValue(mockedAxios);
+        (mockedAxios.create as any) = vi.fn().mockReturnValue(mockedAxios);
 
         analysisService = new AnalysisService();
         personalityService = new PersonalityService();
@@ -48,7 +48,7 @@ describe('Babylon Integration Tests', () => {
         });
 
         // Reset mocks
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     describe('Service Initialization', () => {
@@ -132,12 +132,12 @@ describe('Babylon Integration Tests', () => {
             };
 
             // Mock personality service response
-            jest.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
+            vi.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
                 'Predict YES with 75% confidence. Stake 0.5 SOL.'
             );
 
             // Mock pattern analyzer
-            jest.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
+            vi.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
 
             const prediction = await babylonIntegration.analyzeMarket(mockMarket);
 
@@ -162,11 +162,11 @@ describe('Babylon Integration Tests', () => {
                 status: 'active' as const,
             };
 
-            jest.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
+            vi.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
                 'Predict YES with 75% confidence. Stake 0.5 SOL.'
             );
-            jest.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
-            jest.spyOn(signalService, 'broadcastSignal').mockResolvedValue();
+            vi.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
+            vi.spyOn(signalService, 'broadcastSignal').mockResolvedValue();
 
             await babylonIntegration.analyzeMarket(mockMarket);
 
@@ -338,11 +338,11 @@ describe('Babylon Integration Tests', () => {
 
             if (markets.length > 0) {
                 // 2. Analyze market
-                jest.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
+                vi.spyOn(personalityService, 'chatWithPersona').mockResolvedValue(
                     'Predict YES with 70% confidence. Stake 0.3 SOL.'
                 );
-                jest.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
-                jest.spyOn(signalService, 'broadcastSignal').mockResolvedValue();
+                vi.spyOn(patternAnalyzer, 'getInsights').mockResolvedValue([]);
+                vi.spyOn(signalService, 'broadcastSignal').mockResolvedValue();
 
                 const prediction = await babylonIntegration.analyzeMarket(markets[0]);
                 expect(prediction).toBeDefined();

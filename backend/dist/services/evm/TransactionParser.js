@@ -9,7 +9,8 @@ const chains_1 = require("viem/chains");
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const dotenv_1 = __importDefault(require("dotenv"));
-dotenv_1.default.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv_1.default.config({ path: path_1.default.join(__dirname, '../../../.env') });
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const CACHE_FILE = path_1.default.join(process.cwd(), 'data', 'parsed_tx_cache.json');
 class TransactionParser {
@@ -87,7 +88,7 @@ class TransactionParser {
             }))
         };
         const prompt = `Analyze this Base (EVM) transaction receipt.
-        
+
 Receipt:
 ${JSON.stringify(receiptSummary, null, 2)}
 

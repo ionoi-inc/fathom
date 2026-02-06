@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { FathomPriceService } from './FathomPriceService';
 import { QuantFactorService } from './QuantFactorService';
-import { ArchitectStrategy, HunterStrategy, FathomTradingStrategy } from './FathomTradingStrategy';
+import { FathomStrategy, AbyssStrategy, FathomTradingStrategy } from './FathomTradingStrategy';
 import { PaperTradingStorage } from './PaperTradingStorage';
 import {
     AgentType,
@@ -23,8 +23,8 @@ export class PaperTradingService {
     private quantService: QuantFactorService;
     private storage: PaperTradingStorage;
 
-    private architectStrategy: ArchitectStrategy;
-    private hunterStrategy: HunterStrategy;
+    private fathomStrategy: FathomStrategy;
+    private abyssStrategy: AbyssStrategy;
 
     private portfolio: PaperTradingPortfolio | null = null;
     private lastTradeTime: Map<AgentType, number> = new Map();
@@ -37,8 +37,8 @@ export class PaperTradingService {
         this.quantService = new QuantFactorService(undefined, baseRpcUrl);
         this.storage = new PaperTradingStorage();
 
-        this.architectStrategy = new ArchitectStrategy(this.quantService, this.priceService);
-        this.hunterStrategy = new HunterStrategy(this.quantService, this.priceService);
+        this.fathomStrategy = new FathomStrategy(this.quantService, this.priceService);
+        this.abyssStrategy = new AbyssStrategy(this.quantService, this.priceService);
     }
 
     /**
@@ -52,8 +52,8 @@ export class PaperTradingService {
 
         console.log('[PaperTradingService] Initialized successfully');
         console.log(
-            `[PaperTradingService] ARCHITECT: $${this.portfolio.ARCHITECT.totalValue.toFixed(2)} | ` +
-            `HUNTER: $${this.portfolio.HUNTER.totalValue.toFixed(2)}`
+            `[PaperTradingService] FATHOM: $${this.portfolio.FATHOM.totalValue.toFixed(2)} | ` +
+            `ABYSS: $${this.portfolio.ABYSS.totalValue.toFixed(2)}`
         );
     }
 
@@ -417,7 +417,7 @@ export class PaperTradingService {
      * Get strategy for agent
      */
     private getStrategy(agent: AgentType): FathomTradingStrategy {
-        return agent === 'ARCHITECT' ? this.architectStrategy : this.hunterStrategy;
+        return agent === 'FATHOM' ? this.fathomStrategy : this.abyssStrategy;
     }
 
     /**

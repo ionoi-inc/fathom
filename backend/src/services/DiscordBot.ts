@@ -101,11 +101,13 @@ export class DiscordBot {
         initialized: boolean;
         connected: boolean;
         botInfo: { username: string; id: string } | null;
+        lastMessageReceived: number;
     } {
         return {
             initialized: this.isInitialized,
             connected: this.discordService.isBotConnected(),
             botInfo: this.discordService.getBotInfo(),
+            lastMessageReceived: this.discordService.getLastMessageReceived()
         };
     }
 

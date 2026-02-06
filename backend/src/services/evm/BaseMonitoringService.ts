@@ -85,7 +85,7 @@ export class BaseMonitoringService {
                 for (const [address, username] of Object.entries(data)) {
                     this.addressToUsername.set(address.toLowerCase(), username as string);
                 }
-                console.log(`[BaseMonitor] Loaded ${this.addressToUsername.size} address-to-username mappings from disk`);
+                // Loaded address mappings
             }
         } catch (error: any) {
             console.error('[BaseMonitor] Failed to load address-to-username mappings:', error.message);
@@ -118,7 +118,7 @@ export class BaseMonitoringService {
                 for (const [address, symbol] of Object.entries(data)) {
                     this.tokenSymbolCache.set(address.toLowerCase(), symbol as string);
                 }
-                console.log(`[BaseMonitor] Loaded ${this.tokenSymbolCache.size} token symbol mappings from disk`);
+                // Loaded token symbol cache
             }
         } catch (error: any) {
             console.error('[BaseMonitor] Failed to load token symbol cache:', error.message);
@@ -147,7 +147,6 @@ export class BaseMonitoringService {
     public async start() {
         if (this.isRunning) return;
         this.isRunning = true;
-        console.log("[BaseMonitor] Starting 'Eye of Sauron' polling loop...");
 
         // Initial sync of targets
         await this.refreshTargets();
@@ -165,7 +164,6 @@ export class BaseMonitoringService {
      */
     public async refreshTargets() {
         // TODO: Fetch from DB. For now, we'll expose a method to add manually.
-        console.log(`[BaseMonitor] Monitoring ${this.targetAddresses.size} addresses.`);
     }
 
     public addTarget(address: string, username?: string) {
@@ -448,7 +446,7 @@ export class BaseMonitoringService {
                 }
             }
 
-            console.log(`[BaseMonitor] Loaded trades for ${this.userTokenTrades.size} users`);
+            // Loaded trade history
         } catch (error: any) {
             console.error(`[BaseMonitor] Failed to load trades:`, error.message);
         }

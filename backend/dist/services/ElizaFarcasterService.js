@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElizaFarcasterService = void 0;
 exports.getArchitectFarcasterService = getArchitectFarcasterService;
 exports.getHunterFarcasterService = getHunterFarcasterService;
-const eliza_1 = require("@ai16z/eliza");
+const core_1 = require("@elizaos/core");
 const adapter_supabase_1 = require("@ai16z/adapter-supabase");
 const client_farcaster_1 = require("@ai16z/client-farcaster");
 const nodejs_sdk_1 = require("@neynar/nodejs-sdk");
@@ -14,7 +14,8 @@ const generateSignal_1 = require("../actions/generateSignal");
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const dotenv_1 = __importDefault(require("dotenv"));
-dotenv_1.default.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv_1.default.config({ path: path_1.default.join(__dirname, '../../.env') });
 /**
  * ElizaOS-powered Farcaster Service
  *
@@ -64,14 +65,14 @@ class ElizaFarcasterService {
             throw new Error('NEYNAR_SIGNER_UUID not found - required for posting');
         }
         // Create cache manager
-        const cacheManager = new eliza_1.CacheManager(new eliza_1.MemoryCacheAdapter());
+        const cacheManager = new core_1.CacheManager(new core_1.MemoryCacheAdapter());
         // Create AgentRuntime with custom actions
-        this.runtime = new eliza_1.AgentRuntime({
+        this.runtime = new core_1.AgentRuntime({
             databaseAdapter,
             token: process.env.OPENAI_API_KEY || '',
             serverUrl: 'http://localhost:5101',
             character,
-            modelProvider: eliza_1.ModelProviderName.OPENAI,
+            modelProvider: core_1.ModelProviderName.OPENAI,
             cacheManager,
             actions: [generateSignal_1.generateSignalAction] // Include our custom signal generation action
         });

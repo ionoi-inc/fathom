@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from '@jest/globals';
+import { describe, it, expect, beforeAll } from 'vitest';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
@@ -6,7 +6,7 @@ const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 describe('Real Backend API Integration Tests', () => {
     beforeAll(() => {
         // Increase timeout for API calls
-        jest.setTimeout(30000);
+        // Timeout is set in vitest.config.ts (30000ms)
     });
 
     describe('Health and Status', () => {
@@ -134,53 +134,66 @@ describe('Real Backend API Integration Tests', () => {
     });
 
     describe('WebSocket Connection', () => {
-        it('should connect to WebSocket like frontend does', (done) => {
-            const WebSocket = require('ws');
-            const ws = new WebSocket(`ws://localhost:3001`);
+        it('should connect to WebSocket like frontend does', async () => {
+            return new Promise<void>((resolve, reject) => {
+                const WebSocket = require('ws');
+                const ws = new WebSocket(`ws://localhost:3001`);
 
-            ws.on('open', () => {
-                console.log('WebSocket connected');
-                ws.send('ping');
-            });
-
-            ws.on('message', (data: any) => {
-                const dataStr = data.toString();
-
-                // Handle "pong" plain text response
-                if (dataStr === 'pong') {
-                    console.log('WebSocket pong received');
-                    ws.close();
-                    done();
-                    return;
-                }
-
-                // Handle JSON messages
-                try {
-                    const message = JSON.parse(dataStr);
-                    if (message.type === 'SYSTEM') {
-                        console.log('WebSocket message received:', message.type);
-                        ws.close();
-                        done();
+                const cleanup = () => {
+                    try {
+                        if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+                            ws.close();
+                        }
+                    } catch (e) {
+                        // Ignore cleanup errors
                     }
-                } catch (e) {
-                    // Not JSON, might be other format
-                    console.log('WebSocket non-JSON message:', dataStr);
-                }
-            });
+                };
 
-            ws.on('error', (error: any) => {
-                if (error.code === 'ECONNREFUSED') {
-                    console.log('WebSocket server not running');
-                    done();
-                } else {
-                    done(error);
-                }
-            });
+                ws.on('open', () => {
+                    console.log('WebSocket connected');
+                    ws.send('ping');
+                });
 
-            setTimeout(() => {
-                ws.close();
-                done();
-            }, 5000);
+                ws.on('message', (data: any) => {
+                    const dataStr = data.toString();
+
+                    // Handle "pong" plain text response
+                    if (dataStr === 'pong') {
+                        console.log('WebSocket pong received');
+                        cleanup();
+                        resolve();
+                        return;
+                    }
+
+                    // Handle JSON messages
+                    try {
+                        const message = JSON.parse(dataStr);
+                        if (message.type === 'SYSTEM') {
+                            console.log('WebSocket message received:', message.type);
+                            cleanup();
+                            resolve();
+                        }
+                    } catch (e) {
+                        // Not JSON, might be other format
+                        console.log('WebSocket non-JSON message:', dataStr);
+                    }
+                });
+
+                ws.on('error', (error: any) => {
+                    cleanup();
+                    if (error.code === 'ECONNREFUSED') {
+                        console.log('WebSocket server not running');
+                        resolve(); // Not a test failure if server isn't running
+                    } else {
+                        reject(error);
+                    }
+                });
+
+                setTimeout(() => {
+                    cleanup();
+                    resolve(); // Timeout is not a failure for this test
+                }, 5000);
+            });
         });
     });
 });

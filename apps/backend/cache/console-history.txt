@@ -1,0 +1,8 @@
+.exit
+}
+    console.log(`Stake ${i}: amount ${stake[0]} (is ${stake[0] > 0n ? "ACTIVE" : "RETURNED"})`);
+    const stake = await contract.getStake(staker, i);
+for (let i = 0; i < Number(count); i++) {
+console.log(`Staker ${staker} has ${count} total stakes.`);
+const staker = "0x1934c902cD90AeF3a3const count = await contract.getStakeCount(staker);
+const contract = await ethers.getContractAt("FathomStakingSunset", "0x933D048322066a8d3Bfce85cc23E03Bef3734f72");

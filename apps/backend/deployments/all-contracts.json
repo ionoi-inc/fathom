@@ -1,0 +1,74 @@
+{
+  "network": "base",
+  "chainId": 8453,
+  "lastUpdated": "2026-01-08T05:54:29.128Z",
+  "base": {
+    "nft": {
+      "proxy": "0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E",
+      "implementation": "0x68C8cac7e81E4cE75a95C5b5A1E3C9b89E6Fd58b",
+      "deployed": "2026-01-05T18:17:13.233Z",
+      "explorer": {
+        "proxy": "https://basescan.org/address/0x9013308B750Cf645d4730F2Aeff8A5c55fD2723E",
+        "implementation": "https://basescan.org/address/0x68C8cac7e81E4cE75a95C5b5A1E3C9b89E6Fd58b"
+      },
+      "config": {
+        "paymentToken": "0x945320509683cFC75190684A8D258e8711353B07",
+        "mintPrice": "2000000000000000000000000",
+        "maxSupply": "1000",
+        "treasury": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126"
+      },
+      "notes": {
+        "frontendConstant": "src/lib/constants.ts → NFT_CONTRACT_ADDRESS",
+        "useProxy": "Always use PROXY address for interactions"
+      }
+    },
+    "achievementNft": {
+      "proxy": "0x826dC7e6Af5F99cA72fc50Ec3736CBC6039b015d",
+      "implementation": "0x829C4615B429232346885D4d4E2E97D13c15586d",
+      "deployed": "2026-01-09T16:25:00.000Z",
+      "explorer": {
+        "proxy": "https://basescan.org/address/0x826dC7e6Af5F99cA72fc50Ec3736CBC6039b015d",
+        "implementation": "https://basescan.org/address/0x829C4615B429232346885D4d4E2E97D13c15586d"
+      },
+      "config": {
+        "baseURI": "ipfs://bafkreibh4prgrg32ehds5i4w3maul2z6jybyio5gkychjlforc7afktjo4",
+        "signerAddress": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126"
+      }
+    },
+    "faucet": {
+      "proxy": "0x0E7Bb36b5E846344451c74662480A5083625Ea18",
+      "implementation": "0x15698267EeFe844d3017679FaC6c9d7ffa381772",
+      "deployed": "2026-01-08T05:54:29.128Z",
+      "explorer": {
+        "proxy": "https://basescan.org/address/0x0E7Bb36b5E846344451c74662480A5083625Ea18",
+        "implementation": "https://basescan.org/address/0x15698267EeFe844d3017679FaC6c9d7ffa381772"
+      },
+      "config": {
+        "claimAmount": "100000000000000000000000",
+        "ethClaimAmount": "6367196205151",
+        "ethUsdValue": 0.02,
+        "fathomToken": "0x945320509683cfc75190684a8d258e8711353b07"
+      },
+      "notes": {
+        "frontendEnv": "NEXT_PUBLIC_FAUCET_CONTRACT_ADDRESS",
+        "useProxy": "Always use PROXY address for interactions"
+      }
+    },
+    "token": {
+      "address": "0x945320509683cfc75190684a8d258e8711353b07",
+      "name": "Fathom",
+      "symbol": "FATHOM",
+      "explorer": "https://basescan.org/address/0x945320509683cfc75190684a8d258e8711353b07"
+    },
+    "treasury": {
+      "address": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+      "name": "FATHM Agent EVM Address",
+      "explorer": "https://basescan.org/address/0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126"
+    }
+  },
+  "notes": {
+    "important": "Always use PROXY addresses for frontend and interactions",
+    "implementation": "Implementation addresses are only needed for upgrades",
+    "updateInstructions": "Update this file when deploying new contracts or upgrades"
+  }
+}

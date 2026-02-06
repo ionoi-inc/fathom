@@ -75,7 +75,7 @@ router.get('/summary/:date', async (req, res) => {
 });
 /**
  * POST /api/paper-trading/execute/:agent
- * Manually trigger a trading cycle for an agent (ARCHITECT or HUNTER)
+ * Manually trigger a trading cycle for an agent (FATHOM or ABYSS)
  */
 router.post('/execute/:agent', async (req, res) => {
     try {
@@ -83,8 +83,8 @@ router.post('/execute/:agent', async (req, res) => {
             return res.status(503).json({ error: 'Paper trading service not initialized' });
         }
         const agent = req.params.agent.toUpperCase();
-        if (agent !== 'ARCHITECT' && agent !== 'HUNTER') {
-            return res.status(400).json({ error: 'Invalid agent. Use ARCHITECT or HUNTER' });
+        if (agent !== 'FATHOM' && agent !== 'ABYSS') {
+            return res.status(400).json({ error: 'Invalid agent. Use FATHOM or ABYSS' });
         }
         const result = await paperTradingService.executeTradingCycle(agent);
         res.json(result);
@@ -127,15 +127,15 @@ router.get('/status', async (req, res) => {
         res.json({
             active: true,
             portfolio: portfolio ? {
-                architect: {
-                    totalValue: portfolio.ARCHITECT.totalValue,
-                    openTrades: portfolio.ARCHITECT.openTrades.length,
-                    metrics: portfolio.ARCHITECT.metrics,
+                fathom: {
+                    totalValue: portfolio.FATHOM.totalValue,
+                    openTrades: portfolio.FATHOM.openTrades.length,
+                    metrics: portfolio.FATHOM.metrics,
                 },
-                hunter: {
-                    totalValue: portfolio.HUNTER.totalValue,
-                    openTrades: portfolio.HUNTER.openTrades.length,
-                    metrics: portfolio.HUNTER.metrics,
+                abyss: {
+                    totalValue: portfolio.ABYSS.totalValue,
+                    openTrades: portfolio.ABYSS.openTrades.length,
+                    metrics: portfolio.ABYSS.metrics,
                 },
             } : null,
         });

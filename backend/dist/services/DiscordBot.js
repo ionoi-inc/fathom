@@ -95,6 +95,7 @@ class DiscordBot {
             initialized: this.isInitialized,
             connected: this.discordService.isBotConnected(),
             botInfo: this.discordService.getBotInfo(),
+            lastMessageReceived: this.discordService.getLastMessageReceived()
         };
     }
     /**

@@ -55,8 +55,8 @@ router.post('/sentiment', async (req, res) => {
         res.json({
             success: true,
             target,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
     }
     catch (error) {
@@ -82,8 +82,8 @@ router.post('/copy-trade', async (req, res) => {
         const responses = await ElizaRuntimeManager_1.ElizaRuntimeManager.processDualPerspective(message, userId, roomId);
         res.json({
             success: true,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
     }
     catch (error) {
@@ -116,8 +116,8 @@ router.post('/signal', async (req, res) => {
         res.json({
             success: true,
             token,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
     }
     catch (error) {
@@ -134,37 +134,29 @@ router.post('/signal', async (req, res) => {
  *
  * Body: {
  *   message: string,
- *   persona: 'ARCHITECT' | 'HUNTER',
+ *   persona: 'FATHOM' | 'ABYSS',
  *   userId?: string,
  *   roomId?: string
  * }
  */
 router.post('/chat', async (req, res) => {
     try {
-        const { message, persona, userId = 'api-user', roomId = 'chat' } = req.body;
+        const { message, persona, userId = 'api-user', roomId = 'chat', userName } = req.body;
         if (!message) {
             return res.status(400).json({
                 success: false,
                 error: 'Message required'
             });
         }
-        if (!persona || !['ARCHITECT', 'HUNTER'].includes(persona)) {
+        if (!persona || !['FATHOM', 'ABYSS'].includes(persona)) {
             return res.status(400).json({
                 success: false,
-                error: 'Persona must be ARCHITECT or HUNTER'
+                error: 'Persona must be FATHOM or ABYSS'
             });
         }
         console.log(`[ElizaAPI] Chat with ${persona}: ${message.substring(0, 50)}...`);
-        // Get the appropriate runtime
-        const runtime = persona === 'ARCHITECT'
-            ? ElizaRuntimeManager_1.ElizaRuntimeManager.getArchitect()
-            : ElizaRuntimeManager_1.ElizaRuntimeManager.getHunter();
-        // Process message
-        // TODO: Fix AgentRuntime API - processMessages doesn't exist
-        // Need to check correct method name in @ai16z/eliza package
-        // Temporarily returning empty response to prevent TypeScript error
-        console.warn('[Eliza Route] processMessages API not available - method needs to be updated');
-        const response = null; // await runtime.processMessages([...]);
+        // Process message with selected persona
+        const response = await ElizaRuntimeManager_1.ElizaRuntimeManager.processWithPersona(persona, message, userId, roomId, userName);
         res.json({
             success: true,
             persona,
@@ -199,8 +191,8 @@ router.post('/dual-chat', async (req, res) => {
         const responses = await ElizaRuntimeManager_1.ElizaRuntimeManager.processDualPerspective(message, userId, roomId);
         res.json({
             success: true,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
     }
     catch (error) {

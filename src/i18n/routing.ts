@@ -6,7 +6,14 @@ export const routing = defineRouting({
     locales: ['en', 'fr', 'es', 'zh', 'it'],
 
     // Used when no locale matches
-    defaultLocale: 'en'
+    defaultLocale: 'en',
+
+    // Use 'as-needed' so default locale (en) doesn't get prefixed
+    // This prevents redirects from /docs to /en/docs, which breaks embeds in feeds
+    localePrefix: 'as-needed',
+
+    // Disable automatic locale detection to avoid regex issues
+    localeDetection: false
 });
 
 // Lightweight wrappers around Next.js' navigation APIs

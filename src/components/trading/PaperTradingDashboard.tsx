@@ -36,8 +36,8 @@ export default function PaperTradingDashboard() {
         );
     }
 
-    const architect = portfolio.ARCHITECT;
-    const hunter = portfolio.HUNTER;
+    const fathomAgent = portfolio.FATHOM;
+    const abyssAgent = portfolio.ABYSS;
 
     return (
         <div className="space-y-6">
@@ -64,22 +64,22 @@ export default function PaperTradingDashboard() {
 
             {/* Agents Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* ARCHITECT */}
+                {/* FATHOM */}
                 <AgentCard
-                    agent="ARCHITECT"
-                    portfolio={architect}
+                    agent="FATHOM"
+                    portfolio={fathomAgent}
                     currentPrice={currentPrice}
-                    executing={executing === 'ARCHITECT'}
-                    onExecute={() => handleExecuteTrade('ARCHITECT')}
+                    executing={executing === 'FATHOM'}
+                    onExecute={() => handleExecuteTrade('FATHOM')}
                 />
 
-                {/* HUNTER */}
+                {/* ABYSS */}
                 <AgentCard
-                    agent="HUNTER"
-                    portfolio={hunter}
+                    agent="ABYSS"
+                    portfolio={abyssAgent}
                     currentPrice={currentPrice}
-                    executing={executing === 'HUNTER'}
-                    onExecute={() => handleExecuteTrade('HUNTER')}
+                    executing={executing === 'ABYSS'}
+                    onExecute={() => handleExecuteTrade('ABYSS')}
                 />
             </div>
 
@@ -88,21 +88,21 @@ export default function PaperTradingDashboard() {
                 <h3 className="text-xl font-bold text-white mb-4">PERFORMANCE COMPARISON</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <MetricCard
-                        label="Architect Outperformance"
-                        value={`${portfolio.comparison.architectOutperformance >= 0 ? '+' : ''}$${portfolio.comparison.architectOutperformance.toFixed(2)}`}
-                        valueColor={portfolio.comparison.architectOutperformance >= 0 ? 'text-green-400' : 'text-red-400'}
+                        label="Fathom Outperformance"
+                        value={`${portfolio.comparison.fathomOutperformance >= 0 ? '+' : ''}$${portfolio.comparison.fathomOutperformance.toFixed(2)}`}
+                        valueColor={portfolio.comparison.fathomOutperformance >= 0 ? 'text-green-400' : 'text-red-400'}
                     />
                     <MetricCard
                         label="Total Trades"
-                        value={`${architect.metrics.totalTrades + hunter.metrics.totalTrades}`}
+                        value={`${fathomAgent.metrics.totalTrades + abyssAgent.metrics.totalTrades}`}
                     />
                     <MetricCard
                         label="Combined Win Rate"
-                        value={`${(((architect.metrics.winningTrades + hunter.metrics.winningTrades) / (architect.metrics.totalTrades + hunter.metrics.totalTrades)) * 100).toFixed(1)}%`}
+                        value={`${(((fathomAgent.metrics.winningTrades + abyssAgent.metrics.winningTrades) / (fathomAgent.metrics.totalTrades + abyssAgent.metrics.totalTrades)) * 100).toFixed(1)}%`}
                     />
                     <MetricCard
                         label="Total Volume"
-                        value={`$${(architect.metrics.totalVolume + hunter.metrics.totalVolume).toFixed(0)}`}
+                        value={`$${(fathomAgent.metrics.totalVolume + abyssAgent.metrics.totalVolume).toFixed(0)}`}
                     />
                 </div>
             </div>
@@ -133,7 +133,7 @@ function AgentCard({
         <div className="bg-white/5 border border-white/10 rounded-xl p-6 space-y-4">
             {/* Header */}
             <div className="flex justify-between items-center">
-                <h2 className={`text-2xl font-bold ${agent === 'ARCHITECT' ? 'text-blue-400' : 'text-purple-400'}`}>
+                <h2 className={`text-2xl font-bold ${agent === 'FATHOM' ? 'text-blue-400' : 'text-purple-400'}`}>
                     {agent}
                 </h2>
                 <button
@@ -173,7 +173,7 @@ function AgentCard({
                     <p className="text-lg font-bold text-white">${portfolio.usdBalance.toFixed(2)}</p>
                 </div>
                 <div>
-                    <p className="text-xs font-mono text-gray-500">FTHM BALANCE</p>
+                    <p className="text-xs font-mono text-gray-500">FATHOM BALANCE</p>
                     <p className="text-lg font-bold text-white">{portfolio.fathomBalance.toFixed(2)}</p>
                     <p className="text-xs text-gray-500">${(portfolio.fathomBalance * currentPrice).toFixed(2)}</p>
                 </div>
@@ -241,7 +241,7 @@ function OpenPositionCard({ trade, currentPrice }: { trade: PaperTrade; currentP
             <div className="flex justify-between items-start">
                 <div className="flex-1">
                     <p className="text-xs font-mono text-gray-400">
-                        {trade.amount.toFixed(2)} FTHM @ ${trade.entryPrice.toFixed(4)}
+                        {trade.amount.toFixed(2)} FATHOM @ ${trade.entryPrice.toFixed(4)}
                     </p>
                     <p className="text-[10px] text-gray-600 mt-1">Entry: {holdTimeDisplay} ago</p>
                 </div>

@@ -81,6 +81,82 @@ router.get('/casts/:fid', async (req: Request, res: Response) => {
 });
 
 /**
+ * GET /api/farcaster/cast/:hash
+ * Fetch a specific cast by hash
+ */
+router.get('/cast/:hash', async (req: Request, res: Response) => {
+    try {
+        const hash = req.params.hash;
+
+        if (!hash || !hash.startsWith('0x')) {
+            return res.status(400).json({
+                success: false,
+                error: 'Invalid cast hash'
+            });
+        }
+
+        // Use Neynar API to fetch cast by hash
+        const neynarApiKey = process.env.NEYNAR_API_KEY;
+        if (!neynarApiKey) {
+            return res.status(503).json({
+                success: false,
+                error: 'Neynar API key not configured'
+            });
+        }
+
+        const response = await fetch(
+            `https://api.neynar.com/v2/farcaster/cast?identifier=${hash}&type=hash`,
+            {
+                headers: {
+                    'accept': 'application/json',
+                    'api_key': neynarApiKey
+                }
+            }
+        );
+
+        if (!response.ok) {
+            if (response.status === 404) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Cast not found (may have been deleted)'
+                });
+            }
+            throw new Error(`Neynar API returned ${response.status}`);
+        }
+
+        const data = await response.json();
+        const cast = data.result?.cast;
+
+        if (!cast) {
+            return res.status(404).json({
+                success: false,
+                error: 'Cast not found'
+            });
+        }
+
+        return res.json({
+            success: true,
+            cast: {
+                hash: cast.hash,
+                text: cast.text,
+                author: {
+                    fid: cast.author?.fid,
+                    username: cast.author?.username,
+                },
+                timestamp: cast.timestamp,
+            }
+        });
+
+    } catch (error: any) {
+        console.error('[FarcasterRoute] Failed to fetch cast:', error.message);
+        return res.status(500).json({
+            success: false,
+            error: error.message || 'Failed to fetch cast'
+        });
+    }
+});
+
+/**
  * POST /api/farcaster/signer
  * Create a new managed signer
  */

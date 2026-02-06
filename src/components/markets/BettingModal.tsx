@@ -83,7 +83,7 @@ export default function BettingModal({ market, isOpen, onClose }: BettingModalPr
         } else {
             // TODO: Replace with actual prediction market contract call
             // For now, this is a placeholder
-            console.log(`Placing bet: ${betAmount} FTHM on ${selectedSide} for market ${market?.id}`);
+            console.log(`Placing bet: ${betAmount} FATHOM on ${selectedSide} for market ${market?.id}`);
             // placeBet({...})
         }
     };
@@ -181,7 +181,7 @@ export default function BettingModal({ market, isOpen, onClose }: BettingModalPr
 
                 {/* Bet Amount */}
                 <div className="mb-6">
-                    <div className="text-xs text-gray-400 mb-2">Bet Amount (FTHM)</div>
+                    <div className="text-xs text-gray-400 mb-2">Bet Amount (FATHOM)</div>
                     <input
                         type="number"
                         value={betAmount}
@@ -196,7 +196,7 @@ export default function BettingModal({ market, isOpen, onClose }: BettingModalPr
                     />
                     {fthomBalance !== undefined && (
                         <div className="mt-2 text-xs text-gray-500">
-                            Balance: {Number(formatUnits((fthomBalance as bigint) || BigInt(0), 18)).toLocaleString()} FTHM
+                            Balance: {Number(formatUnits((fthomBalance as bigint) || BigInt(0), 18)).toLocaleString()} FATHOM
                         </div>
                     )}
                 </div>
@@ -206,7 +206,7 @@ export default function BettingModal({ market, isOpen, onClose }: BettingModalPr
                     <div className="mb-6 p-4 bg-electric-blue/10 rounded-lg border border-electric-blue/20">
                         <div className="text-xs text-gray-400 mb-1">Potential Return</div>
                         <div className="text-2xl font-bold text-electric-blue">
-                            {(Number(betAmount) * (selectedSide === 'YES' ? (100 / market.yesPercent) : (100 / market.noPercent))).toLocaleString(undefined, { maximumFractionDigits: 2 })} FTHM
+                            {(Number(betAmount) * (selectedSide === 'YES' ? (100 / market.yesPercent) : (100 / market.noPercent))).toLocaleString(undefined, { maximumFractionDigits: 2 })} FATHOM
                         </div>
                     </div>
                 )}
@@ -224,7 +224,7 @@ export default function BettingModal({ market, isOpen, onClose }: BettingModalPr
                     }`}
                 >
                     {step === 'IDLE' && `Place Bet on ${selectedSide}`}
-                    {step === 'APPROVING' && 'Approving FTHM...'}
+                    {step === 'APPROVING' && 'Approving FATHOM...'}
                     {step === 'BETTING' && 'Placing Bet...'}
                     {step === 'SUCCESS' && 'Bet Placed!'}
                 </button>

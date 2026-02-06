@@ -1,0 +1,17 @@
+WHERE TO FIND THE BURNED WETH:
+
+1. INTERNAL TRANSACTIONS (Most Important):
+   https://basescan.org/address/0x933D048322066a8d3Bfce85cc23E03Bef3734f72#internaltx
+   Look for transactions where the contract sends WETH to 0x000...dEaD
+
+2. EVENTS (Shows distribution details):
+   https://basescan.org/address/0x933D048322066a8d3Bfce85cc23E03Bef3734f72#events
+   Look for "FeesDistributedWETH" events - they show toStakers, toTreasury, toBurn amounts
+
+3. BURN ADDRESS (Direct view):
+   https://basescan.org/address/0x000000000000000000000000000000000000dEaD#tokentxns
+   Shows all WETH transfers TO the burn address (sorted by most recent)
+
+4. TRANSACTIONS (Function calls):
+   https://basescan.org/address/0x933D048322066a8d3Bfce85cc23E03Bef3734f72#txns
+   Look for transactions calling "distributeFeesWETH"

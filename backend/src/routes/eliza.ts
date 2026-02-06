@@ -61,8 +61,8 @@ router.post('/sentiment', async (req: Request, res: Response) => {
         res.json({
             success: true,
             target,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
 
     } catch (error: any) {
@@ -96,8 +96,8 @@ router.post('/copy-trade', async (req: Request, res: Response) => {
 
         res.json({
             success: true,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
 
     } catch (error: any) {
@@ -139,8 +139,8 @@ router.post('/signal', async (req: Request, res: Response) => {
         res.json({
             success: true,
             token,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
 
     } catch (error: any) {
@@ -158,7 +158,7 @@ router.post('/signal', async (req: Request, res: Response) => {
  *
  * Body: {
  *   message: string,
- *   persona: 'ARCHITECT' | 'HUNTER',
+ *   persona: 'FATHOM' | 'ABYSS',
  *   userId?: string,
  *   roomId?: string
  * }
@@ -169,7 +169,8 @@ router.post('/chat', async (req: Request, res: Response) => {
             message,
             persona,
             userId = 'api-user',
-            roomId = 'chat'
+            roomId = 'chat',
+            userName
         } = req.body;
 
         if (!message) {
@@ -179,26 +180,23 @@ router.post('/chat', async (req: Request, res: Response) => {
             });
         }
 
-        if (!persona || !['ARCHITECT', 'HUNTER'].includes(persona)) {
+        if (!persona || !['FATHOM', 'ABYSS'].includes(persona)) {
             return res.status(400).json({
                 success: false,
-                error: 'Persona must be ARCHITECT or HUNTER'
+                error: 'Persona must be FATHOM or ABYSS'
             });
         }
 
         console.log(`[ElizaAPI] Chat with ${persona}: ${message.substring(0, 50)}...`);
 
-        // Get the appropriate runtime
-        const runtime = persona === 'ARCHITECT'
-            ? ElizaRuntimeManager.getArchitect()
-            : ElizaRuntimeManager.getHunter();
-
-        // Process message
-        // TODO: Fix AgentRuntime API - processMessages doesn't exist
-        // Need to check correct method name in @ai16z/eliza package
-        // Temporarily returning empty response to prevent TypeScript error
-        console.warn('[Eliza Route] processMessages API not available - method needs to be updated');
-        const response = null; // await runtime.processMessages([...]);
+        // Process message with selected persona
+        const response = await ElizaRuntimeManager.processWithPersona(
+            persona,
+            message,
+            userId,
+            roomId,
+            userName
+        );
 
         res.json({
             success: true,
@@ -243,8 +241,8 @@ router.post('/dual-chat', async (req: Request, res: Response) => {
 
         res.json({
             success: true,
-            architect: responses.architect,
-            hunter: responses.hunter
+            fathom: responses.fathom,
+            abyss: responses.abyss
         });
 
     } catch (error: any) {

@@ -15,8 +15,8 @@ class PaperTradingService {
     priceService;
     quantService;
     storage;
-    architectStrategy;
-    hunterStrategy;
+    fathomStrategy;
+    abyssStrategy;
     portfolio = null;
     lastTradeTime = new Map();
     // Broadcast callback for real-time updates
@@ -25,8 +25,8 @@ class PaperTradingService {
         this.priceService = new FathomPriceService_1.FathomPriceService(baseRpcUrl);
         this.quantService = new QuantFactorService_1.QuantFactorService(undefined, baseRpcUrl);
         this.storage = new PaperTradingStorage_1.PaperTradingStorage();
-        this.architectStrategy = new FathomTradingStrategy_1.ArchitectStrategy(this.quantService, this.priceService);
-        this.hunterStrategy = new FathomTradingStrategy_1.HunterStrategy(this.quantService, this.priceService);
+        this.fathomStrategy = new FathomTradingStrategy_1.FathomStrategy(this.quantService, this.priceService);
+        this.abyssStrategy = new FathomTradingStrategy_1.AbyssStrategy(this.quantService, this.priceService);
     }
     /**
      * Initialize the service
@@ -36,8 +36,8 @@ class PaperTradingService {
         await this.storage.initialize();
         this.portfolio = await this.storage.loadPortfolio();
         console.log('[PaperTradingService] Initialized successfully');
-        console.log(`[PaperTradingService] ARCHITECT: $${this.portfolio.ARCHITECT.totalValue.toFixed(2)} | ` +
-            `HUNTER: $${this.portfolio.HUNTER.totalValue.toFixed(2)}`);
+        console.log(`[PaperTradingService] FATHOM: $${this.portfolio.FATHOM.totalValue.toFixed(2)} | ` +
+            `ABYSS: $${this.portfolio.ABYSS.totalValue.toFixed(2)}`);
     }
     /**
      * Set broadcast callback for real-time updates
@@ -322,7 +322,7 @@ class PaperTradingService {
      * Get strategy for agent
      */
     getStrategy(agent) {
-        return agent === 'ARCHITECT' ? this.architectStrategy : this.hunterStrategy;
+        return agent === 'FATHOM' ? this.fathomStrategy : this.abyssStrategy;
     }
     /**
      * Check rate limit

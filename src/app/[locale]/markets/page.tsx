@@ -28,7 +28,9 @@ export default function MarketsPage() {
     const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const isMainnet = chain?.id === 8453 || chain?.id === base.id;
+    // Check if chain is defined and matches Base mainnet (8453)
+    const isMainnet = chain ? (chain.id === 8453 || chain.id === base.id) : false;
+    const isWrongChain = chain && chain.id !== 8453 && chain.id !== base.id;
 
     // Read FTHM balance
     const { data: fthomBalance } = useReadContract({
@@ -106,9 +108,9 @@ export default function MarketsPage() {
                                 <div className="text-3xl font-bold text-electric-blue mb-1">
                                     {fthomBalance !== undefined
                                         ? Number(formatUnits(fthomBalance as bigint || BigInt(0), 18)).toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                        : 'Loading...'} FTHM
+                                        : 'Loading...'} FATHOM
                                 </div>
-                                {!isMainnet && (
+                                {isWrongChain && (
                                     <div className="mt-2 text-xs text-yellow-400">
                                         ⚠️ Switch to Base Mainnet
                                     </div>

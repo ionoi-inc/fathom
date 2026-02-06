@@ -1,0 +1,50 @@
+# Cleanup Plan - Remove All Workarounds
+
+## Files to Clean
+
+### backend/src/services/ElizaRuntimeManager.ts
+
+**Remove:**
+1. Lines 199-240: Minimal messageService for FATHOM (direct OpenAI bypass)
+2. Lines 256-295: Minimal messageService for ABYSS (direct OpenAI bypass)
+3. Lines 513-606: Minimal messageService creation in processMessage (direct OpenAI bypass)
+4. Lines 10: Broken import from source code (should use built package)
+5. Lines 3-4: Comments about broken bundle (will be fixed)
+6. All "minimal implementation" comments and code
+7. All "bypass runtime" comments and code
+8. All "direct OpenAI" code
+
+**Replace with:**
+- Proper import from `@elizaos/core` (after building from source)
+- Let `runtime.initialize()` work naturally
+- Use `messageService.handleMessage()` with full options
+- No workarounds, no fallbacks
+
+## Current State
+
+**Total workarounds found:** 16 instances of "minimal", "workaround", "fallback", "bypass", "direct OpenAI"
+
+**Lines to remove:** ~200 lines of workaround code
+
+## After Cleanup
+
+The code should:
+1. Import from `@elizaos/core` (built from source)
+2. Call `runtime.initialize()` and trust it works
+3. Use `messageService.handleMessage()` with `useMultiStep: true`
+4. No fallbacks, no workarounds, no "minimal" anything
+
+## Risk
+
+**If we remove everything before building from source works:**
+- System will break completely
+- Chat will stop working
+- Need to build from source FIRST, then clean
+
+## Order of Operations
+
+1. ✅ Document the mess (DONE)
+2. ⏳ Fix build from source
+3. ⏳ Switch to @elizaos/core
+4. ⏳ Remove all workarounds
+5. ⏳ Test full features

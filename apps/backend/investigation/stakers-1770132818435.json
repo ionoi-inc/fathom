@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-02-03T15:33:38.434Z",
+  "totalUniqueStakers": 0,
+  "totalActiveStakers": 0,
+  "totalFTHMStaked": "0.0",
+  "totalWETHUnclaimed": "0.0",
+  "contractBalances": {
+    "fthm": "2975829585.845285358163956003",
+    "weth": "0.000015497745537654"
+  },
+  "stakers": []
+}

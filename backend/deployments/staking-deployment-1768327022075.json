@@ -1,0 +1,16 @@
+{
+  "network": "base",
+  "chainId": "8453",
+  "proxyAddress": "0x933D048322066a8d3Bfce85cc23E03Bef3734f72",
+  "implementationAddress": "0x59AD2deDd8E47617321D58dC02e200cAB44cCA27",
+  "deployer": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+  "timestamp": "2026-01-13T17:57:02.075Z",
+  "config": {
+    "fathomToken": "0x945320509683cfc75190684a8d258e8711353b07",
+    "treasury": "0x950161c6aEFd6da1BcF48dddfbDB3503bDcA8126",
+    "wethToken": "0x4200000000000000000000000000000000000006",
+    "stakerFeePercent": "6000",
+    "treasuryFeePercent": "2500",
+    "burnFeePercent": "1500"
+  }
+}

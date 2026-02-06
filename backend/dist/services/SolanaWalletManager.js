@@ -7,8 +7,10 @@ exports.SolanaWalletManager = void 0;
 const web3_js_1 = require("@solana/web3.js");
 const bs58_1 = __importDefault(require("bs58"));
 const dotenv_1 = __importDefault(require("dotenv"));
+const path_1 = __importDefault(require("path"));
 const cross_fetch_1 = __importDefault(require("cross-fetch"));
-dotenv_1.default.config();
+// Load .env with explicit path (same pattern as other services)
+dotenv_1.default.config({ path: path_1.default.join(__dirname, '../../.env') });
 /**
  * Manages the Agent's Solana Wallet
  * - Handles signing and sending transactions
@@ -27,7 +29,7 @@ class SolanaWalletManager {
     initializeWallet(privateKeyString) {
         try {
             if (!privateKeyString) {
-                console.warn("[SolanaWalletManager] No Private Key provided. Agent functionality limited to read-only.");
+                console.log("[SolanaWalletManager] No Private Key provided. Agent functionality limited to read-only.");
                 return;
             }
             let secretKey;
@@ -50,7 +52,7 @@ class SolanaWalletManager {
             else {
                 this.keypair = web3_js_1.Keypair.fromSecretKey(secretKey);
             }
-            console.log(`[SolanaWalletManager] Wallet initialized: ${this.keypair.publicKey.toString()}`);
+            // Wallet initialized
         }
         catch (error) {
             console.error("[SolanaWalletManager] Failed to initialize wallet:", error);

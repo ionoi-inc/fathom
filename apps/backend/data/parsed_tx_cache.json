@@ -1,0 +1,74 @@
+{
+  "0xc15df348620d45d179aa7920651ecba3584395d6650afb3c6ef2943470f2de2e": {
+    "tokenAddress": "0x000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0xb6285257a200ace53eafdda5e1c6274c9484e5c679a5a850af5753e1d7c54eb4": {
+    "tokenAddress": "0xa9954a80a0a1d5d7f432193e6c2ee6a8653a8787",
+    "direction": "buy",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0x585e59d56e5551ae26aa4af10bd6aa90506c900ead7926d620a388537414b8c9": {
+    "tokenAddress": "0x7d68d2a3b22824a7895ad475f4fc3ca9ac8a240a",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0xd1d6efccd8ca2d9355d0f185901d9fee1c63fe3ab431f08872473fb0e14de4a8": {
+    "tokenAddress": "0x000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0x263463daa9e0880355740dbefab652051e73c19a5515a0c6464336b2c289c2c3": {
+    "tokenAddress": "0x4200000000000000000000000000000000000006",
+    "direction": "buy",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0xbb98a8fed964212dde71da42a331e7a750ada066d030c4f52aa75c92a73f3e60": {
+    "tokenAddress": "0x000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0x7e0a59ee6cfcb04785139adf27805693ee2e4b12befa1caef5746306201c382c": {
+    "tokenAddress": "0x785648669b8e90a75a6a8de682258957f9028462",
+    "direction": "buy",
+    "amount": "0.00107948",
+    "ethAmount": null
+  },
+  "0xa3acb2fa780b2825e15cad1e8f4e5a1b349c5ccad58f0980c8fa35439ed11cc3": {
+    "tokenAddress": "0x785648669b8e90a75a6a8de682258957f9028462",
+    "direction": "buy",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0xc21010cd6fda9496ad29a1f974c26471289fab8110b3b69fb73d29909c3dd44e": {
+    "tokenAddress": "0x785648669b8e90a75a6a8de682258957f9028462",
+    "direction": "buy",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0xac7ed6d64ee25c62f0ebe792840bc45707518771dd4339c26ce87d394c1ffa56": {
+    "tokenAddress": "0x59df628ab3478e0a1e221c327bf6e08bd5d57b23",
+    "direction": "sell",
+    "amount": "0.0000000000000000000000000000000000000000000000000000000000000001",
+    "ethAmount": null
+  },
+  "0xcec324cf232f9f98a403d2418eb4c9ecfd6baa1960b6572ff3884aa3b8f244d3": {
+    "tokenAddress": "0x000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  },
+  "0x7783cef41b460e805bcc6523ae7d9344c63752293e3a0e4dbbbfcc20e12efb9a": {
+    "tokenAddress": "0xe58f9c82e143922ae3cea1d49e15e549ef100baf",
+    "direction": "sell",
+    "amount": null,
+    "ethAmount": null
+  }
+}

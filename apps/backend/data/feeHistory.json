@@ -1,0 +1,35 @@
+{
+  "totalFees": 16.498648657341903,
+  "copyTradingFees": 16.048248657341905,
+  "agentTradingFees": 0,
+  "nftSalesFees": 0.4504,
+  "history": [
+    {
+      "timestamp": 1768325222059,
+      "total": 0.2009,
+      "copyTrading": 0,
+      "agent": 0,
+      "nftSales": 0.2009
+    },
+    {
+      "timestamp": 1768328651032,
+      "total": 16.249148657341905,
+      "copyTrading": 16.048248657341905,
+      "agent": 0,
+      "nftSales": 0.2009
+    },
+    {
+      "timestamp": 1768841095992,
+      "total": 16.498648657341903,
+      "copyTrading": 16.048248657341905,
+      "agent": 0,
+      "nftSales": 0.4504
+    }
+  ],
+  "milestones": {
+    "current": 0,
+    "next": 100,
+    "progress": 16.498648657341903
+  },
+  "lastUpdated": 1768841095992
+}

@@ -1,4 +1,4 @@
-import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@ai16z/eliza';
+import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@elizaos/core';
 import { SentimentAnalysisService } from '../services/SentimentAnalysisService';
 import { FarcasterService } from '../services/FarcasterService';
 
@@ -59,7 +59,7 @@ export const analyzeSentimentAction: Action = {
         state: State | undefined,
         options: any,
         callback?: HandlerCallback
-    ): Promise<boolean> => {
+    ): Promise<void> => {
         console.log(`[${runtime.character.name}] Analyzing sentiment...`);
 
         const text = message.content.text || '';
@@ -148,7 +148,7 @@ export const analyzeSentimentAction: Action = {
         let characterPerspective: string;
 
         if (isArchitect) {
-            // ARCHITECT: Conservative interpretation
+            // FATHOM: Conservative interpretation
             // - Ignores hype
             // - Requires data-backed signals
             // - Downgrades sentiment if only social (no fundamentals)
@@ -178,7 +178,7 @@ export const analyzeSentimentAction: Action = {
                 characterPerspective = 'Insufficient data for confident assessment. Maintaining WATCH status.';
             }
         } else {
-            // HUNTER: Aggressive interpretation
+            // ABYSS: Aggressive interpretation
             // - Chases momentum
             // - Weights social signals heavily
             // - Upgrades sentiment if trending
@@ -219,8 +219,9 @@ export const analyzeSentimentAction: Action = {
         };
 
         // Create memory entry
-        await runtime.messageManager.createMemory({
-            userId: message.userId,
+        // v1.7.2: createMemory(memory, tableName, unique)
+        await runtime.createMemory({
+            entityId: message.entityId,
             agentId: runtime.agentId,
             roomId: message.roomId,
             content: {
@@ -228,21 +229,21 @@ export const analyzeSentimentAction: Action = {
                 action: 'sentiment_analyzed',
                 metadata: analysis
             }
-        } as Memory);
+        } as Memory, 'messages');
 
         // Format response
         const targetName = usernameMatch ? `@${usernameMatch[1]}` : token;
         const response = isArchitect
             ? `**[SENTIMENT ANALYSIS: ${targetName}]**\n\n` +
-              `**Conclusion**: ${finalSentiment}\n` +
-              `**Confidence**: ${confidence}%\n` +
-              `**Social Signals**: ${socialSignals.mentionCount} mentions, ${socialSignals.influencerActivity ? 'Influencer activity detected' : 'No influencer activity'}\n\n` +
-              `**Analysis**: ${reasoning}\n\n` +
-              `**Strategic Assessment**: ${characterPerspective}`
+            `**Conclusion**: ${finalSentiment}\n` +
+            `**Confidence**: ${confidence}%\n` +
+            `**Social Signals**: ${socialSignals.mentionCount} mentions, ${socialSignals.influencerActivity ? 'Influencer activity detected' : 'No influencer activity'}\n\n` +
+            `**Analysis**: ${reasoning}\n\n` +
+            `**Strategic Assessment**: ${characterPerspective}`
             : `**[SENTIMENT: ${targetName}]**\n\n` +
-              `${finalSentiment} @ ${confidence}%\n` +
-              `${socialSignals.mentionCount} mentions | ${socialSignals.trending ? '🔥 TRENDING' : 'Not trending'}\n\n` +
-              `${characterPerspective}`;
+            `${finalSentiment} @ ${confidence}%\n` +
+            `${socialSignals.mentionCount} mentions | ${socialSignals.trending ? '🔥 TRENDING' : 'Not trending'}\n\n` +
+            `${characterPerspective}`;
 
         if (callback) {
             callback({
@@ -253,20 +254,16 @@ export const analyzeSentimentAction: Action = {
         }
 
         console.log(`[${runtime.character.name}] Sentiment: ${finalSentiment} @ ${confidence}%`);
-
-        return true;
     },
 
     examples: [
         [
-            {
-                user: '{{user1}}',
+            { name: '{{user1}}',
                 content: {
                     text: 'What\'s the sentiment on $ETH right now?'
                 }
             },
-            {
-                user: '{{agent}}',
+            { name: '{{agent}}',
                 content: {
                     text: 'Analyzing ETH social sentiment... Moderate bullish signals detected. 247 mentions in last 24h. Awaiting fundamental confirmation.',
                     action: 'ANALYZE_SENTIMENT'

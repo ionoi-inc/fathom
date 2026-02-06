@@ -63,11 +63,13 @@ export class TelegramBot {
         initialized: boolean;
         connected: boolean;
         botInfo: { username: string; id: number } | null;
+        lastMessageReceived: number;
     }> {
         return {
             initialized: this.isInitialized,
             connected: this.telegramService.isBotConnected(),
             botInfo: await this.telegramService.getBotInfo(),
+            lastMessageReceived: this.telegramService.getLastMessageReceived()
         };
     }
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AgentSignalService, TradingSignal } from '../../src/services/AgentSignalService';
 import { CopyTradingNetwork } from '../../src/services/CopyTradingNetwork';
 import { PatternAnalyzer } from '../../src/services/PatternAnalyzer';

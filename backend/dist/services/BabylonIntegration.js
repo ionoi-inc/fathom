@@ -38,6 +38,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BabylonIntegration = void 0;
 const axios_1 = __importDefault(require("axios"));
+const ElizaChatService_1 = require("./ElizaChatService");
 const QuantFactorService_1 = require("./QuantFactorService");
 const BaseDataAdapter_1 = require("./adapters/BaseDataAdapter");
 const fs = __importStar(require("fs"));
@@ -45,7 +46,6 @@ const path = __importStar(require("path"));
 class BabylonIntegration {
     apiClient;
     analysisService;
-    personalityService;
     signalService;
     patternAnalyzer;
     curatorService;
@@ -59,7 +59,7 @@ class BabylonIntegration {
     TOKEN_MAPPING_FILE = path.join(process.cwd(), 'data', 'babylon_token_mappings.json');
     // Market to token mapping cache (persisted to disk)
     marketTokenMap = new Map();
-    constructor(apiKey, analysisService, personalityService, signalService, patternAnalyzer, baseRpcUrl, solanaRpcUrl, copyTradeEngine, curatorService) {
+    constructor(apiKey, analysisService, signalService, patternAnalyzer, baseRpcUrl, solanaRpcUrl, copyTradeEngine, curatorService) {
         this.apiClient = axios_1.default.create({
             baseURL: this.BASE_URL,
             headers: {
@@ -69,7 +69,6 @@ class BabylonIntegration {
             timeout: 30000,
         });
         this.analysisService = analysisService;
-        this.personalityService = personalityService;
         this.signalService = signalService;
         this.patternAnalyzer = patternAnalyzer;
         this.curatorService = curatorService;
@@ -348,8 +347,8 @@ RECOMMENDATION: ${intelligence.recommendation}
 CONFIDENCE: ${intelligence.confidenceScore}/100
 `;
             }
-            // Use PersonalityService to make decision
-            const persona = market.currentPrice > 0.7 || market.currentPrice < 0.3 ? 'HUNTER' : 'ARCHITECT';
+            // Use ElizaOS to make decision
+            const persona = market.currentPrice > 0.7 || market.currentPrice < 0.3 ? 'ABYSS' : 'FATHOM';
             const prompt = `Market: "${market.question}"
 Current probability: ${(market.currentPrice * 100).toFixed(1)}%
 ${intelligenceContext}
@@ -357,7 +356,8 @@ Analysis: ${analysis}
 Pattern insights: ${insights.map(i => i.recommendation).join('; ')}${factorContext}
 
 Should we predict YES or NO? What's our confidence (0-100)? How much should we stake?`;
-            const response = await this.personalityService.chatWithPersona(persona, prompt, 'en');
+            // Use ElizaOS for decision making
+            const response = await ElizaChatService_1.elizaChatService.chat(persona, prompt, 'babylon-system', `api-babylon-market-${market.id}`, 'BabylonIntegration', 'api');
             // Parse prediction from response
             const prediction = this.parsePrediction(response, market, analysis, factorResult);
             // Identify primary curator from intelligence if available

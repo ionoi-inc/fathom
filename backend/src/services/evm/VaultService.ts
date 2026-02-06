@@ -51,7 +51,7 @@ export class VaultService {
         });
 
         const addr = process.env.VAULT_ADDRESS;
-        if (!addr) console.warn("[VaultService] VAULT_ADDRESS missing.");
+        if (!addr) console.log("[VaultService] VAULT_ADDRESS missing (vault features disabled)");
         this.vaultAddress = (addr as `0x${string}`) || '0x0000000000000000000000000000000000000000';
     }
 

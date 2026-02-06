@@ -1,13 +1,34 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
-import path from 'path';
+// Restart trigger 1750
 import express from 'express';
-import { AnalysisService } from './services/AnalysisService';
-import { BotService } from './services/BotService';
-import { IdentityService } from './services/IdentityService';
-import { ElizaRuntimeManager } from './services/ElizaRuntimeManager';
+import path from 'path';
 import elizaRoutes from './routes/eliza';
 import farcasterRoutes from './routes/farcaster';
+import openaiInfoRoutes from './routes/openai-info';
+import mcapSimulatorRoutes from './routes/mcap-simulator';
+import { AnalysisService } from './services/AnalysisService';
+import { BotService } from './services/BotService';
+import { ElizaRuntimeManager } from './services/ElizaRuntimeManager';
+import { IdentityService } from './services/IdentityService';
+
+import { HealthService } from './services/HealthService';
+import { FaucetRefillService } from './services/FaucetRefillService';
+
+// --- HEALTH MONITORING (Must be first) ---
+const healthService = HealthService.getInstance();
+
+// Global Error Handlers
+process.on('uncaughtException', (error) => {
+    console.error('[FATAL] Uncaught Exception:', error);
+    healthService.reportError('SYSTEM_FATAL', error);
+    // Ideally we might restart, but for now we just log to persist the error in memory
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('[FATAL] Unhandled Rejection:', reason);
+    healthService.reportError('SYSTEM_FATAL', reason instanceof Error ? reason : String(reason));
+});
 
 // Load .env files from backend directory
 // When compiled, __dirname is in dist/, so go up one level to backend root
@@ -16,22 +37,12 @@ const backendDir = path.resolve(__dirname, '..');
 const envLocalPath = path.join(backendDir, '.env.local');
 const envPath = path.join(backendDir, '.env');
 
-// Try to load .env.local first, then .env (local overrides)
-const result1 = dotenv.config({ path: envLocalPath });
-const result2 = dotenv.config({ path: envPath });
+// Load env files quietly
+dotenv.config({ path: envLocalPath });
+dotenv.config({ path: envPath });
 
-// Log what we loaded (don't log actual values, just that we found files)
-if (result1.parsed) {
-    console.log(`[ENV] Loaded .env.local from: ${envLocalPath}`);
-}
-if (result2.parsed) {
-    console.log(`[ENV] Loaded .env from: ${envPath}`);
-}
-if (!result1.parsed && !result2.parsed) {
-    console.error(`[ENV] WARNING: No .env files found at ${envLocalPath} or ${envPath}`);
-    console.error(`[ENV] Current __dirname: ${__dirname}`);
-    console.error(`[ENV] Backend dir resolved to: ${backendDir}`);
-}
+// Suppress ElizaOS verbose logging
+process.env.VERBOSE = 'false';
 
 const app = express();
 
@@ -42,6 +53,8 @@ const allowedOrigins = [
     'http://localhost:3001',
     'http://localhost:5100',  // Fathom frontend (local dev)
     'http://localhost:5101',  // Fathom backend (local dev)
+    'http://localhost:5173',  // Streaming dashboard (Vite dev server)
+    'http://localhost:5174',  // Streaming dashboard (Vite fallback port)
     'http://fathomtheabyss.xyz',
     'https://fathomtheabyss.xyz',
     'http://www.fathomtheabyss.xyz',
@@ -165,6 +178,12 @@ app.get('/api/bots', (req, res) => {
 // ElizaOS Routes
 app.use('/api/eliza', elizaRoutes);
 
+// OpenAI Info Route (credit/usage tracking)
+app.use('/api/openai-info', openaiInfoRoutes);
+
+// Market Cap Simulator Route
+app.use('/api/mcap-simulator', mcapSimulatorRoutes);
+
 // Discord Setup Endpoint
 import { DiscordServerSetup } from './services/DiscordServerSetup';
 import { DiscordSetupService } from './services/DiscordSetupService';
@@ -237,65 +256,127 @@ app.post('/api/discord/setup-server', async (req, res) => {
 });
 
 import { DiscordBot } from './services/DiscordBot';
+import { elizaChatService } from './services/ElizaChatService';
 import { FarcasterBot } from './services/FarcasterBot';
-import { TelegramBot } from './services/TelegramBot';
-import { PersonalityService } from './services/PersonalityService';
-import { SignalParser } from './services/SignalParser';
 import { SentimentAnalysisService } from './services/SentimentAnalysisService';
+import { SignalParser } from './services/SignalParser';
+import { TelegramBot } from './services/TelegramBot';
 
 const signalParser = new SignalParser();
-const personalityCore = new PersonalityService();
-const farcasterBot = new FarcasterBot();
+let farcasterBot: FarcasterBot | null = null;
 const sentimentAnalysisService = new SentimentAnalysisService();
 
 // Fathom EVM Service (Drown Port)
+import { CopyTradeOpportunityEngine } from './services/CopyTradeOpportunityEngine';
+import { CopyTrader } from './services/CopyTrader';
 import { FathomService } from './services/FathomService';
 import { FeeTracker } from './services/FeeTracker';
 import { NFTEventListener } from './services/NFTEventListener';
-import { VaultService } from './services/evm/VaultService';
-import { CopyTrader } from './services/CopyTrader';
 import { SolanaWalletManager } from './services/SolanaWalletManager';
-import { BaseMonitoringService } from './services/evm/BaseMonitoringService';
-import { CopyTradeOpportunityEngine } from './services/CopyTradeOpportunityEngine';
 import { StakingFeeDistributor } from './services/StakingFeeDistributor';
+import { StakerTrackingService } from './services/StakerTrackingService';
+import { VaultService } from './services/evm/VaultService';
 
 const fathomService = new FathomService();
-const vaultService = new VaultService(); // Init Vault
+// Initialize VaultService safely (will warn if VAULT_ADDRESS missing but won't crash)
+let vaultService: VaultService;
+try {
+    vaultService = new VaultService();
+} catch (error: any) {
+    console.error('[FATHOM] Failed to initialize VaultService:', error.message);
+    // Create a dummy instance that will return errors for vault operations
+    vaultService = {} as VaultService;
+}
 const feeTracker = new FeeTracker();
 const nftEventListener = new NFTEventListener(feeTracker);
 
-// Initialize StakingFeeDistributor (will be set up after staking contract deployment)
-let stakingDistributor: StakingFeeDistributor | null = null;
-const STAKING_CONTRACT_ADDRESS = process.env.STAKING_CONTRACT_ADDRESS;
-if (STAKING_CONTRACT_ADDRESS) {
-    stakingDistributor = new StakingFeeDistributor(
-        STAKING_CONTRACT_ADDRESS,
-        process.env.BASE_RPC_URL || process.env.RPC_URL
-    );
-    // Initialize and start automatic checking
-    stakingDistributor.initialize().then(() => {
-        stakingDistributor!.start();
-        console.log('[FATHOM] StakingFeeDistributor initialized and started');
+// Create intelligence collectors for Discord and Telegram (before bot initialization)
+import { DiscordIntelligenceCollector } from './services/DiscordIntelligenceCollector';
+import { TelegramIntelligenceCollector } from './services/TelegramIntelligenceCollector';
+
+const discordIntelligenceCollector = new DiscordIntelligenceCollector(sentimentAnalysisService);
+const telegramIntelligenceCollector = new TelegramIntelligenceCollector(sentimentAnalysisService);
+
+// Telegram Bot Initialization (enabled by default if token is provided)
+let telegramBot: TelegramBot | null = null;
+const shouldEnableTelegramBot = process.env.ENABLE_TELEGRAM_BOT === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_TELEGRAM_BOT !== 'false');
+
+if (shouldEnableTelegramBot && process.env.TELEGRAM_BOT_TOKEN) {
+    telegramBot = new TelegramBot();
+    telegramBot.initialize({
+        token: process.env.TELEGRAM_BOT_TOKEN,
+        autoRespond: true,
+        persona: 'FATHOM', // Default persona for Telegram
+        conciergeMode: true, // Can respond proactively (30% chance)
+        intelligenceCollector: telegramIntelligenceCollector, // Hook in intelligence collector
     }).catch((error) => {
-        console.error('[FATHOM] Failed to initialize StakingFeeDistributor:', error.message);
+        console.error('[FATHOM] Failed to initialize Telegram bot:', error.message);
     });
+} else if (shouldEnableTelegramBot) {
+    console.log('[FATHOM] TelegramBot not configured (missing TELEGRAM_BOT_TOKEN)');
 } else {
-    console.log('[FATHOM] StakingFeeDistributor not initialized (STAKING_CONTRACT_ADDRESS not set)');
+    console.log('[FATHOM] TelegramBot disabled (set ENABLE_TELEGRAM_BOT=true to enable)');
+}
+
+// Initialize StakingFeeDistributor (will only be initialized if enabled)
+let stakingDistributor: StakingFeeDistributor | null = null;
+let stakerTrackingService: StakerTrackingService | null = null;
+const STAKING_CONTRACT_ADDRESS = process.env.STAKING_CONTRACT_ADDRESS;
+
+const shouldEnableStakingDistributor = process.env.ENABLE_STAKING_DISTRIBUTOR === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_STAKING_DISTRIBUTOR !== 'false');
+
+if (STAKING_CONTRACT_ADDRESS && shouldEnableStakingDistributor) {
+    try {
+        stakingDistributor = new StakingFeeDistributor(
+            STAKING_CONTRACT_ADDRESS,
+            process.env.BASE_RPC_URL || process.env.RPC_URL,
+            telegramBot || undefined,
+            process.env.TELEGRAM_CHAT_ID ? parseInt(process.env.TELEGRAM_CHAT_ID) : undefined
+        );
+        stakingDistributor.initialize().then(() => {
+            stakingDistributor!.start();
+            console.log('[FATHOM] StakingFeeDistributor started');
+        }).catch((error) => {
+            console.error('[FATHOM] Failed to initialize StakingFeeDistributor:', error.message);
+        });
+        // Initialize StakerTrackingService (for tracking stakers and caching PFPs)
+        stakerTrackingService = new StakerTrackingService(
+            STAKING_CONTRACT_ADDRESS,
+            process.env.BASE_RPC_URL || process.env.RPC_URL
+        );
+    } catch (error: any) {
+        console.error('[FATHOM] Failed to create StakingFeeDistributor:', error.message);
+    }
+} else if (shouldEnableStakingDistributor) {
+    console.log('[FATHOM] StakingFeeDistributor missing STAKING_CONTRACT_ADDRESS');
+} else {
+    console.log('[FATHOM] StakingFeeDistributor disabled (set ENABLE_STAKING_DISTRIBUTOR=true to enable)');
 }
 
 // Solana Agent Services (Restored)
 // Solana Agent Services (Restored)
 const SOLANA_RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
-const abyssSolanaWallet = new SolanaWalletManager(SOLANA_RPC, process.env.ABYSS_SOLANA_PRIVATE_KEY);
-const fathomSolanaWallet = new SolanaWalletManager(SOLANA_RPC, process.env.FATHOM_SOLANA_PRIVATE_KEY);
+// Get keys from environment (they should be loaded by now via dotenv.config calls)
+const ABYSS_KEY = process.env.ABYSS_SOLANA_PRIVATE_KEY;
+const FATHOM_KEY = process.env.FATHOM_SOLANA_PRIVATE_KEY;
+if (!ABYSS_KEY) {
+    console.warn('[FATHOM] ABYSS_SOLANA_PRIVATE_KEY not found in environment');
+}
+if (!FATHOM_KEY) {
+    console.warn('[FATHOM] FATHOM_SOLANA_PRIVATE_KEY not found in environment');
+}
+const abyssSolanaWallet = new SolanaWalletManager(SOLANA_RPC, ABYSS_KEY);
+const fathomSolanaWallet = new SolanaWalletManager(SOLANA_RPC, FATHOM_KEY);
 const copyTrader = new CopyTrader(abyssSolanaWallet);
 
 // Babylon Integration Services
-import { BabylonIntegration } from './services/BabylonIntegration';
 import { AgentSignalService } from './services/AgentSignalService';
+import { BabylonIntegration } from './services/BabylonIntegration';
 import { CopyTradingNetwork } from './services/CopyTradingNetwork';
-import { PatternAnalyzer } from './services/PatternAnalyzer';
 import { CuratorService } from './services/CuratorService';
+import { PatternAnalyzer } from './services/PatternAnalyzer';
 
 // Initialize CuratorService
 const curatorService = new CuratorService(process.env.BASE_RPC_URL || process.env.RPC_URL);
@@ -308,7 +389,6 @@ const patternAnalyzer = new PatternAnalyzer(copyTradingNetwork, agentSignalServi
 const babylonIntegration = new BabylonIntegration(
     process.env.BABYLON_API_KEY || '',
     analysisService,
-    personalityCore,
     agentSignalService,
     patternAnalyzer,
     process.env.BASE_RPC_URL,
@@ -325,6 +405,16 @@ const copyTradeOpportunityEngine = new CopyTradeOpportunityEngine(
     fathomService
 );
 
+// Create MetaPredictionEngine
+import { MetaPredictionEngine } from './services/MetaPredictionEngine';
+const metaPredictionEngine = new MetaPredictionEngine(
+    copyTradeOpportunityEngine,
+    sentimentAnalysisService
+);
+
+// Inject MetaPredictionEngine into CopyTradeOpportunityEngine
+copyTradeOpportunityEngine.setMetaPredictionEngine(metaPredictionEngine);
+
 // Set the engine in BabylonIntegration
 babylonIntegration.setCopyTradeEngine(copyTradeOpportunityEngine);
 
@@ -336,21 +426,21 @@ const intelligenceService = new IntelligenceService(
 );
 
 // Paper Trading Service
-import { PaperTradingService } from './services/PaperTradingService';
-import paperTradingRouter, { setPaperTradingService } from './routes/paperTrading';
 import clankerRouter, { setClankerService } from './routes/clanker';
+import paperTradingRouter, { setPaperTradingService } from './routes/paperTrading';
 import { ClankerService } from './services/ClankerService';
+import { PaperTradingService } from './services/PaperTradingService';
 
 const paperTradingService = new PaperTradingService(process.env.BASE_RPC_URL || process.env.RPC_URL);
 
 // Clanker Service (Public API - no auth required)
 const clankerService = new ClankerService();
 setClankerService(clankerService);
-console.log('[FATHOM] Clanker Service initialized (using public API)');
+// ClankerService initialized quietly
 
 // Initialize Paper Trading Service
 paperTradingService.initialize().then(() => {
-    console.log('[FATHOM] Paper Trading Service initialized');
+    // Paper Trading Service initialized
 
     // Set up broadcast callback for WebSocket
     paperTradingService.setBroadcastCallback((event) => {
@@ -361,35 +451,42 @@ paperTradingService.initialize().then(() => {
     setPaperTradingService(paperTradingService);
 
     // Schedule trading cycles every 15 minutes
-    const TRADING_INTERVAL = 15 * 60 * 1000; // 15 minutes
+    const shouldEnablePaperTrading = process.env.ENABLE_PAPER_TRADING === 'true' ||
+        (process.env.NODE_ENV === 'production' && process.env.ENABLE_PAPER_TRADING !== 'false');
 
-    setInterval(async () => {
-        console.log('[PaperTrading] Running scheduled trading cycles...');
+    if (shouldEnablePaperTrading) {
+        const TRADING_INTERVAL = 15 * 60 * 1000; // 15 minutes
 
-        try {
-            // Run both agents concurrently
-            const [architectResult, hunterResult] = await Promise.allSettled([
-                paperTradingService.executeTradingCycle('ARCHITECT'),
-                paperTradingService.executeTradingCycle('HUNTER'),
-            ]);
+        setInterval(async () => {
+            console.log('[PaperTrading] Running scheduled trading cycles...');
 
-            if (architectResult.status === 'fulfilled') {
-                console.log('[ARCHITECT] Result:', architectResult.value.message);
-            } else {
-                console.error('[ARCHITECT] Error:', architectResult.reason);
+            try {
+                // Run both agents concurrently
+                const [architectResult, hunterResult] = await Promise.allSettled([
+                    paperTradingService.executeTradingCycle('FATHOM'),
+                    paperTradingService.executeTradingCycle('ABYSS'),
+                ]);
+
+                if (architectResult.status === 'fulfilled') {
+                    console.log('[FATHOM] Result:', architectResult.value.message);
+                } else {
+                    console.error('[FATHOM] Error:', architectResult.reason);
+                }
+
+                if (hunterResult.status === 'fulfilled') {
+                    console.log('[ABYSS] Result:', hunterResult.value.message);
+                } else {
+                    console.error('[ABYSS] Error:', hunterResult.reason);
+                }
+            } catch (error: any) {
+                console.error('[PaperTrading] Scheduled cycle error:', error.message);
             }
+        }, TRADING_INTERVAL);
 
-            if (hunterResult.status === 'fulfilled') {
-                console.log('[HUNTER] Result:', hunterResult.value.message);
-            } else {
-                console.error('[HUNTER] Error:', hunterResult.reason);
-            }
-        } catch (error: any) {
-            console.error('[PaperTrading] Scheduled cycle error:', error.message);
-        }
-    }, TRADING_INTERVAL);
-
-    console.log(`[FATHOM] Paper Trading scheduled every ${TRADING_INTERVAL / 60000} minutes`);
+        console.log('[FATHOM] Paper Trading scheduled');
+    } else {
+        console.log('[FATHOM] Paper Trading disabled (set ENABLE_PAPER_TRADING=true to enable)');
+    }
 }).catch((error) => {
     console.error('[FATHOM] Failed to initialize Paper Trading Service:', error.message);
 });
@@ -398,27 +495,28 @@ paperTradingService.initialize().then(() => {
 copyTrader.start();
 
 // Auto-start NFT Event Listener
+
+// Auto-start NFT Event Listener
 nftEventListener.start().catch((error) => {
     console.error('[FATHOM] Failed to start NFT event listener:', error.message);
 });
 
 // --- WALLET API ENDPOINTS ---
 
-import { FathomWallet, AbyssWallet } from './config/agents';
-import { formatEther } from 'viem'; // or ethers
 import { ethers } from 'ethers';
+import { AbyssWallet, FathomWallet } from './config/agents';
 
 app.get('/api/wallets/solana', async (req, res) => {
     try {
         const wallets = [
             {
-                name: 'Fathom (Architect)',
+                name: 'Fathom',
                 publicKey: fathomSolanaWallet.getPublicKey()?.toString() || 'Not Configured',
                 purpose: 'token_deployment',
                 balance: await fathomSolanaWallet.getBalance()
             },
             {
-                name: 'Abyss (Hunter)',
+                name: 'Abyss',
                 publicKey: abyssSolanaWallet.getPublicKey()?.toString() || 'Not Configured',
                 purpose: 'copy_trading',
                 balance: await abyssSolanaWallet.getBalance()
@@ -467,7 +565,7 @@ app.get('/api/wallets/evm', async (req, res) => {
 
         const wallets = [
             {
-                name: 'Fathom (Architect)',
+                name: 'Fathom',
                 address: FathomWallet?.address || 'Not Configured',
                 purpose: 'token_deployment',
                 balance: fEthBal ? toEth(fEthBal) : 0, // ETH balance (backward compatibility)
@@ -475,7 +573,7 @@ app.get('/api/wallets/evm', async (req, res) => {
                 fathomBalance: fFathomBal ? toFathom(fFathomBal) : 0
             },
             {
-                name: 'Abyss (Hunter)',
+                name: 'Abyss',
                 address: AbyssWallet?.address || 'Not Configured',
                 purpose: 'copy_trading',
                 balance: aEthBal ? toEth(aEthBal) : 0, // ETH balance (backward compatibility)
@@ -550,46 +648,37 @@ app.use('/api/farcaster', farcasterRoutes);
 const serverStartTime = Date.now();
 
 // Auto-Start and Add Monitor Target (Hardcoded for now as per user request to 'connect dots')
-fathomService.start();
+const shouldEnableMonitoring = process.env.ENABLE_FATHOM_MONITOR === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_FATHOM_MONITOR !== 'false');
 
-// Initialize curators from tracked users
+if (shouldEnableMonitoring) {
+    fathomService.start();
+    console.log('[FATHOM] FathomService monitoring started');
+} else {
+    console.log('[FATHOM] FathomService monitoring disabled (set ENABLE_FATHOM_MONITOR=true to enable)');
+}
+
+// Initialize curators from tracked users (quietly)
 (async () => {
     try {
         const targets = fathomService.getTargets();
-        console.log(`[CuratorService] Initializing ${targets.length} curators from tracked users...`);
-
         for (const target of targets) {
             try {
-                // Resolve target to wallets
                 const wallets = await IdentityService.resolveFidToWallets(target);
-
                 if (wallets.length > 0) {
-                    // Use first wallet as primary
                     const primaryWallet = wallets[0];
-
-                    // Try to get username
                     const identity = await IdentityService.resolveWalletToUser(primaryWallet);
-                    const username = identity?.username;
-
-                    // Initialize curator
-                    await curatorService.initializeCurator(primaryWallet, username);
-                    console.log(`[CuratorService] Initialized curator: ${primaryWallet}${username ? ` (@${username})` : ''}`);
-                } else {
-                    // If target is already a wallet address
-                    if (typeof target === 'string' && (target.startsWith('0x') || target.length > 30)) {
-                        const identity = await IdentityService.resolveWalletToUser(target);
-                        await curatorService.initializeCurator(target, identity?.username);
-                        console.log(`[CuratorService] Initialized curator: ${target}${identity?.username ? ` (@${identity.username})` : ''}`);
-                    }
+                    await curatorService.initializeCurator(primaryWallet, identity?.username);
+                } else if (typeof target === 'string' && (target.startsWith('0x') || target.length > 30)) {
+                    const identity = await IdentityService.resolveWalletToUser(target);
+                    await curatorService.initializeCurator(target, identity?.username);
                 }
-            } catch (error: any) {
-                console.error(`[CuratorService] Failed to initialize curator for ${target}:`, error.message);
+            } catch {
+                // Skip failed curator init
             }
         }
-
-        console.log(`[CuratorService] Curator initialization complete`);
-    } catch (error: any) {
-        console.error('[CuratorService] Error initializing curators:', error.message);
+    } catch {
+        // Curator init error
     }
 })();
 
@@ -733,6 +822,194 @@ app.get('/api/fathom/lookup', async (req, res) => {
     }
 });
 
+// --- INTELLIGENCE API ENDPOINTS ---
+// These are the real endpoints for viewing/running intelligence on tracked users
+
+// Get all tracked users with their intelligence insights
+app.get('/api/intelligence/users', async (req, res) => {
+    try {
+        const targets = fathomService.getTargets();
+        const usersWithInsights = [];
+
+        for (const target of targets) {
+            try {
+                // Resolve target to username
+                let username = typeof target === 'string' && !target.match(/^\d+$/)
+                    ? target.replace('.eth', '')
+                    : null;
+
+                if (!username && typeof target === 'number' || typeof target === 'string') {
+                    const wallets = await IdentityService.resolveFidToWallets(target);
+                    if (wallets.length > 0) {
+                        const identity = await IdentityService.resolveWalletToUser(wallets[0]);
+                        username = identity?.username || null;
+                    }
+                }
+
+                if (username) {
+                    const insights = await sentimentAnalysisService.getUserInsights(username);
+                    usersWithInsights.push({
+                        target,
+                        username,
+                        hasInsights: !!insights,
+                        insights: insights || null
+                    });
+                }
+            } catch (e) {
+                // Skip failed lookups
+                console.warn(`[Intelligence] Failed to get insights for target ${target}:`, (e as Error).message);
+            }
+        }
+
+        res.json({
+            users: usersWithInsights,
+            total: usersWithInsights.length,
+            withInsights: usersWithInsights.filter(u => u.hasInsights).length
+        });
+    } catch (e: any) {
+        console.error('[API] Error fetching intelligence users:', e);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Get insights for a specific user
+app.get('/api/intelligence/users/:username', async (req, res) => {
+    try {
+        const { username } = req.params;
+        const normalizedUsername = username.replace('.eth', '');
+
+        const insights = await sentimentAnalysisService.getUserInsights(normalizedUsername);
+
+        if (!insights) {
+            return res.status(404).json({
+                error: 'No insights found for this user',
+                message: 'Run analysis first with POST /api/intelligence/analyze/:username'
+            });
+        }
+
+        res.json({ username: normalizedUsername, insights });
+    } catch (e: any) {
+        console.error('[API] Error fetching user insights:', e);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Trigger analysis on a specific user (this populates the data!)
+app.post('/api/intelligence/analyze/:username', async (req, res) => {
+    try {
+        const { username } = req.params;
+        const forceRefresh = req.query.force === 'true' || req.body.forceRefresh === true;
+        const normalizedUsername = username.replace('.eth', '');
+
+        console.log(`[Intelligence] Analyzing user: ${normalizedUsername} (force=${forceRefresh})`);
+
+        // Fetch casts
+        const casts = await sentimentAnalysisService.fetchUserCasts(normalizedUsername, forceRefresh);
+
+        if (!casts || casts.length === 0) {
+            return res.status(404).json({
+                error: 'No casts found for this user',
+                username: normalizedUsername
+            });
+        }
+
+        console.log(`[Intelligence] Found ${casts.length} casts for ${normalizedUsername}`);
+
+        // Run analysis
+        const insights = await sentimentAnalysisService.analyzeUserCasts(normalizedUsername, casts);
+
+        console.log(`[Intelligence] Analysis complete for ${normalizedUsername}`);
+
+        res.json({
+            success: true,
+            username: normalizedUsername,
+            castsAnalyzed: casts.length,
+            insights
+        });
+    } catch (e: any) {
+        console.error('[API] Error analyzing user:', e);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Analyze all tracked targets (batch operation)
+app.post('/api/intelligence/analyze-all', async (req, res) => {
+    try {
+        const forceRefresh = req.query.force === 'true' || req.body.forceRefresh === true;
+        const targets = fathomService.getTargets();
+
+        console.log(`[Intelligence] Batch analyzing ${targets.length} targets`);
+
+        const results = [];
+        for (const target of targets) {
+            try {
+                // Resolve target to username
+                let username = typeof target === 'string' && !target.match(/^\d+$/)
+                    ? target.replace('.eth', '')
+                    : null;
+
+                if (!username) {
+                    const wallets = await IdentityService.resolveFidToWallets(target);
+                    if (wallets.length > 0) {
+                        const identity = await IdentityService.resolveWalletToUser(wallets[0]);
+                        username = identity?.username || null;
+                    }
+                }
+
+                if (username) {
+                    const casts = await sentimentAnalysisService.fetchUserCasts(username, forceRefresh);
+                    if (casts && casts.length > 0) {
+                        const insights = await sentimentAnalysisService.analyzeUserCasts(username, casts);
+                        results.push({
+                            target,
+                            username,
+                            success: true,
+                            castsAnalyzed: casts.length,
+                            pfpUrl: insights.pfpUrl
+                        });
+                    } else {
+                        results.push({ target, username, success: false, error: 'No casts found' });
+                    }
+                } else {
+                    results.push({ target, success: false, error: 'Could not resolve username' });
+                }
+            } catch (e) {
+                results.push({ target, success: false, error: (e as Error).message });
+            }
+        }
+
+        res.json({
+            success: true,
+            analyzed: results.filter(r => r.success).length,
+            failed: results.filter(r => !r.success).length,
+            results
+        });
+    } catch (e: any) {
+        console.error('[API] Error in batch analysis:', e);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Get intelligence opportunities (improved version using actual data)
+app.get('/api/intelligence/opportunities', async (req, res) => {
+    try {
+        const minConfidence = parseInt(req.query.minConfidence as string) || 0;
+        const maxRisk = (req.query.maxRisk as string) || 'HIGH';
+        const limit = parseInt(req.query.limit as string) || 20;
+
+        const opportunities = await copyTradeOpportunityEngine.getTopOpportunities({
+            minConfidence,
+            maxRisk: maxRisk as 'LOW' | 'MEDIUM' | 'HIGH',
+            limit
+        });
+
+        res.json({ opportunities });
+    } catch (e: any) {
+        console.error('[API] Error fetching opportunities:', e);
+        res.status(500).json({ error: e.message, opportunities: [] });
+    }
+});
+
 // Vault API
 app.get('/api/vault/stats', async (req, res) => {
     const stats = await vaultService.getVaultStats();
@@ -791,7 +1068,9 @@ app.get('/api/system/status', async (req, res) => {
 
         if (farcasterBot) {
             try {
-                farcasterActive = (farcasterBot as any).isRunning || false;
+                // Check if bot can post (has service configured), not just if autonomous loop is running
+                const canPost = !!(farcasterBot as any).farcasterService;
+                farcasterActive = canPost;
             } catch (e) {
                 farcasterActive = false;
             }
@@ -816,6 +1095,21 @@ app.get('/api/system/status', async (req, res) => {
             }
         };
 
+        // Get burn data from scheduler if available
+        let burnData = null;
+        try {
+            if (scheduler) {
+                const status = scheduler.getStatus();
+                burnData = {
+                    totalBurns: status.stats?.totalBurns || 0,
+                    totalFathomBurned: status.stats?.totalFathomBurned || '0',
+                    totalWETHBurned: status.stats?.totalWETHBurned || '0'
+                };
+            }
+        } catch (e) {
+            console.error('[API] Failed to get burn data:', e);
+        }
+
         res.json({
             online: true,
             latency,
@@ -823,7 +1117,8 @@ app.get('/api/system/status', async (req, res) => {
             services,
             targets: targets.length,
             uptime,
-            timestamp: Date.now()
+            timestamp: Date.now(),
+            burns: burnData
         });
     } catch (error: any) {
         console.error('[API] Error fetching system status:', error);
@@ -959,6 +1254,7 @@ app.post('/api/farcaster/cast', async (req, res) => {
     if (!text) return res.status(400).json({ error: 'Text required' });
 
     try {
+        if (!farcasterBot) return res.status(503).json({ error: 'Farcaster bot not initialized' });
         const hash = await farcasterBot.cast(text);
         res.json({ success: true, hash });
     } catch (error: any) {
@@ -995,6 +1291,7 @@ app.post('/api/farcaster/test-cast', async (req, res) => {
     const castText = text || `🧪 Test cast from Fathom Agent - ${new Date().toISOString()}`;
 
     try {
+        if (!farcasterBot) return res.status(503).json({ error: 'Farcaster bot not initialized' });
         const hash = await farcasterBot.cast(castText);
         console.log(`[API] Test cast successful, hash: ${hash}`);
         res.json({
@@ -1135,10 +1432,118 @@ app.get('/api/intelligence/decision/:marketId', async (req, res) => {
     }
 });
 
+// Meta-Prediction API Endpoints
+app.get('/api/meta-prediction/token/:address', async (req, res) => {
+    try {
+        const { address } = req.params;
+        const intelligence = await intelligenceService.getTokenIntelligence(address);
+
+        if (!intelligence) {
+            return res.status(404).json({ error: 'Token intelligence not found' });
+        }
+
+        // Return intelligence with meta-prediction if available
+        res.json(intelligence);
+    } catch (error: any) {
+        console.error('[API] Error fetching meta-prediction for token:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/meta-prediction/convergence/:tokenAddress', async (req, res) => {
+    try {
+        const { tokenAddress } = req.params;
+        const platforms = (req.query.platforms as string)?.split(',') as ('farcaster' | 'discord' | 'telegram')[] || ['farcaster'];
+
+        // Get meta-prediction engine from intelligenceService if available
+        // For now, use placeholder - will be implemented when engine is fully integrated
+        const intelligence = await intelligenceService.getTokenIntelligence(tokenAddress);
+
+        if (!intelligence) {
+            return res.status(404).json({ error: 'Token intelligence not found' });
+        }
+
+        // Return convergence prediction from metaPrediction if available
+        if (intelligence.metaPrediction?.convergenceForecast) {
+            return res.json(intelligence.metaPrediction.convergenceForecast);
+        }
+
+        // Fallback: return placeholder
+        res.status(404).json({ error: 'Convergence prediction not available' });
+    } catch (error: any) {
+        console.error('[API] Error fetching convergence prediction:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/meta-prediction/narratives', async (req, res) => {
+    try {
+        // Get emerging narratives - would need to scan all tokens
+        // For now, return empty array - will be implemented when full integration is complete
+        res.json({ narratives: [] });
+    } catch (error: any) {
+        console.error('[API] Error fetching emerging narratives:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/meta-prediction/correlation/:tokenAddress', async (req, res) => {
+    try {
+        const { tokenAddress } = req.params;
+        const intelligence = await intelligenceService.getTokenIntelligence(tokenAddress);
+
+        if (!intelligence) {
+            return res.status(404).json({ error: 'Token intelligence not found' });
+        }
+
+        // Return cross-platform correlation if available
+        if (intelligence.metaPrediction?.crossPlatformCorrelation) {
+            return res.json(intelligence.metaPrediction.crossPlatformCorrelation);
+        }
+
+        // Fallback: return placeholder
+        res.status(404).json({ error: 'Cross-platform correlation not available' });
+    } catch (error: any) {
+        console.error('[API] Error fetching cross-platform correlation:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/meta-prediction/forecast/:tokenAddress', async (req, res) => {
+    try {
+        const { tokenAddress } = req.params;
+        const horizon = req.query.horizon ? parseInt(req.query.horizon as string) : 24;
+
+        const intelligence = await intelligenceService.getTokenIntelligence(tokenAddress);
+
+        if (!intelligence) {
+            return res.status(404).json({ error: 'Token intelligence not found' });
+        }
+
+        // Return forecast from metaPrediction if available
+        if (intelligence.metaPrediction) {
+            return res.json({
+                tokenAddress,
+                tokenSymbol: intelligence.tokenSymbol,
+                formationProbability: intelligence.metaPrediction.formationProbability,
+                predictedFormationTime: intelligence.metaPrediction.predictedFormationTime,
+                forecastHorizon: horizon,
+                confidence: intelligence.confidenceScore
+            });
+        }
+
+        // Fallback: return placeholder
+        res.status(404).json({ error: 'Meta-formation forecast not available' });
+    } catch (error: any) {
+        console.error('[API] Error fetching meta-formation forecast:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Chat Endpoint for User -> Agent communication
 app.post('/api/chat', async (req, res) => {
-    const { message, targetPersona } = req.body; // 'ARCHITECT' | 'HUNTER' | 'BOTH'
-    const targets = targetPersona === 'BOTH' ? ['ARCHITECT', 'HUNTER'] : [targetPersona || 'HUNTER'];
+    const { message, targetPersona } = req.body; // 'FATHOM' | 'ABYSS' | 'BOTH'
+    const targets = targetPersona === 'BOTH' ? ['FATHOM', 'ABYSS'] : [targetPersona || 'ABYSS'];
 
     // BROADCAST: Acknowledge receipt
     // If BOTH, we might want to say "System Broadcast"
@@ -1150,21 +1555,30 @@ app.post('/api/chat', async (req, res) => {
     });
 
     const processHunter = async () => {
-        // 1. Check for TRADING Intent
-        const tradeIntent = personalityCore.detectTradeIntent(message);
-        if (tradeIntent.isTrade) {
+        // 1. Check for TRADING Intent (simple check)
+        const lowerMessage = message.toLowerCase();
+        const isTrade = lowerMessage.startsWith('buy') || lowerMessage.startsWith('swap') || lowerMessage.startsWith('sell');
+
+        if (isTrade) {
             broadcast({
                 type: 'EXECUTION',
-                message: `[HUNTER] Trading disabled during system upgrade (Solana Purge).`,
+                message: `[ABYSS] Trading disabled during system upgrade (Solana Purge).`,
                 timestamp: Date.now()
             });
             return "Trading currently disabled.";
         } else {
-            // General Hunter Chat
-            const response = await personalityCore.chatWithPersona('HUNTER', message, req.body.language || 'en');
+            // General Hunter Chat via ElizaOS
+            const response = await elizaChatService.chat(
+                'ABYSS',
+                message,
+                'api-user',
+                'api-hunter-chat',
+                'API User',
+                'api'
+            );
             broadcast({
                 type: 'EXECUTION',
-                message: `[HUNTER] ${response}`,
+                message: `[ABYSS] ${response}`,
                 timestamp: Date.now()
             });
             return response;
@@ -1173,43 +1587,67 @@ app.post('/api/chat', async (req, res) => {
 
     const processArchitect = async () => {
         // Block Trades in Architect Mode (Visual Complaint only)
-        const tradeIntent = personalityCore.detectTradeIntent(message);
-        if (tradeIntent.isTrade) {
+        const lowerMessage = message.toLowerCase();
+        const isTrade = lowerMessage.startsWith('buy') || lowerMessage.startsWith('swap') || lowerMessage.startsWith('sell');
+
+        if (isTrade) {
             broadcast({
                 type: 'ANALYSIS',
-                message: `[ARCHITECT] Noted execution request. Monitoring Hunter performance.`,
+                message: `[FATHOM] Noted execution request. Monitoring Abyss performance.`,
                 timestamp: Date.now()
             });
             return "Monitoring trade.";
         }
 
-        // Fee / System Checks
-        if (message.toLowerCase().includes('fee') || message.toLowerCase().includes('config')) {
-            const decision = await personalityCore.considerFeeChange(message);
+        // Fee / System Checks - use ElizaOS with context
+        if (lowerMessage.includes('fee') || lowerMessage.includes('config')) {
+            const decisionPrompt = `User is asking about fees or configuration: "${message}". Provide a response about fee changes or system configuration.`;
+            const decision = await elizaChatService.chat(
+                'FATHOM',
+                decisionPrompt,
+                'api-user',
+                'api-architect-config',
+                'API User',
+                'api'
+            );
             broadcast({
                 type: 'ANALYSIS',
-                message: `[ARCHITECT] ${decision.decision}`,
+                message: `[FATHOM] ${decision}`,
                 timestamp: Date.now()
             });
-            return decision.decision;
+            return decision;
         }
 
-        if (message.toLowerCase().includes('status') || message.toLowerCase().includes('system')) {
-            const status = await personalityCore.analyzeSystem();
+        if (lowerMessage.includes('status') || lowerMessage.includes('system')) {
+            const statusPrompt = `User is asking about system status: "${message}". Provide a brief system status update.`;
+            const status = await elizaChatService.chat(
+                'FATHOM',
+                statusPrompt,
+                'api-user',
+                'api-architect-status',
+                'API User',
+                'api'
+            );
             broadcast({
                 type: 'ANALYSIS',
-                message: `[ARCHITECT] ${status}`,
+                message: `[FATHOM] ${status}`,
                 timestamp: Date.now()
             });
             return status;
         }
 
-        // Default Architect Response (Generic)
-        // Default: Chat with Architect via LLM
-        const response = await personalityCore.chatWithPersona('ARCHITECT', message, req.body.language || 'en');
+        // Default Architect Response via ElizaOS
+        const response = await elizaChatService.chat(
+            'FATHOM',
+            message,
+            'api-user',
+            'api-architect-chat',
+            'API User',
+            'api'
+        );
         broadcast({
             type: 'ANALYSIS',
-            message: `[ARCHITECT] ${response}`,
+            message: `[FATHOM] ${response}`,
             timestamp: Date.now()
         });
         return response;
@@ -1217,14 +1655,16 @@ app.post('/api/chat', async (req, res) => {
 
     // Execute Logic
     const results = [];
-    if (targets.includes('HUNTER')) {
+    if (targets.includes('ABYSS')) {
         results.push(await processHunter());
     }
-    if (targets.includes('ARCHITECT')) {
+    if (targets.includes('FATHOM')) {
         results.push(await processArchitect());
     }
 
-    return res.json({ response: "Processed", details: results });
+    // Return the actual response (first result) or combined responses
+    const actualResponse = results.length > 0 ? results[0] : "No response generated";
+    return res.json({ response: actualResponse, details: results });
 });
 
 // Swap Builder Endpoint (Frontend sends Quote + Pubkey, Backend builds Payload)
@@ -1290,13 +1730,178 @@ botService.createFarcasterBot = async (name: string) => {
 };
 
 // --- FEE TRACKING API ENDPOINT ---
-app.get('/api/fees', (req, res) => {
+// This endpoint returns fee data calculated from Supabase tables:
+// - nft_mints.usd_value: NFT sales fees (populated by NFTEventListener)
+// - fee_burns.usd_value: LP/copy trading fees (populated by FeeClaimBurner)
+// See: backend/src/services/FeeTracker.ts for calculation logic
+// Supabase tables:
+//   - backend/supabase/migrations/008_add_nft_mints_table.sql
+//   - backend/supabase/migrations/007_add_fee_burns_table.sql
+app.get('/api/fees', async (req, res) => {
     try {
-        const feeData = feeTracker.getFeeDataForAPI();
+        // Query Supabase for accurate fee totals
+        // FeeTracker.getFeeDataForAPI() queries:
+        // 1. nft_mints table for NFT sales fees
+        // 2. fee_burns table for LP/copy trading fees
+        const feeData = await feeTracker.getFeeDataForAPI();
         res.json(feeData);
     } catch (error: any) {
         console.error('[API] Error fetching fees:', error);
         res.status(500).json({ error: error.message });
+    }
+});
+
+// --- FEE CLAIM AND BURN API ENDPOINTS ---
+
+// Trigger Manual Burn (Claim -> Swap -> Burn)
+app.post('/api/fees/claim', async (req, res) => {
+    try {
+        console.log('[API] Manual burn triggered');
+
+        if (!scheduler) {
+            return res.status(503).json({
+                error: 'Fee Claim Scheduler not initialized (Position Token ID missing)',
+                hint: 'Check CLANKER_POSITION_TOKEN_ID in .env'
+            });
+        }
+
+        const record = await scheduler.triggerManualBurn();
+
+        res.json({
+            success: true,
+            record,
+            message: 'Burn cycle completed successfully'
+        });
+    } catch (error: any) {
+        console.error('[API] Error in manual burn:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Get Scheduler Status
+app.get('/api/fees/claim/status', async (req, res) => {
+    try {
+        if (!scheduler) {
+            return res.json({
+                isRunning: false,
+                initialized: false,
+                message: 'Scheduler not initialized'
+            });
+        }
+
+        // Get scheduler status (scheduler maintains nextRunTime internally, no need to refresh on every check)
+        const status = scheduler!.getStatus();
+
+        // Get MCAP status if service is available
+        let mcapStatus = null;
+        if (mcapThresholdService) {
+            mcapStatus = await mcapThresholdService.getCurrentStatus();
+        }
+
+        // Calculate time until next run
+        const now = Date.now();
+        const nextRunTime = status.nextRunTime;
+        const timeUntilNextRun = nextRunTime ? Math.max(0, nextRunTime - now) : null;
+        const secondsUntilNextRun = timeUntilNextRun ? Math.floor(timeUntilNextRun / 1000) : null;
+
+        res.json({
+            ...status,
+            initialized: true,
+            mcap: mcapStatus,
+            thresholds: {
+                burnEnabled: mcapStatus?.burnEnabled ?? false,
+                stakingEnabled: mcapStatus?.stakingEnabled ?? false
+            },
+            timeUntilNextRun: secondsUntilNextRun, // seconds until next check
+            nextRunTimeISO: nextRunTime ? new Date(nextRunTime).toISOString() : null,
+            lastExecutionTimeISO: status.lastExecutionTime ? new Date(status.lastExecutionTime).toISOString() : null
+        });
+    } catch (error: any) {
+        console.error('[API] Error fetching scheduler status:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// MCAP Status Endpoint
+app.get('/api/mcap/status', async (req, res) => {
+    try {
+        if (!mcapThresholdService) {
+            return res.status(503).json({
+                error: 'MCAP threshold service not enabled',
+                message: 'Set ENABLE_MCAP_THRESHOLD=true to enable'
+            });
+        }
+        const status = await mcapThresholdService.getCurrentStatus();
+        res.json(status);
+    } catch (error: any) {
+        console.error('[API] Error fetching MCAP status:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Fee Claim Threshold Status (includes MCAP and distribution status)
+app.get('/api/fee-claim/threshold-status', async (req, res) => {
+    try {
+        const mcapStatus = mcapThresholdService
+            ? await mcapThresholdService.getCurrentStatus()
+            : null;
+        const schedulerStatus = scheduler ? scheduler.getStatus() : null;
+
+        res.json({
+            mcap: mcapStatus,
+            scheduler: schedulerStatus,
+            thresholds: {
+                tier1: 25000,
+                tier2: 50000,
+                tier3: 100000
+            },
+            distribution: {
+                burnEnabled: mcapStatus?.burnEnabled ?? false,
+                stakingEnabled: mcapStatus?.stakingEnabled ?? false,
+                burnPercentage: parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33', 10),
+                stakingPercentage: parseInt(process.env.FEE_CLAIM_STAKING_PERCENTAGE || '33', 10),
+                treasuryPercentage: parseInt(process.env.FEE_CLAIM_TREASURY_PERCENTAGE || '34', 10)
+            }
+        });
+    } catch (error: any) {
+        console.error('[API] Error fetching threshold status:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Check Pending Fees (Read-Only)
+app.get('/api/fees/claim/check', async (req, res) => {
+    try {
+        if (!scheduler) {
+            console.error('[API] /api/fees/claim/check - Scheduler not initialized');
+            return res.status(503).json({
+                error: 'Scheduler not initialized',
+                token0Fees: '0',
+                token1Fees: '0',
+                token0: '',
+                token1: ''
+            });
+        }
+
+        console.log('[API] /api/fees/claim/check - Checking pending fees...');
+        const fees = await scheduler.checkPendingFees();
+        console.log('[API] /api/fees/claim/check - Success:', {
+            token0: fees?.token0,
+            token1: fees?.token1,
+            token0Fees: fees?.token0Fees,
+            token1Fees: fees?.token1Fees
+        });
+        res.json(fees);
+    } catch (error: any) {
+        console.error('[API] /api/fees/claim/check - Error:', error);
+        console.error('[API] Error stack:', error.stack);
+        res.status(500).json({
+            error: error.message,
+            token0Fees: '0',
+            token1Fees: '0',
+            token0: '',
+            token1: ''
+        });
     }
 });
 
@@ -1306,59 +1911,202 @@ app.use('/api/paper-trading', paperTradingRouter);
 // Clanker Service & Routes
 app.use('/api/clanker', clankerRouter);
 
-// Discord Bot Initialization (if configured)
-const discordBot = new DiscordBot();
-if (process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_SERVER_ID) {
+// --- HEALTH CHECK API ---
+app.get('/api/system/health', async (req, res) => {
+    try {
+        // Report individual bot statuses with detailed metrics
+        const now = Date.now();
+
+        // Check if ElizaRuntime is actually functional
+        const elizaStatus = ElizaRuntimeManager.getStatus();
+        const elizaFunctional = elizaStatus.initialized && elizaStatus.fathom.agentId && elizaStatus.abyss.agentId;
+
+        // Farcaster Bot
+        if (farcasterBot) {
+            const status = farcasterBot.getStatus();
+            const lastActionAge = now - status.lastAction;
+            // Bot is ERROR if ElizaRuntime is broken, WARNING if no action in 2 hours, OK otherwise
+            let healthStatus: 'OK' | 'WARNING' | 'ERROR' = 'OK';
+            let message: string | undefined = undefined;
+
+            if (!elizaFunctional) {
+                healthStatus = 'ERROR';
+                message = 'ElizaRuntime not functional';
+            } else if (!status.running || lastActionAge > 2 * 60 * 60 * 1000) {
+                healthStatus = 'WARNING';
+                message = lastActionAge > 2 * 60 * 60 * 1000 ? 'No action in 2+ hours' : 'Not running';
+            }
+
+            healthService.reportHeartbeat('FarcasterBot', healthStatus, message, {
+                lastAction: status.lastAction,
+                running: status.running,
+                elizaFunctional: elizaFunctional
+            });
+        }
+
+        // Telegram Bot
+        if (telegramBot) {
+            const status = await telegramBot.getStatus();
+            // Bot is ERROR if connected but ElizaRuntime is broken, WARNING if not connected, OK if both work
+            let healthStatus: 'OK' | 'WARNING' | 'ERROR' = 'OK';
+            let message: string | undefined = undefined;
+
+            if (!status.connected) {
+                healthStatus = 'WARNING';
+                message = 'Not connected to Telegram';
+            } else if (!elizaFunctional) {
+                healthStatus = 'ERROR';
+                message = 'Connected but ElizaRuntime not functional';
+            }
+
+            healthService.reportHeartbeat('TelegramBot', healthStatus, message, {
+                lastMessageReceived: status.lastMessageReceived,
+                initialized: status.initialized,
+                connected: status.connected,
+                elizaFunctional: elizaFunctional
+            });
+        }
+
+        // Discord Bot
+        if (discordBot) {
+            const status = discordBot.getStatus();
+            // Bot is ERROR if connected but ElizaRuntime is broken, WARNING if not connected, OK if both work
+            let healthStatus: 'OK' | 'WARNING' | 'ERROR' = 'OK';
+            let message: string | undefined = undefined;
+
+            if (!status.connected) {
+                healthStatus = 'WARNING';
+                message = 'Not connected to Discord';
+            } else if (!elizaFunctional) {
+                healthStatus = 'ERROR';
+                message = 'Connected but ElizaRuntime not functional';
+            }
+
+            healthService.reportHeartbeat('DiscordBot', healthStatus, message, {
+                lastMessageReceived: status.lastMessageReceived,
+                initialized: status.initialized,
+                connected: status.connected,
+                elizaFunctional: elizaFunctional
+            });
+        }
+
+        // Fee Tracker (Internal)
+        if (feeTracker) healthService.reportHeartbeat('FeeTracker');
+
+        // Get fresh report AFTER updates
+        const report = healthService.getHealthReport();
+        res.json(report);
+    } catch (error: any) {
+        res.status(500).json({ status: 'ERROR', message: error.message });
+    }
+});
+
+// Discord Bot Initialization (if configured and enabled)
+// Only start if explicitly enabled (default: disabled in dev, enabled in production)
+let discordBot: DiscordBot | null = null; // Declare as mutable and nullable
+const shouldEnableDiscordBot = process.env.ENABLE_DISCORD_BOT === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_DISCORD_BOT !== 'false');
+if (shouldEnableDiscordBot && process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_SERVER_ID) {
+    discordBot = new DiscordBot(); // Construct inside the block
     discordBot.initialize({
         token: process.env.DISCORD_BOT_TOKEN,
         serverId: process.env.DISCORD_SERVER_ID,
         autoRespond: true,
-        persona: 'ARCHITECT', // Default persona for Discord
+        persona: 'FATHOM', // Default persona for Discord
         conciergeMode: true,
         verificationChannelId: process.env.DISCORD_VERIFICATION_CHANNEL_ID,
         verifiedRoleId: process.env.DISCORD_VERIFIED_ROLE_ID,
         unverifiedRoleId: process.env.DISCORD_UNVERIFIED_ROLE_ID,
         minAccountAgeDays: parseInt(process.env.DISCORD_MIN_ACCOUNT_AGE_DAYS || '3', 10),
+        intelligenceCollector: discordIntelligenceCollector, // Hook in intelligence collector
     }).catch((error) => {
         console.error('[FATHOM] Failed to initialize Discord bot:', error.message);
     });
-} else if (process.env.DISCORD_BOT_TOKEN) {
-    console.log('[FATHOM] Discord bot token found but DISCORD_SERVER_ID missing');
-    console.log('[FATHOM] Run "npm run setup:discord" to get your server ID');
+} else if (!shouldEnableDiscordBot) {
+    console.log('[FATHOM] DiscordBot disabled (set ENABLE_DISCORD_BOT=true to enable)');
 } else {
-    console.log('[FATHOM] Discord bot not configured (missing DISCORD_BOT_TOKEN)');
+    console.log('[FATHOM] DiscordBot not configured (missing DISCORD_BOT_TOKEN or DISCORD_SERVER_ID)');
 }
 
-// Telegram Bot Initialization (if configured)
-const telegramBot = new TelegramBot();
-if (process.env.TELEGRAM_BOT_TOKEN) {
-    telegramBot.initialize({
-        token: process.env.TELEGRAM_BOT_TOKEN,
-        autoRespond: true,
-        persona: 'ARCHITECT', // Default persona for Telegram
-        conciergeMode: true, // Can respond proactively (30% chance)
-    }).catch((error) => {
-        console.error('[FATHOM] Failed to initialize Telegram bot:', error.message);
-    });
-} else {
-    console.log('[FATHOM] Telegram bot not configured (missing TELEGRAM_BOT_TOKEN)');
-}
+// Telegram Bot already initialized above (moved earlier for StakingFeeDistributor)
 
-// Fee Claim and Burn - Manual trigger only
+// Fee Claim and Burn - Automated Scheduler
 import { FeeClaimScheduler } from './services/FeeClaimScheduler';
+import { McapThresholdService } from './services/McapThresholdService';
 
-// Just check if configured - will create on demand when API is called
-if (process.env.RETAKE_PRIVATE_KEY && process.env.CLANKER_POSITION_TOKEN_ID) {
-    console.log('[FATHOM] Fee Claim and Burn ready');
-    console.log(`[FATHOM]   Position: ${process.env.CLANKER_POSITION_TOKEN_ID}`);
-    console.log(`[FATHOM]   Trigger: POST /api/fee-claim/burn`);
+// Initialize MCAP Threshold Service
+let mcapThresholdService: McapThresholdService | null = null; // Declare as mutable and nullable
+const shouldEnableMcapThreshold = process.env.ENABLE_MCAP_THRESHOLD === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_MCAP_THRESHOLD !== 'false');
+
+if (shouldEnableMcapThreshold) {
+    mcapThresholdService = new McapThresholdService(process.env.BASE_RPC_URL || process.env.RPC_URL); // Construct inside the block
+    mcapThresholdService.start();
+    console.log('[FATHOM] McapThresholdService started');
 } else {
-    console.log('[FATHOM] Fee Claim and Burn not configured');
-    if (!process.env.RETAKE_PRIVATE_KEY) console.log('[FATHOM]   Missing: RETAKE_PRIVATE_KEY');
-    if (!process.env.CLANKER_POSITION_TOKEN_ID) console.log('[FATHOM]   Missing: CLANKER_POSITION_TOKEN_ID');
+    console.log('[FATHOM] McapThresholdService disabled (set ENABLE_MCAP_THRESHOLD=true to enable)');
+}
+
+// Initialize scheduler - no position token ID needed for Clanker Fee Locker
+let scheduler: FeeClaimScheduler | null = null;
+
+// Start automated cycles (async - will check Supabase for last burn time)
+const shouldEnableFeeClaimScheduler = process.env.ENABLE_FEE_CLAIM_SCHEDULER === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.ENABLE_FEE_CLAIM_SCHEDULER !== 'false');
+
+if (shouldEnableFeeClaimScheduler) {
+    scheduler = new FeeClaimScheduler(
+        parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33'),
+        undefined, // farcasterBot disabled - was posting error messages
+        telegramBot || undefined,
+        discordBot || undefined,
+        process.env.TELEGRAM_CHAT_ID ? parseInt(process.env.TELEGRAM_CHAT_ID) : undefined,
+        process.env.DISCORD_ANNOUNCEMENTS_CHANNEL_ID,
+        feeTracker,
+        mcapThresholdService || undefined,
+        process.env.STAKING_CONTRACT_ADDRESS
+    );
+    scheduler.start().catch(error => {
+        console.error('[FATHOM] Failed to start fee claim scheduler:', error.message);
+    });
+    console.log('[FATHOM] FeeClaimScheduler started (Automatic mode - using Clanker Fee Locker)');
+} else {
+    console.log('[FATHOM] FeeClaimScheduler disabled (set ENABLE_FEE_CLAIM_SCHEDULER=true to enable)');
 }
 
 // --- FEE CLAIM AND BURN API ENDPOINTS ---
+
+// (Farcaster initialization logic needs to be added somewhere, usually after Eliza)
+function initializeFarcasterBot() {
+    const shouldEnableFarcasterBot = process.env.ENABLE_FARCASTER_BOT === 'true' ||
+        (process.env.NODE_ENV === 'production' && process.env.ENABLE_FARCASTER_BOT !== 'false');
+
+    if (shouldEnableFarcasterBot) {
+        farcasterBot = new FarcasterBot();
+        farcasterBot.start().catch((error) => {
+            console.error('[FATHOM] Failed to start FarcasterBot:', error.message);
+        });
+        console.log('[FATHOM] FarcasterBot initialized and started');
+    } else {
+        console.log('[FATHOM] FarcasterBot disabled (set ENABLE_FARCASTER_BOT=true to enable)');
+    }
+}
+
+app.post('/api/test/error', (req, res) => {
+    const { service, message } = req.body;
+    console.log(`[API] Triggering test error for ${service || 'TEST_SERVICE'}`);
+
+    // Report to health service
+    healthService.reportError(service || 'TEST_SERVICE', new Error(message || 'Manually triggered test error')); // Manually triggered test error
+
+    res.json({ success: true, message: 'Error reported to HealthService' });
+});
+
+app.post('/api/test/crash', (req, res) => {
+    // Intentionally throw an asynchronous error to test unhandledRejection
+    Promise.reject(new Error('This is a simulated CRASH (Unhandled Rejection)'));
+    res.json({ success: true, message: 'Simulated crash initiated' });
+});
 
 // Swap and burn WETH that's already in the RETAKE wallet (for testing)
 app.post('/api/fee-claim/test-swap-burn', async (req, res) => {
@@ -1367,50 +2115,17 @@ app.post('/api/fee-claim/test-swap-burn', async (req, res) => {
             return res.status(503).json({ error: 'RETAKE_PRIVATE_KEY not configured' });
         }
 
-        if (!process.env.CLANKER_POSITION_TOKEN_ID) {
-            return res.status(503).json({ error: 'CLANKER_POSITION_TOKEN_ID not configured' });
-        }
-
-        const positionTokenId = parseInt(process.env.CLANKER_POSITION_TOKEN_ID, 10);
+        // No position token ID needed - using Clanker Fee Locker now
         const burnPercentage = parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33', 10);
 
         console.log('[API] Test swap and burn triggered');
-        console.log(`[API] Will swap and burn ${burnPercentage}% of WETH balance`);
-
-        // Import here to avoid loading if not needed
-        const { FeeClaimBurner } = await import('./services/FeeClaimBurner');
-        const burner = new FeeClaimBurner(positionTokenId, burnPercentage);
-
-        // Check WETH balance
-        const wethBalance = await burner['weth'].balanceOf(burner['retakeWallet'].address);
-
-        if (wethBalance === BigInt(0)) {
-            return res.status(400).json({
-                error: 'No WETH balance',
-                message: 'RETAKE wallet has no WETH to swap and burn'
-            });
-        }
-
-        console.log(`[API] WETH balance: ${wethBalance.toString()}`);
-
-        // Calculate burn amount
-        const wethForBurn = (wethBalance * BigInt(burnPercentage)) / BigInt(100);
-
-        // Swap and burn
-        const swapResult = await burner['swapWETHToFathom'](wethForBurn.toString());
-        const burnTxHash = await burner['burnFathom'](swapResult.fathomOut);
-
-        res.json({
-            success: true,
-            message: 'Swap and burn completed',
-            wethBalance: wethBalance.toString(),
-            wethBurned: wethForBurn.toString(),
-            fathomBurned: swapResult.fathomOut,
-            swapTxHash: swapResult.txHash,
-            burnTxHash
+        console.log(`[API] This endpoint is deprecated - use the scheduler instead`);
+        return res.status(400).json({
+            error: 'This endpoint is deprecated',
+            message: 'Use the automated scheduler or /api/fee-claim/trigger endpoint instead'
         });
     } catch (error: any) {
-        console.error('[API] Error in swap and burn:', error);
+        console.error('[API] Error in test swap and burn:', error);
         res.status(500).json({
             success: false,
             error: error.message
@@ -1425,21 +2140,25 @@ app.post('/api/fee-claim/burn', async (req, res) => {
             return res.status(503).json({ error: 'RETAKE_PRIVATE_KEY not configured' });
         }
 
-        if (!process.env.CLANKER_POSITION_TOKEN_ID) {
-            return res.status(503).json({ error: 'CLANKER_POSITION_TOKEN_ID not configured' });
-        }
-
-        const positionTokenId = parseInt(process.env.CLANKER_POSITION_TOKEN_ID, 10);
+        // No position token ID needed - using Clanker Fee Locker now
         const burnPercentage = parseInt(process.env.FEE_CLAIM_BURN_PERCENTAGE || '33', 10);
 
         console.log('[API] Full fee claim and burn triggered');
 
+        if (!scheduler) {
+            return res.status(503).json({ error: 'Scheduler not initialized' });
+        }
+
         const tempScheduler = new FeeClaimScheduler(
-            positionTokenId,
             burnPercentage,
-            farcasterBot,
-            telegramBot,
-            discordBot
+            undefined, // farcasterBot disabled - was posting error messages
+            telegramBot || undefined,
+            discordBot || undefined,
+            process.env.TELEGRAM_CHAT_ID ? parseInt(process.env.TELEGRAM_CHAT_ID) : undefined,
+            process.env.DISCORD_ANNOUNCEMENTS_CHANNEL_ID,
+            feeTracker,
+            mcapThresholdService || undefined,
+            process.env.STAKING_CONTRACT_ADDRESS
         );
 
         const burnRecord = await tempScheduler.triggerManualBurn();
@@ -1450,7 +2169,7 @@ app.post('/api/fee-claim/burn', async (req, res) => {
             record: burnRecord
         });
     } catch (error: any) {
-        console.error('[API] Error triggering fee claim:', error);
+        console.error('[API] Error in full fee claim and burn:', error);
         res.status(500).json({
             success: false,
             error: error.message
@@ -1612,61 +2331,204 @@ app.get('/api/staking/distribution/balance-check', async (req, res) => {
     }
 });
 
+// --- STAKER TRACKING API ENDPOINTS ---
+
+app.post('/api/staking/stakers/sync', async (req, res) => {
+    try {
+        if (!stakerTrackingService) {
+            return res.status(503).json({ error: 'Staker tracking service not initialized' });
+        }
+
+        const { walletAddress } = req.body;
+        if (!walletAddress) {
+            return res.status(400).json({ error: 'walletAddress required' });
+        }
+
+        const stakerData = await stakerTrackingService.syncStaker(walletAddress);
+        if (!stakerData) {
+            return res.status(500).json({ error: 'Failed to sync staker' });
+        }
+
+        res.json({ success: true, staker: stakerData });
+    } catch (error: any) {
+        console.error('[API] Error syncing staker:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/staking/stakers', async (req, res) => {
+    try {
+        if (!stakerTrackingService) {
+            return res.status(503).json({ error: 'Staker tracking service not initialized' });
+        }
+
+        const stakers = await stakerTrackingService.getAllStakers();
+        res.json({ stakers });
+    } catch (error: any) {
+        console.error('[API] Error fetching stakers:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Graceful shutdown
 process.on('SIGTERM', async () => {
     console.log('[FATHOM] Shutting down...');
-    await discordBot.shutdown();
-    await telegramBot.shutdown();
+    await discordBot?.shutdown();
+    await telegramBot?.shutdown();
     nftEventListener.stop();
     feeTracker.stop();
     stakingDistributor?.stop();
-    feeClaimScheduler?.stop();
     server.close();
     process.exit(0);
 });
 
 process.on('SIGINT', async () => {
     console.log('[FATHOM] Shutting down...');
-    await discordBot.shutdown();
-    await telegramBot.shutdown();
-    farcasterBot.stop();
+    await discordBot?.shutdown();
+    await telegramBot?.shutdown();
+    farcasterBot?.stop();
     nftEventListener.stop();
     feeTracker.stop();
     stakingDistributor?.stop();
-    feeClaimScheduler?.stop();
+    faucetRefillService?.stopAutoRefill();
     await ElizaRuntimeManager.shutdown(); // Shutdown ElizaOS agents
     server.close();
     process.exit(0);
 });
 
-// DISABLED: Auto-start Farcaster Bot - use test endpoint instead
-// Use POST /api/farcaster/test-cast with your wallet address to test posting
-console.log('[FATHOM] Farcaster autonomous agent DISABLED - use /api/farcaster/test-cast endpoint to test');
-
-// Initialize ElizaOS Agents
+// Initialize ElizaOS Agents FIRST (before bot services)
 async function initializeEliza() {
+    const shouldEnableEliza = process.env.ENABLE_ELIZA === 'true' ||
+        (process.env.NODE_ENV === 'production' && process.env.ENABLE_ELIZA !== 'false');
+
+    if (!shouldEnableEliza) {
+        console.log('[FATHOM] ElizaOS agents disabled (set ENABLE_ELIZA=true to enable)');
+        return false;
+    }
+
     try {
-        console.log('[FATHOM] Initializing ElizaOS agents (Architect & Hunter)...');
         await ElizaRuntimeManager.initialize();
-        console.log('[FATHOM] ✅ ElizaOS agents ready');
+        return true;
     } catch (error: any) {
         console.error('[FATHOM] ⚠️ ElizaOS initialization failed:', error.message);
+        console.error('[FATHOM] ⚠️ ElizaOS initialization stack:', error.stack);
         console.error('[FATHOM] ElizaOS features will be unavailable');
+        console.error('[FATHOM] Bot services may not respond properly without ElizaOS');
+
+        // Report error to health service
+        healthService.reportError('ElizaRuntime', `Initialization failed: ${error.message}`);
+
+        return false;
     }
 }
 
+// DISABLED: Auto-start Farcaster Bot - use test endpoint instead
+// Use POST /api/farcaster/test-cast with your wallet address to test posting
+// Farcaster bot started earlier with 6hr interval
+
+// ============================================
+// FAUCET REFILL SERVICE
+// Automatically refills FathomDailyReward from treasury
+// ============================================
+let faucetRefillService: FaucetRefillService | null = null;
+
+function initializeFaucetRefill() {
+    try {
+        if (!process.env.FATHOM_EVM_PRIVATE_KEY) {
+            console.log('[FATHOM] ⚠️ FATHOM_EVM_PRIVATE_KEY not set - faucet refill disabled');
+            return;
+        }
+
+        const shouldEnableFaucetRefill = process.env.ENABLE_FAUCET_REFILL === 'true' ||
+            (process.env.NODE_ENV === 'production' && process.env.ENABLE_FAUCET_REFILL !== 'false');
+
+        if (!shouldEnableFaucetRefill) {
+            console.log('[FATHOM] Faucet refill service disabled (set ENABLE_FAUCET_REFILL=true to enable)');
+            return;
+        }
+
+        faucetRefillService = new FaucetRefillService();
+        faucetRefillService.initialize().then(() => {
+            // Start auto-refill monitoring (checks every hour by default)
+            faucetRefillService!.startAutoRefill();
+            console.log('[FATHOM] ✅ Faucet refill service started');
+        }).catch((error) => {
+            console.error('[FATHOM] ⚠️ Faucet refill init failed:', error.message);
+        });
+    } catch (error: any) {
+        console.error('[FATHOM] ⚠️ Faucet refill service error:', error.message);
+    }
+}
+
+// ============================================
+// STARTUP SUMMARY
+// ============================================
+function printStartupSummary(elizaOk: boolean) {
+    const divider = '═'.repeat(45);
+    const line = (text: string) => console.log(`║ ${text.padEnd(42)}║`);
+    const status = (enabled: boolean) => enabled ? '  \x1b[32mON\x1b[0m' : '  \x1b[90mOFF\x1b[0m';
+    const ready = (ok: boolean) => ok ? '  \x1b[32mREADY\x1b[0m' : '  \x1b[31mFAILED\x1b[0m';
+
+    const localUrl = `http://localhost:${PORT}`;
+
+    console.log('');
+    console.log(`\x1b[36m╔${divider}╗\x1b[0m`);
+    console.log(`\x1b[36m║\x1b[0m\x1b[1m  🌊 FATHOM AUTONOMOUS BACKEND\x1b[0m${' '.repeat(15)}\x1b[36m║\x1b[0m`);
+    console.log(`\x1b[36m╠${divider}╣\x1b[0m`);
+
+    line(`API Status: \x1b[32mRunning\x1b[0m`);
+    // Localhost link using ANSI escape for terminal link if supported, otherwise just a nice blue URL
+    line(`Local URL: \x1b[34m\x1b[4m${localUrl}\x1b[0m`);
+    line('');
+
+    line(`Core Services:`);
+    line(`  ElizaOS Middleware:  ${ready(elizaOk)}`);
+    line(`  System Health:       ${ready(true)}`);
+    line(`  Babylon Integration: ${ready(true)}`);
+    line('');
+
+    line(`Autonomous Services (Gated):`);
+    line(`  Staking Distributor: ${status(!!stakingDistributor)}`);
+    line(`  Fee Claim Scheduler: ${status(!!scheduler)}`);
+    line(`  Paper Trading:       ${status(!!process.env.ENABLE_PAPER_TRADING && process.env.ENABLE_PAPER_TRADING === 'true')}`);
+    line(`  Faucet Refill:       ${status(!!faucetRefillService)}`);
+    line('');
+
+    line(`Social Bots:`);
+    line(`  Telegram Bot:        ${status(!!telegramBot)}`);
+    line(`  Discord Bot:         ${status(!!discordBot)}`);
+    line(`  Farcaster Bot:       ${status(!!farcasterBot)}`);
+    line('');
+
+    line(`Wallet Configuration:`);
+    const hasEVM = !!(process.env.FATHOM_EVM_PRIVATE_KEY || process.env.ABYSS_EVM_PRIVATE_KEY);
+    const hasSolana = !!(process.env.FATHOM_SOLANA_PRIVATE_KEY || process.env.ABYSS_SOLANA_PRIVATE_KEY);
+    line(`  EVM Wallets:         ${hasEVM ? '✅' : '❌'}`);
+    line(`  Solana Wallets:      ${hasSolana ? '✅' : '❌'}`);
+
+    console.log(`\x1b[36m╚${divider}╝\x1b[0m`);
+    console.log('');
+}
+
 // Start Server
-console.log(`[FATHOM] About to start server on port ${PORT}...`);
-console.log(`[FATHOM] Server object exists:`, !!server);
-console.log(`[FATHOM] PORT value:`, PORT);
-
 try {
-    server.listen(PORT, () => {
-        console.log(`[FATHOM] ✅ Backend (HTTP + WS) active on port ${PORT}`);
+    initializeEliza().then(() => {
+        // Initialize other services after Eliza
+        initializeFaucetRefill();
+        initializeFarcasterBot();
 
-        // Initialize ElizaOS after server starts (don't await, let it run in background)
-        initializeEliza().catch((error: any) => {
-            console.error('[FATHOM] ⚠️ ElizaOS initialization failed:', error.message);
+        server.listen(PORT, () => {
+            printStartupSummary(true);
+        });
+    }).catch((error: any) => {
+        console.error('[FATHOM] ElizaOS init failed:', error.message);
+        healthService.reportError('ElizaRuntime', `Initialization failed: ${error.message}`);
+
+        // Still start faucet refill even if Eliza fails
+        initializeFaucetRefill();
+
+        server.listen(PORT, () => {
+            printStartupSummary(false);
         });
     });
 

@@ -3,7 +3,7 @@ import { FactorResult } from '../services/QuantFactorService';
 /**
  * Agent types for dual persona system
  */
-export type AgentType = 'ARCHITECT' | 'HUNTER';
+export type AgentType = 'FATHOM' | 'ABYSS';
 
 /**
  * Trade actions
@@ -122,12 +122,12 @@ export interface PerformanceMetrics {
  * Paper trading portfolio (both agents)
  */
 export interface PaperTradingPortfolio {
-    ARCHITECT: AgentPortfolio;
-    HUNTER: AgentPortfolio;
+    FATHOM: AgentPortfolio;
+    ABYSS: AgentPortfolio;
 
     // Comparison metrics
     comparison: {
-        architectOutperformance: number; // ARCHITECT PnL - HUNTER PnL
+        fathomOutperformance: number; // FATHOM PnL - ABYSS PnL
         totalCombinedPnl: number;
         totalCombinedValue: number;
     };
@@ -150,12 +150,12 @@ export interface TradeExecutionResult {
  */
 export interface DailyTradingSummary {
     date: string; // YYYY-MM-DD
-    architect: {
+    fathom: {
         tradesExecuted: number;
         pnl: number;
         winRate: number;
     };
-    hunter: {
+    abyss: {
         tradesExecuted: number;
         pnl: number;
         winRate: number;

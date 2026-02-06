@@ -5,12 +5,21 @@ import * as path from 'path';
 const MaxUint128 = (1n << 128n) - 1n;
 
 /**
- * ClankerLPClaimer - Automated LP fee claiming and distribution
+ * @deprecated This service is LEGACY and should not be used.
  *
- * FLOW:
+ * ClankerLPClaimer - LEGACY Automated LP fee claiming and distribution
+ *
+ * ⚠️ DEPRECATED: This service swaps WETH → FATHOM before distributing.
+ * Use FeeClaimBurner instead, which distributes WETH directly via distributeFeesWETH().
+ *
+ * LEGACY FLOW (DO NOT USE):
  * 1. Claim Clanker LP fees (WETH) from Uniswap V3 to RETAKE wallet
  * 2. Swap WETH → FATHOM using Uniswap
  * 3. Call distributeFees() on staking contract with FATHOM
+ *
+ * NEW FLOW (Use FeeClaimBurner):
+ * 1. Claim LP fees (WETH) from Uniswap V3 to RETAKE wallet
+ * 2. Distribute WETH directly via distributeFeesWETH()
  *
  * SECURITY:
  * - Uses RETAKE_PRIVATE_KEY (separate from Fathom wallet)

@@ -1,4 +1,4 @@
-import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@ai16z/eliza';
+import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@elizaos/core';
 import { CopyTradeOpportunityEngine, CopyTradeOpportunity as EngineOpportunity } from '../services/CopyTradeOpportunityEngine';
 
 /**
@@ -69,7 +69,7 @@ export const evaluateCopyTradeAction: Action = {
         state: State | undefined,
         options: any,
         callback?: HandlerCallback
-    ): Promise<boolean> => {
+    ): Promise<void> => {
         console.log(`[${runtime.character.name}] Evaluating copy trade opportunity...`);
 
         // Initialize the opportunity engine with required dependencies
@@ -149,7 +149,7 @@ export const evaluateCopyTradeAction: Action = {
         let riskAssessment = '';
 
         if (isArchitect) {
-            // ARCHITECT: Conservative evaluation
+            // FATHOM: Conservative evaluation
             if (shouldCopy) {
                 positionSize = basePositionSize;
                 reasoning = `Wallet performance validated: ${(mockOpportunity.walletPerformance.winRate * 100).toFixed(0)}% win rate, ${mockOpportunity.confidence}% signal confidence exceeds threshold. Position sizing: ${positionSize}x (conservative).`;
@@ -165,7 +165,7 @@ export const evaluateCopyTradeAction: Action = {
                 riskAssessment = `Position rejected per risk management protocols.`;
             }
         } else {
-            // HUNTER: Aggressive evaluation
+            // ABYSS: Aggressive evaluation
             if (shouldCopy) {
                 // Hunter may increase position size on high conviction
                 positionSize = mockOpportunity.confidence >= 75 ? basePositionSize * 1.5 : basePositionSize;
@@ -189,32 +189,33 @@ export const evaluateCopyTradeAction: Action = {
             riskAssessment
         };
 
-        // Create memory
-        await runtime.messageManager.createMemory({
-            userId: message.userId,
+        // Store evaluation in memory
+        // v1.7.2: createMemory(memory, tableName, unique)
+        await runtime.createMemory({
+            entityId: message.entityId,
             agentId: runtime.agentId,
             roomId: message.roomId,
             content: {
-                text: `Evaluated copy trade: ${shouldCopy ? 'COPY' : 'REJECT'} ${mockOpportunity.token}`,
-                action: 'copy_trade_evaluated',
-                metadata: { opportunity: mockOpportunity, decision }
+                text: `Evaluated copy trade opportunity: ${decision.shouldCopy ? 'COPY' : 'REJECT'}`,
+                action: 'evaluate_copy_trade',
+                metadata: decision
             }
-        } as Memory);
+        } as Memory, 'messages');
 
         // Format response
         const response = isArchitect
             ? `**[COPY TRADE EVALUATION]**\n\n` +
-              `**Wallet**: ${mockOpportunity.walletName || mockOpportunity.walletAddress.substring(0, 10)}...\n` +
-              `**Signal**: ${mockOpportunity.action} ${mockOpportunity.amount} ${mockOpportunity.token}\n` +
-              `**Decision**: ${shouldCopy ? '✅ COPY' : '❌ REJECT'}\n` +
-              `**Position Size**: ${positionSize}x\n\n` +
-              `**Analysis**: ${reasoning}\n\n` +
-              `**Risk Assessment**: ${riskAssessment}`
+            `**Wallet**: ${mockOpportunity.walletName || mockOpportunity.walletAddress.substring(0, 10)}...\n` +
+            `**Signal**: ${mockOpportunity.action} ${mockOpportunity.amount} ${mockOpportunity.token}\n` +
+            `**Decision**: ${shouldCopy ? '✅ COPY' : '❌ REJECT'}\n` +
+            `**Position Size**: ${positionSize}x\n\n` +
+            `**Analysis**: ${reasoning}\n\n` +
+            `**Risk Assessment**: ${riskAssessment}`
             : `**[COPY TRADE: ${shouldCopy ? 'GO' : 'NO GO'}]**\n\n` +
-              `${mockOpportunity.token} | ${mockOpportunity.action} ${mockOpportunity.amount}\n` +
-              `Wallet: ${mockOpportunity.walletPerformance.totalTrades} trades, ${(mockOpportunity.walletPerformance.winRate * 100).toFixed(0)}% wins\n` +
-              `${shouldCopy ? `Position: ${positionSize}x` : 'REJECTED'}\n\n` +
-              `${reasoning}`;
+            `${mockOpportunity.token} | ${mockOpportunity.action} ${mockOpportunity.amount}\n` +
+            `Wallet: ${mockOpportunity.walletPerformance.totalTrades} trades, ${(mockOpportunity.walletPerformance.winRate * 100).toFixed(0)}% wins\n` +
+            `${shouldCopy ? `Position: ${positionSize}x` : 'REJECTED'}\n\n` +
+            `${reasoning}`;
 
         if (callback) {
             callback({
@@ -225,20 +226,16 @@ export const evaluateCopyTradeAction: Action = {
         }
 
         console.log(`[${runtime.character.name}] Copy trade decision: ${shouldCopy ? 'COPY' : 'REJECT'}`);
-
-        return true;
     },
 
     examples: [
         [
-            {
-                user: '{{user1}}',
+            { name: '{{user1}}',
                 content: {
                     text: 'Should we copy this degen.eth buy on $ETH?'
                 }
             },
-            {
-                user: '{{agent}}',
+            { name: '{{agent}}',
                 content: {
                     text: 'Evaluating wallet performance... 68% win rate across 142 trades. Signal confidence 72%. APPROVED for 1.0x position.',
                     action: 'EVALUATE_COPY_TRADE'

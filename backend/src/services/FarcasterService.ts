@@ -76,8 +76,17 @@ export class FarcasterService {
 
     /**
      * Publish a cast using Neynar Managed Signer (via SDK)
+     * @param text - Cast text content
+     * @param signerUuid - Signer UUID (defaults to instance signer)
+     * @param parentHash - Optional parent cast hash for quote casts/replies
+     * @param embeds - Optional embeds array (URLs, images, miniapp links)
      */
-    async publishCast(text: string, signerUuid: string = this.signerUuid): Promise<string> {
+    async publishCast(
+        text: string,
+        signerUuid: string = this.signerUuid,
+        parentHash?: string,
+        embeds?: string[]
+    ): Promise<string> {
         if (!signerUuid) {
             throw new Error('Signer UUID required to publish casts');
         }
@@ -87,10 +96,22 @@ export class FarcasterService {
         }
 
         try {
-            const response = await this.neynarClient.publishCast({
+            const castOptions: any = {
                 signerUuid: signerUuid,
                 text: text
-            });
+            };
+
+            // Add parent hash for quote casts/replies
+            if (parentHash) {
+                castOptions.parent = parentHash;
+            }
+
+            // Add embeds (miniapp URLs, images, etc.)
+            if (embeds && embeds.length > 0) {
+                castOptions.embeds = embeds;
+            }
+
+            const response = await this.neynarClient.publishCast(castOptions);
 
             if (response?.cast?.hash) {
                 console.log(`[FarcasterService] Cast published successfully: ${response.cast.hash}`);
@@ -112,6 +133,35 @@ export class FarcasterService {
 
             throw new Error(`Failed to publish cast: ${error.message || JSON.stringify(errorData)}`);
         }
+    }
+
+    /**
+     * Publish a quote cast (quotes another cast with optional miniapp embed)
+     * @param text - Your commentary on the quoted cast
+     * @param parentHash - Hash of the cast being quoted
+     * @param signerUuid - Signer UUID (defaults to instance signer)
+     * @param includeMiniapp - Whether to include miniapp embed (default: true)
+     */
+    async publishQuoteCast(
+        text: string,
+        parentHash: string,
+        signerUuid: string = this.signerUuid,
+        includeMiniapp: boolean = true
+    ): Promise<string> {
+        const embeds: string[] = [];
+
+        // Always include miniapp URL in quote casts for visibility
+        if (includeMiniapp) {
+            const miniappUrl = process.env.MINIAPP_URL || 'https://fathomtheabyss.xyz/miniapp';
+            embeds.push(miniappUrl);
+        }
+
+        // Ensure text mentions @fathomabysseth for proper attribution
+        const textWithMention = text.includes('@fathomabysseth')
+            ? text
+            : `${text}\n\n@fathomabysseth`;
+
+        return this.publishCast(textWithMention, signerUuid, parentHash, embeds);
     }
 
     /**

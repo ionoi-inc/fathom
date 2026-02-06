@@ -88,6 +88,7 @@
         "retake_stream": "RETAKE_STREAM",
         "docs": "文档",
         "terms": "条款",
+        "privacy": "隐私",
         "contract_address": "合约地址 (Base)"
     },
     "Mint": {

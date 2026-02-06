@@ -90,7 +90,7 @@ export default function MarketEntry({ onEnter, entryCost = 1000 }: MarketEntryPr
                 <div className="bg-white/5 rounded-lg p-4 mb-8 border border-white/5">
                     <div className="text-xs text-gray-500 uppercase tracking-widest mb-1">Entry Fee</div>
                     <div className="text-2xl font-mono font-bold text-electric-blue">
-                        {entryCost.toLocaleString()} <span className="text-sm text-gray-400">FTHM</span>
+                        {entryCost.toLocaleString()} <span className="text-sm text-gray-400">FATHOM</span>
                     </div>
                 </div>
 
@@ -120,7 +120,7 @@ export default function MarketEntry({ onEnter, entryCost = 1000 }: MarketEntryPr
                                     }
                                 `}
                             >
-                                {step === 'APPROVING' ? 'Approving...' : '1. Approve FTHM'}
+                                {step === 'APPROVING' ? 'Approving...' : '1. Approve FATHOM'}
                             </button>
                         )}
 

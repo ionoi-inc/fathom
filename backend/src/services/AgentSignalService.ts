@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events';
 import { CopyTrader } from './CopyTrader';
-import { PersonalityService } from './PersonalityService';
+import { elizaChatService } from './ElizaChatService';
 import { CuratorService } from './CuratorService';
 
 export interface TradingSignal {
@@ -35,7 +35,6 @@ import { SolanaWalletManager } from './SolanaWalletManager';
 
 export class AgentSignalService extends EventEmitter {
     private copyTrader: CopyTrader;
-    private personalityService: PersonalityService;
     private curatorService?: CuratorService;
     private signals: Map<string, TradingSignal> = new Map();
     private subscriptions: Map<string, SignalSubscription> = new Map();
@@ -45,7 +44,6 @@ export class AgentSignalService extends EventEmitter {
         super();
         const walletManager = new SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader(walletManager);
-        this.personalityService = new PersonalityService();
         this.curatorService = curatorService;
     }
 
@@ -122,14 +120,17 @@ export class AgentSignalService extends EventEmitter {
         curatorReputation?: number,
         accessTier?: 'BASIC' | 'PREMIUM' | 'ELITE'
     ): Promise<TradingSignal> {
-        // Use PersonalityService to determine action
-        const persona = marketData.urgency > 0.7 ? 'HUNTER' : 'ARCHITECT';
+        // Use ElizaOS to determine action
+        const persona = marketData.urgency > 0.7 ? 'ABYSS' : 'FATHOM';
         const prompt = `Based on this market analysis: ${analysisResult}. Should we trade? If yes, what action (BUY/SELL/SWAP), which token, and confidence level (0-100)?`;
 
-        const response = await this.personalityService.chatWithPersona(
+        const response = await elizaChatService.chat(
             persona,
             prompt,
-            'en'
+            'agent-signal-service',
+            'api-signal-generation',
+            'AgentSignalService',
+            'api'
         );
 
         // Parse response (in production, use structured output)

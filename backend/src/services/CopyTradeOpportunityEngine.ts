@@ -3,6 +3,7 @@ import { BaseMonitoringService, TokenTrade } from './evm/BaseMonitoringService';
 import { BabylonIntegration, MarketTokenMapping } from './BabylonIntegration';
 import { FathomService } from './FathomService';
 import { IdentityService } from './IdentityService';
+import { MetaPredictionEngine } from './MetaPredictionEngine';
 import fs from 'fs';
 import path from 'path';
 
@@ -41,6 +42,13 @@ export interface TokenIntelligence {
     confidenceScore: number; // 0-100
     riskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
     reasoning: string;
+    metaPrediction?: {
+        convergenceForecast?: import('../types/metaPrediction').ConvergencePrediction;
+        narrativeFormation?: import('../types/metaPrediction').NarrativeFormation;
+        crossPlatformCorrelation?: import('../types/metaPrediction').CrossPlatformCorrelation;
+        formationProbability: number; // 0-1
+        predictedFormationTime?: Date; // When signals predicted to converge
+    };
 }
 
 export interface CopyTradeOpportunity {
@@ -81,6 +89,7 @@ export class CopyTradeOpportunityEngine {
     private monitoringService: BaseMonitoringService;
     private babylonIntegration: BabylonIntegration;
     private fathomService: FathomService;
+    private metaPredictionEngine?: MetaPredictionEngine; // Optional - injected when available
 
     // Token symbol to address mapping cache - persisted to disk
     private tokenSymbolToAddress: Map<string, string> = new Map();
@@ -90,13 +99,22 @@ export class CopyTradeOpportunityEngine {
         sentimentService: SentimentAnalysisService,
         monitoringService: BaseMonitoringService,
         babylonIntegration: BabylonIntegration,
-        fathomService: FathomService
+        fathomService: FathomService,
+        metaPredictionEngine?: MetaPredictionEngine
     ) {
         this.sentimentService = sentimentService;
         this.monitoringService = monitoringService;
         this.babylonIntegration = babylonIntegration;
         this.fathomService = fathomService;
+        this.metaPredictionEngine = metaPredictionEngine;
         this.loadSymbolToAddressCache();
+    }
+
+    /**
+     * Set meta-prediction engine (allows late injection)
+     */
+    setMetaPredictionEngine(engine: MetaPredictionEngine): void {
+        this.metaPredictionEngine = engine;
     }
 
     /**
@@ -133,6 +151,14 @@ export class CopyTradeOpportunityEngine {
     }
 
     /**
+     * Get unified intelligence for a token with meta-predictions
+     */
+    async getTokenIntelligenceWithPrediction(tokenAddress: string): Promise<TokenIntelligence | null> {
+        // This is now the default behavior - getTokenIntelligence includes predictions if engine is available
+        return this.getTokenIntelligence(tokenAddress);
+    }
+
+    /**
      * Get unified intelligence for a token
      */
     async getTokenIntelligence(tokenAddress: string): Promise<TokenIntelligence | null> {
@@ -166,7 +192,8 @@ export class CopyTradeOpportunityEngine {
             const { recommendation, confidenceScore, riskLevel, reasoning } =
                 this.generateRecommendation(sentimentSignals, tradingSignals, marketSignals, correlation);
 
-            return {
+            // Get base intelligence
+            const baseIntelligence: TokenIntelligence = {
                 tokenAddress: normalizedAddress,
                 tokenSymbol,
                 sentimentSignals,
@@ -178,6 +205,40 @@ export class CopyTradeOpportunityEngine {
                 riskLevel,
                 reasoning
             };
+
+            // Add meta-prediction if engine is available
+            if (this.metaPredictionEngine) {
+                try {
+                    const platforms: ('farcaster' | 'discord' | 'telegram')[] = ['farcaster'];
+                    // Add discord/telegram when collectors are active
+
+                    const convergenceForecast = await this.metaPredictionEngine.predictSignalConvergence(
+                        normalizedAddress,
+                        platforms
+                    );
+
+                    const narrativeFormation = await this.metaPredictionEngine.detectNarrativeFormation(normalizedAddress);
+
+                    const crossPlatformCorrelation = await this.metaPredictionEngine.analyzeCrossPlatformCorrelation(
+                        normalizedAddress
+                    );
+
+                    const formationForecast = await this.metaPredictionEngine.forecastMetaFormation(normalizedAddress);
+
+                    baseIntelligence.metaPrediction = {
+                        convergenceForecast,
+                        narrativeFormation: narrativeFormation || undefined,
+                        crossPlatformCorrelation,
+                        formationProbability: formationForecast.formationProbability,
+                        predictedFormationTime: formationForecast.predictedFormationTime
+                    };
+                } catch (error: any) {
+                    console.warn(`[CopyTradeOpportunityEngine] Failed to add meta-prediction for ${normalizedAddress}:`, error.message);
+                    // Continue without meta-prediction
+                }
+            }
+
+            return baseIntelligence;
         } catch (error: any) {
             console.error(`[CopyTradeOpportunityEngine] Failed to get token intelligence:`, error.message);
             return null;

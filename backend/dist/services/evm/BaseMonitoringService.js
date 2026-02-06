@@ -56,7 +56,7 @@ class BaseMonitoringService {
                 for (const [address, username] of Object.entries(data)) {
                     this.addressToUsername.set(address.toLowerCase(), username);
                 }
-                console.log(`[BaseMonitor] Loaded ${this.addressToUsername.size} address-to-username mappings from disk`);
+                // Loaded address mappings
             }
         }
         catch (error) {
@@ -89,7 +89,7 @@ class BaseMonitoringService {
                 for (const [address, symbol] of Object.entries(data)) {
                     this.tokenSymbolCache.set(address.toLowerCase(), symbol);
                 }
-                console.log(`[BaseMonitor] Loaded ${this.tokenSymbolCache.size} token symbol mappings from disk`);
+                // Loaded token symbol cache
             }
         }
         catch (error) {
@@ -119,7 +119,6 @@ class BaseMonitoringService {
         if (this.isRunning)
             return;
         this.isRunning = true;
-        console.log("[BaseMonitor] Starting 'Eye of Sauron' polling loop...");
         // Initial sync of targets
         await this.refreshTargets();
         this.poll();
@@ -133,7 +132,6 @@ class BaseMonitoringService {
      */
     async refreshTargets() {
         // TODO: Fetch from DB. For now, we'll expose a method to add manually.
-        console.log(`[BaseMonitor] Monitoring ${this.targetAddresses.size} addresses.`);
     }
     addTarget(address, username) {
         const normalizedAddress = address.toLowerCase();
@@ -390,7 +388,7 @@ class BaseMonitoringService {
                     this.userTokenTrades.set(username, trades);
                 }
             }
-            console.log(`[BaseMonitor] Loaded trades for ${this.userTokenTrades.size} users`);
+            // Loaded trade history
         }
         catch (error) {
             console.error(`[BaseMonitor] Failed to load trades:`, error.message);

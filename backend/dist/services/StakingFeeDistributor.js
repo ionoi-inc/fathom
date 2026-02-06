@@ -34,9 +34,10 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StakingFeeDistributor = void 0;
-const ethers_1 = require("ethers");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const ethers_1 = require("ethers");
+const FathomPriceService_1 = require("./FathomPriceService");
 const CONFIG_FILE = path.join(process.cwd(), 'data', 'staking-fee-config.json');
 const HISTORY_FILE = path.join(process.cwd(), 'data', 'distribution-history.json');
 const PENDING_FILE = path.join(process.cwd(), 'data', 'pending-claims.json');
@@ -44,14 +45,17 @@ const DEFAULT_CONFIG = {
     lpFeePercent: 50, // 50% of LP fees to stakers
     agentTradingPercent: 30, // 30% of agent profits to stakers
     predictionMarketPercent: 100, // 100% of prediction market fees to stakers
-    minDistributionAmount: '1000', // 1K FATHOM minimum
+    minDistributionAmount: '1', // 1 WETH minimum
     checkIntervalSeconds: 3600 // Check every hour
 };
 class StakingFeeDistributor {
     provider;
     fathomWallet;
     stakingContract;
-    fathomToken;
+    wethToken;
+    priceService;
+    telegramBot;
+    telegramChatId;
     config;
     distributionHistory = [];
     pendingClaims = [];
@@ -59,11 +63,12 @@ class StakingFeeDistributor {
     lastKnownBalance = 0n;
     // Contract addresses
     STAKING_ADDRESS;
-    FATHOM_TOKEN = '0x945320509683cfc75190684a8d258e8711353b07';
+    WETH_ADDRESS = '0x4200000000000000000000000000000000000006'; // WETH on Base
     // ABIs
     STAKING_ABI = [
-        'function distributeFees(uint256 amount) external',
+        'function distributeFeesWETH(uint256 amount) external',
         'function fathomToken() external view returns (address)',
+        'function wethToken() external view returns (address)',
         'function totalWeightedStake() external view returns (uint256)'
     ];
     ERC20_ABI = [
@@ -71,8 +76,10 @@ class StakingFeeDistributor {
         'function approve(address spender, uint256 amount) external returns (bool)',
         'function transfer(address to, uint256 amount) external returns (bool)'
     ];
-    constructor(stakingAddress, rpcUrl = 'https://mainnet.base.org') {
+    constructor(stakingAddress, rpcUrl = 'https://mainnet.base.org', telegramBot, telegramChatId) {
         this.STAKING_ADDRESS = stakingAddress;
+        this.telegramBot = telegramBot;
+        this.telegramChatId = telegramChatId;
         // Initialize provider
         this.provider = new ethers_1.ethers.JsonRpcProvider(rpcUrl);
         // Initialize Fathom wallet (ONLY wallet with private key)
@@ -83,25 +90,27 @@ class StakingFeeDistributor {
         this.fathomWallet = new ethers_1.ethers.Wallet(privateKey, this.provider);
         // Initialize contracts
         this.stakingContract = new ethers_1.ethers.Contract(this.STAKING_ADDRESS, this.STAKING_ABI, this.fathomWallet);
-        this.fathomToken = new ethers_1.ethers.Contract(this.FATHOM_TOKEN, this.ERC20_ABI, this.fathomWallet);
+        this.wethToken = new ethers_1.ethers.Contract(this.WETH_ADDRESS, this.ERC20_ABI, this.fathomWallet);
+        // Initialize price service for MCAP calculation
+        this.priceService = new FathomPriceService_1.FathomPriceService(rpcUrl);
         // Load config and history
         this.config = this.loadConfig();
         this.distributionHistory = this.loadHistory();
         this.pendingClaims = this.loadPendingClaims();
-        console.log('[StakingFeeDistributor] Initialized (Secure Mode)');
+        console.log('[StakingFeeDistributor] Initialized (Secure Mode - WETH)');
         console.log(`  Fathom Wallet: ${this.fathomWallet.address}`);
         console.log(`  Staking contract: ${this.STAKING_ADDRESS}`);
         console.log(`  LP fee %: ${this.config.lpFeePercent}%`);
         console.log(`  Agent trading %: ${this.config.agentTradingPercent}%`);
         console.log(`  Prediction market %: ${this.config.predictionMarketPercent}%`);
-        console.log(`  Security: Claims go to Fathom wallet, only Fathom wallet can distribute`);
+        console.log(`  Security: Claims go to Fathom wallet as WETH, only Fathom wallet can distribute`);
     }
     /**
-     * Initialize - load current balance
+     * Initialize - load current WETH balance
      */
     async initialize() {
-        this.lastKnownBalance = await this.fathomToken.balanceOf(this.fathomWallet.address);
-        console.log(`[StakingFeeDistributor] Initial FATHOM balance: ${ethers_1.ethers.formatEther(this.lastKnownBalance)} FATHOM`);
+        this.lastKnownBalance = await this.wethToken.balanceOf(this.fathomWallet.address);
+        console.log(`[StakingFeeDistributor] Initial WETH balance: ${ethers_1.ethers.formatEther(this.lastKnownBalance)} WETH`);
     }
     /**
      * Load configuration from file or use defaults
@@ -149,6 +158,37 @@ class StakingFeeDistributor {
         catch (error) {
             console.error('[StakingFeeDistributor] Error loading history:', error.message);
             return [];
+        }
+    }
+    /**
+     * Save distribution record to Supabase
+     */
+    async saveToSupabase(record) {
+        try {
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+            const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+            if (!supabaseUrl || !supabaseKey) {
+                return; // Supabase not configured, skip silently
+            }
+            const { createClient } = await Promise.resolve().then(() => __importStar(require('@supabase/supabase-js')));
+            const supabase = createClient(supabaseUrl, supabaseKey);
+            const { error } = await supabase.from('staking_distributions').insert({
+                timestamp: new Date(record.timestamp).toISOString(),
+                source: record.source,
+                total_amount: record.totalAmount,
+                distributed_to_stakers: record.distributedToStakers,
+                kept_in_treasury: record.keptInTreasury,
+                tx_hash: record.txHash
+            });
+            if (error) {
+                console.warn('[StakingFeeDistributor] Failed to save to Supabase:', error.message);
+            }
+            else {
+                console.log('[StakingFeeDistributor] ✅ Saved distribution record to Supabase');
+            }
+        }
+        catch (error) {
+            console.warn('[StakingFeeDistributor] Error saving to Supabase:', error.message);
         }
     }
     /**
@@ -229,31 +269,62 @@ class StakingFeeDistributor {
             timestamp: Date.now()
         });
         this.savePendingClaims();
-        console.log(`[StakingFeeDistributor] Recorded pending ${source} claim: ${ethers_1.ethers.formatEther(amount)} FATHOM`);
+        console.log(`[StakingFeeDistributor] Recorded pending ${source} claim: ${ethers_1.ethers.formatEther(amount)} WETH`);
     }
     /**
-     * Check for balance increase in Fathom wallet
+     * Check for WETH balance increase in Fathom wallet
      * Returns the amount of increase detected
      */
     async checkBalanceIncrease() {
-        const currentBalance = await this.fathomToken.balanceOf(this.fathomWallet.address);
+        const currentBalance = await this.wethToken.balanceOf(this.fathomWallet.address);
         const increase = currentBalance - this.lastKnownBalance;
         if (increase > 0n) {
-            console.log(`[StakingFeeDistributor] Detected balance increase: ${ethers_1.ethers.formatEther(increase)} FATHOM`);
+            console.log(`[StakingFeeDistributor] Detected balance increase: ${ethers_1.ethers.formatEther(increase)} WETH`);
             this.lastKnownBalance = currentBalance;
             return increase.toString();
         }
         return '0';
     }
     /**
-     * Distribute fees to staking contract
+     * Calculate dynamic share percentage based on current market cap
+     * Logic:
+     * - < $25k: 0% payout (Protocol retains all for growth)
+     * - $25k - $50k: 1/6 (16.67%) shared
+     * - $50k - $100k: 1/5 (20%) shared
+     * - $100k+: 1/3 (33.33%) shared
+     */
+    async getDynamicSharePercentage() {
+        try {
+            const mcap = await this.priceService.getMarketCap();
+            console.log(`[StakingFeeDistributor] Current MCAP: $${mcap.toLocaleString()}`);
+            if (mcap < 25000)
+                return 0;
+            if (mcap < 50000)
+                return 16.67; // 1/6
+            if (mcap < 100000)
+                return 20; // 1/5
+            return 33.33; // 1/3
+        }
+        catch (error) {
+            console.error('[StakingFeeDistributor] Error fetching MCAP for dynamic share:', error.message);
+            return 0; // Default to 0 on error for safety
+        }
+    }
+    /**
+     * Distribute WETH fees to staking contract
      * This uses FATHOM_EVM_PRIVATE_KEY to send from Fathom wallet
-     * @param amount - Total amount in Fathom wallet to distribute (in wei)
+     * @param amount - Total WETH amount in Fathom wallet to distribute (in wei)
      * @param source - Source of fees
      */
     async distributeFees(amount, source) {
         const amountBigInt = BigInt(amount);
         // Calculate how much to distribute based on source
+        // MCAP-based dynamic share restricts the PERCENTAGE of the revenue that is shared.
+        // If the source is 'manual', we still use 100% as requested.
+        let mcapBaseShare = 100;
+        if (source !== 'manual') {
+            mcapBaseShare = await this.getDynamicSharePercentage();
+        }
         let percentToStakers;
         if (source === 'lp') {
             percentToStakers = this.config.lpFeePercent;
@@ -268,40 +339,44 @@ class StakingFeeDistributor {
             // Manual distribution - use 100%
             percentToStakers = 100;
         }
-        const toStakers = (amountBigInt * BigInt(percentToStakers)) / 100n;
+        // The actual amount to stakers is (Revenue * Config% * MCAP_Share%)
+        // Example: If agent trading is 30% and MCAP share is 1/3, total is 10% of gross agent profit.
+        const totalShareMultiplier = (BigInt(Math.floor(percentToStakers * 100)) * BigInt(Math.floor(mcapBaseShare * 100))) / 10000n;
+        const toStakers = (amountBigInt * totalShareMultiplier) / 10000n;
         const toTreasury = amountBigInt - toStakers;
+        console.log(`[StakingFeeDistributor] MCAP Share Tier: ${mcapBaseShare}%`);
         console.log(`[StakingFeeDistributor] Distributing ${source} fees from Fathom wallet:`);
-        console.log(`  Total amount: ${ethers_1.ethers.formatEther(amount)} FATHOM`);
-        console.log(`  To stakers (${percentToStakers}%): ${ethers_1.ethers.formatEther(toStakers)} FATHOM`);
-        console.log(`  Kept in treasury: ${ethers_1.ethers.formatEther(toTreasury)} FATHOM`);
+        console.log(`  Total amount: ${ethers_1.ethers.formatEther(amount)} WETH`);
+        console.log(`  To stakers (${percentToStakers}%): ${ethers_1.ethers.formatEther(toStakers)} WETH`);
+        console.log(`  Kept in treasury: ${ethers_1.ethers.formatEther(toTreasury)} WETH`);
         // Check if amount meets minimum
         const minAmount = ethers_1.ethers.parseEther(this.config.minDistributionAmount);
         if (toStakers < minAmount) {
-            console.log(`[StakingFeeDistributor] Amount below minimum (${this.config.minDistributionAmount} FATHOM), skipping`);
+            console.log(`[StakingFeeDistributor] Amount below minimum (${this.config.minDistributionAmount} WETH), skipping`);
             return '0x';
         }
         try {
-            // Check Fathom wallet balance
-            const balance = await this.fathomToken.balanceOf(this.fathomWallet.address);
+            // Check Fathom wallet WETH balance
+            const balance = await this.wethToken.balanceOf(this.fathomWallet.address);
             if (balance < toStakers) {
-                throw new Error(`Insufficient balance in Fathom wallet. Have: ${ethers_1.ethers.formatEther(balance)}, Need: ${ethers_1.ethers.formatEther(toStakers)}`);
+                throw new Error(`Insufficient WETH balance in Fathom wallet. Have: ${ethers_1.ethers.formatEther(balance)}, Need: ${ethers_1.ethers.formatEther(toStakers)}`);
             }
-            // Approve staking contract if needed
-            const allowance = await this.fathomToken.allowance(this.fathomWallet.address, this.STAKING_ADDRESS);
+            // Approve staking contract for WETH if needed
+            const allowance = await this.wethToken.allowance(this.fathomWallet.address, this.STAKING_ADDRESS);
             if (allowance < toStakers) {
-                console.log('[StakingFeeDistributor] Approving staking contract...');
-                const approveTx = await this.fathomToken.approve(this.STAKING_ADDRESS, ethers_1.ethers.MaxUint256);
+                console.log('[StakingFeeDistributor] Approving WETH for staking contract...');
+                const approveTx = await this.wethToken.approve(this.STAKING_ADDRESS, ethers_1.ethers.MaxUint256);
                 await approveTx.wait();
-                console.log('[StakingFeeDistributor] Approval confirmed');
+                console.log('[StakingFeeDistributor] WETH approval confirmed');
             }
-            // Call distributeFees on staking contract
-            console.log('[StakingFeeDistributor] Calling distributeFees() from Fathom wallet...');
-            const tx = await this.stakingContract.distributeFees(toStakers);
+            // Call distributeFeesWETH on staking contract
+            console.log('[StakingFeeDistributor] Calling distributeFeesWETH() from Fathom wallet...');
+            const tx = await this.stakingContract.distributeFeesWETH(toStakers);
             const receipt = await tx.wait();
             console.log('[StakingFeeDistributor] Distribution successful!');
             console.log(`  Tx hash: ${receipt.hash}`);
-            // Update last known balance
-            this.lastKnownBalance = await this.fathomToken.balanceOf(this.fathomWallet.address);
+            // Update last known WETH balance
+            this.lastKnownBalance = await this.wethToken.balanceOf(this.fathomWallet.address);
             // Record distribution
             const record = {
                 timestamp: Date.now(),
@@ -313,9 +388,12 @@ class StakingFeeDistributor {
             };
             this.distributionHistory.push(record);
             this.saveHistory();
+            await this.saveToSupabase(record);
             // Clear matching pending claims
             this.pendingClaims = this.pendingClaims.filter(claim => claim.source !== source || claim.amount !== amount);
             this.savePendingClaims();
+            // Announce distribution on Telegram
+            await this.announceDistribution(record, mcapBaseShare);
             return receipt.hash;
         }
         catch (error) {
@@ -324,9 +402,9 @@ class StakingFeeDistributor {
         }
     }
     /**
-     * Distribute agent trading profits
-     * Call this after agent makes profitable trades and profits are in Fathom wallet
-     * @param profit - Profit amount in FATHOM (wei)
+     * Distribute agent trading profits (in WETH)
+     * Call this after agent makes profitable trades and profits are in Fathom wallet as WETH
+     * @param profit - Profit amount in WETH (wei)
      */
     async distributeAgentProfits(profit) {
         try {
@@ -338,9 +416,9 @@ class StakingFeeDistributor {
         }
     }
     /**
-     * Distribute prediction market fees
-     * Call this after prediction markets collect fees in Fathom wallet
-     * @param fees - Fee amount in FATHOM (wei)
+     * Distribute prediction market fees (in WETH)
+     * Call this after prediction markets collect fees in Fathom wallet as WETH
+     * @param fees - Fee amount in WETH (wei)
      */
     async distributePredictionMarketFees(fees) {
         try {
@@ -352,9 +430,9 @@ class StakingFeeDistributor {
         }
     }
     /**
-     * Distribute LP fees
-     * Call this after LP fees have been claimed to Fathom wallet
-     * @param fees - Fee amount in FATHOM (wei)
+     * Distribute LP fees (in WETH)
+     * Call this after LP fees have been claimed to Fathom wallet as WETH
+     * @param fees - Fee amount in WETH (wei)
      */
     async distributeLPFees(fees) {
         try {
@@ -431,7 +509,7 @@ class StakingFeeDistributor {
             // Check for balance increase
             const increase = await this.checkBalanceIncrease();
             if (increase !== '0') {
-                console.log(`[StakingFeeDistributor] New funds detected: ${ethers_1.ethers.formatEther(increase)} FATHOM`);
+                console.log(`[StakingFeeDistributor] New funds detected: ${ethers_1.ethers.formatEther(increase)} WETH`);
                 console.log('[StakingFeeDistributor] Funds ready for manual distribution');
             }
             // You can auto-distribute here if desired, or keep it manual
@@ -448,6 +526,68 @@ class StakingFeeDistributor {
             clearInterval(this.checkInterval);
             this.checkInterval = null;
             console.log('[StakingFeeDistributor] Stopped automatic checking');
+        }
+    }
+    /**
+     * Announce distribution event on Telegram
+     */
+    async announceDistribution(record, mcapSharePercent) {
+        if (!this.telegramBot) {
+            return;
+        }
+        try {
+            // Fetch ETH price for USD conversion
+            let ethPrice = null;
+            try {
+                const priceResponse = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+                const priceData = await priceResponse.json();
+                ethPrice = priceData?.ethereum?.usd || null;
+            }
+            catch (e) {
+                console.error('[StakingFeeDistributor] Failed to fetch ETH price:', e);
+            }
+            const distributedWETH = ethers_1.ethers.formatEther(record.distributedToStakers);
+            const treasuryWETH = ethers_1.ethers.formatEther(record.keptInTreasury);
+            const totalWETH = ethers_1.ethers.formatEther(record.totalAmount);
+            const distributedUSD = ethPrice ? `$${(parseFloat(distributedWETH) * ethPrice).toFixed(2)}` : 'N/A';
+            const sourceLabels = {
+                'lp': 'LP Fees',
+                'agent': 'Agent Trading',
+                'prediction': 'Prediction Market',
+                'manual': 'Manual Distribution'
+            };
+            const message = `💰 **STAKING REWARDS DISTRIBUTED** 💰
+
+Source: ${sourceLabels[record.source] || record.source}
+MCAP Share: ${mcapSharePercent.toFixed(1)}%
+
+📊 Distribution:
+• To Stakers: ${parseFloat(distributedWETH).toFixed(6)} WETH (${distributedUSD})
+• To Treasury: ${parseFloat(treasuryWETH).toFixed(6)} WETH
+• Total: ${parseFloat(totalWETH).toFixed(6)} WETH
+
+TX: https://basescan.org/tx/${record.txHash}
+
+#Fathom #Staking #Rewards`;
+            let chatId = this.telegramChatId;
+            // Dynamic Lookup if no static ID
+            if (!chatId && this.telegramBot) {
+                const service = this.telegramBot.getService();
+                if (service?.lastActiveChatId) {
+                    chatId = service.lastActiveChatId;
+                    console.log(`[StakingFeeDistributor] Using dynamic Telegram Chat ID: ${chatId}`);
+                }
+            }
+            if (chatId) {
+                await this.telegramBot.sendMessage(chatId, message);
+                console.log('[StakingFeeDistributor] ✅ Announced distribution on Telegram');
+            }
+            else {
+                console.log('[StakingFeeDistributor] Skipped Telegram: No Chat ID found');
+            }
+        }
+        catch (error) {
+            console.error('[StakingFeeDistributor] Failed to announce on Telegram:', error.message);
         }
     }
 }

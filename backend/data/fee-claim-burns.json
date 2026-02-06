@@ -1,0 +1,29 @@
+{
+  "burns": [
+    {
+      "timestamp": 1768328651033,
+      "wethClaimed": "5025458417963952",
+      "wethForBurn": "0",
+      "wethForStaking": "0",
+      "wethForTreasury": "5025458417963952",
+      "fathomBurned": "0",
+      "wethForStakingAmount": "0",
+      "claimTxHash": "0xee186b381779bc03f17cabf2dcb0027209cd93172fd71662d0e1cd1d53e300b1",
+      "mcapThresholdMet": false,
+      "mcapAtTime": 20088
+    },
+    {
+      "timestamp": 1768428154511,
+      "wethClaimed": "2020165345605473",
+      "wethForBurn": "151512400920410",
+      "wethForStaking": "151512400920410",
+      "wethForTreasury": "1717140543764653",
+      "fathomBurned": "0",
+      "wethForStakingAmount": "151512400920410",
+      "claimTxHash": "0x2328e6e48e98e2402d5e13c84f59bf3fc7f9dbbd7e90624106d933d19cbf6dab",
+      "mcapThresholdMet": true,
+      "mcapAtTime": 39420,
+      "stakingTxHash": "0xd06146352a51a5affa186b042d2ca56a1c03144f5647c7a5c98c52819de8afa8"
+    }
+  ]
+}

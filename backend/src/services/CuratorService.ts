@@ -72,7 +72,7 @@ export class CuratorService extends EventEmitter {
                 console.error(`[CuratorService] Failed to load profile ${file}:`, error.message);
             }
         }
-        console.log(`[CuratorService] Loaded ${this.profiles.size} curator profiles`);
+        // Loaded curator profiles
     }
 
     /**

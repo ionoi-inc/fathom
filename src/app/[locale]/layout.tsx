@@ -5,6 +5,10 @@ import { getMessages } from 'next-intl/server';
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { notFound } from 'next/navigation';
 import "../globals.css";
+// CRITICAL: Import RainbowKit CSS ONLY in website layout, never in miniapp layout
+// This ensures RainbowKit styles are NOT bundled into miniapp routes
+import '@rainbow-me/rainbowkit/styles.css';
+import '@solana/wallet-adapter-react-ui/styles.css';
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -16,12 +20,12 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fathom.ai';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fathomtheabyss.xyz';
 
 export const metadata: Metadata = {
-  title: "Fathom | Sister System",
-  description: "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter.",
-  keywords: ["trading", "crypto", "autonomous", "AI", "Solana", "DeFi", "trading bot", "algorithmic trading"],
+  title: "Fathom | Autonomous AI Agent",
+  description: "Autonomous AI trading agent with staking, token burns, and revenue sharing. Powered by advanced AI on Base.",
+  keywords: ["trading", "crypto", "autonomous", "AI", "Base", "DeFi", "staking", "revenue sharing", "token burn"],
   authors: [{ name: "Fathom" }],
   creator: "Fathom",
   publisher: "Fathom",
@@ -41,31 +45,35 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: "Fathom",
-    title: "Fathom | Autonomous Launch Controller",
-    description: "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter.",
+    title: "Fathom | Autonomous AI Agent",
+    description: "Autonomous AI trading agent with staking, token burns, and revenue sharing. Powered by advanced AI on Base.",
     images: [
       {
         url: `${siteUrl}/og-image.png`,
         width: 1200,
-        height: 630,
-        alt: "Fathom - Autonomous Launch Controller",
+        height: 1200,
+        alt: "Fathom - Autonomous AI Agent",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fathom | Autonomous Launch Controller",
-    description: "Autonomous Launch Controller with dual-persona AI engine. Advanced trading system powered by The Architect and The Hunter.",
+    title: "Fathom | Autonomous AI Agent",
+    description: "Autonomous AI trading agent with staking, token burns, and revenue sharing. Powered by advanced AI on Base.",
     images: [`${siteUrl}/og-image.png`],
-    creator: "@fathom",
-    site: "@fathom",
+    creator: "@fathomabyss",
+    site: "@fathomabyss",
   },
   alternates: {
     canonical: siteUrl,
   },
   metadataBase: new URL(siteUrl),
   other: {
+    // Base app verification meta tag (per Base docs: https://docs.base.org/mini-apps/core-concepts/notifications)
+    // Renders as: <meta name="base:app_id" content="695c7cef94e9f41220e39a95" />
     'base:app_id': '695c7cef94e9f41220e39a95',
+    // Virtual Protocol site verification
+    'virtual-protocol-site-verification': '5a78fe0a00ddda265c4d2e5ac235d8a4',
   },
 };
 

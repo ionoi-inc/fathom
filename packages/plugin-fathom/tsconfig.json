@@ -1,0 +1,15 @@
+{
+    "extends": "../../tsconfig.eliza.json",
+    "compilerOptions": {
+        "composite": false,
+        "noEmit": false,
+        "allowImportingTsExtensions": false
+    },
+    "include": [
+        "src"
+    ],
+    "exclude": [
+        "node_modules",
+        "dist"
+    ]
+}

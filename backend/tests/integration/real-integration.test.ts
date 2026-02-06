@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Connection } from '@solana/web3.js';
 import axios from 'axios';
 import { CopyTrader } from '../../src/services/CopyTrader';

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import MiniAppProviders from '@/components/miniapp/MiniAppProviders';
+// CRITICAL: Import globals.css but it contains RainbowKit overrides that won't affect miniapp
+// since RainbowKit is never loaded in miniapp routes
 import "../globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -18,7 +20,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fathomtheabyss.xyz'
 export const metadata: Metadata = {
   title: "Fathom Mint | Mini App",
   description: "Mint your Fathom Collective NFT - An early adopter badge for the Fathom autonomous trading network",
-  keywords: ["Fathom", "NFT", "mint", "Farcaster", "miniapp", "Base", "FTHM"],
+  keywords: ["Fathom", "NFT", "mint", "Farcaster", "miniapp", "Base", "FATHOM"],
   authors: [{ name: "Fathom" }],
   creator: "Fathom",
   publisher: "Fathom",
@@ -74,6 +76,11 @@ export const metadata: Metadata = {
         },
       },
     }),
+    // Base app verification meta tag (per Base docs: https://docs.base.org/mini-apps/core-concepts/notifications)
+    // Renders as: <meta name="base:app_id" content="695c7cef94e9f41220e39a95" />
+    'base:app_id': '695c7cef94e9f41220e39a95',
+    // Virtual Protocol site verification
+    'virtual-protocol-site-verification': '5a78fe0a00ddda265c4d2e5ac235d8a4',
   },
 };
 

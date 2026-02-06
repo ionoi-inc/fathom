@@ -3,11 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AgentSignalService = void 0;
 const events_1 = require("events");
 const CopyTrader_1 = require("./CopyTrader");
-const PersonalityService_1 = require("./PersonalityService");
+const ElizaChatService_1 = require("./ElizaChatService");
 const SolanaWalletManager_1 = require("./SolanaWalletManager");
 class AgentSignalService extends events_1.EventEmitter {
     copyTrader;
-    personalityService;
     curatorService;
     signals = new Map();
     subscriptions = new Map();
@@ -16,7 +15,6 @@ class AgentSignalService extends events_1.EventEmitter {
         super();
         const walletManager = new SolanaWalletManager_1.SolanaWalletManager(rpcUrl);
         this.copyTrader = new CopyTrader_1.CopyTrader(walletManager);
-        this.personalityService = new PersonalityService_1.PersonalityService();
         this.curatorService = curatorService;
     }
     /**
@@ -76,10 +74,10 @@ class AgentSignalService extends events_1.EventEmitter {
      * Generate a signal from agent analysis
      */
     async generateSignalFromAnalysis(marketData, analysisResult, curatorWallet, curatorUsername, curatorFathomStaked, curatorReputation, accessTier) {
-        // Use PersonalityService to determine action
-        const persona = marketData.urgency > 0.7 ? 'HUNTER' : 'ARCHITECT';
+        // Use ElizaOS to determine action
+        const persona = marketData.urgency > 0.7 ? 'ABYSS' : 'FATHOM';
         const prompt = `Based on this market analysis: ${analysisResult}. Should we trade? If yes, what action (BUY/SELL/SWAP), which token, and confidence level (0-100)?`;
-        const response = await this.personalityService.chatWithPersona(persona, prompt, 'en');
+        const response = await ElizaChatService_1.elizaChatService.chat(persona, prompt, 'agent-signal-service', 'api-signal-generation', 'AgentSignalService', 'api');
         // Parse response (in production, use structured output)
         const signal = this.parseSignalFromResponse(response, marketData);
         // Add curator info if provided

@@ -197,11 +197,14 @@ export default function Footer() {
                             className="px-3 py-1.5 text-xs"
                         />
                     </div>
-                    <Link href={`/${locale}/docs`} className="hover:text-white transition-colors">
+                    <Link href={`/${locale}/documentation`} className="text-gray-400 hover:text-white transition-colors">
                         {t('docs')}
                     </Link>
-                    <Link href={`/${locale}/terms`} className="hover:text-white transition-colors">
+                    <Link href={`/${locale}/terms`} className="text-gray-400 hover:text-white transition-colors">
                         {t('terms')}
+                    </Link>
+                    <Link href={`/${locale}/privacy`} className="text-gray-400 hover:text-white transition-colors">
+                        {t('privacy')}
                     </Link>
                     <span className="text-gray-700">v0.9.3</span>
                 </div>

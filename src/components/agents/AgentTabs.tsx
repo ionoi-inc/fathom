@@ -8,14 +8,15 @@ export default function AgentTabs() {
     const locale = useLocale();
     const pathname = usePathname();
 
+    // Match order with AgentsDropdown (excluding Paper Trade which is separate)
     const tabs = [
         { id: 'copy-trade', label: 'COPY TRADE', path: `/${locale}/copy-trade` },
-        { id: 'intelligence', label: 'INTELLIGENCE', path: `/${locale}/copy-trade/intelligence` },
-        { id: 'factors', label: 'FACTOR ANALYSIS', path: `/${locale}/copy-trade/factors` },
         { id: 'sentiment', label: 'SENTIMENT', path: `/${locale}/copy-trade/sentiment` },
+        { id: 'curators', label: 'CURATORS', path: `/${locale}/copy-trade/curators` },
+        { id: 'intelligence', label: 'INTELLIGENCE', path: `/${locale}/copy-trade/intelligence` },
         { id: 'backtest', label: 'BACKTEST', path: `/${locale}/copy-trade/backtest` },
         { id: 'risk', label: 'RISK', path: `/${locale}/copy-trade/risk` },
-        { id: 'curators', label: 'CURATORS', path: `/${locale}/copy-trade/curators` },
+        { id: 'factors', label: 'FACTOR ANALYSIS', path: `/${locale}/copy-trade/factors` },
     ];
 
     const isActive = (tabPath: string, tabId: string) => {

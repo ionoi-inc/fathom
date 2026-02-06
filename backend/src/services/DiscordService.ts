@@ -15,10 +15,12 @@ import {
 } from 'discord.js';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { getAssociatedTokenAddress, getAccount } from '@solana/spl-token';
-import { PersonalityService } from './PersonalityService';
+import { elizaChatService } from './ElizaChatService';
 import { DiscordModerationService } from './DiscordModerationService';
 import { AgentSignalService } from './AgentSignalService';
 import { AgentTreasury } from './AgentTreasury';
+
+import { DiscordIntelligenceCollector } from './DiscordIntelligenceCollector';
 
 export interface DiscordConfig {
     token: string;
@@ -26,7 +28,7 @@ export interface DiscordConfig {
     channelIds?: string[];
     autoRespond: boolean;
     conciergeMode: boolean; // Respond to all messages in general channels
-    persona?: 'ARCHITECT' | 'HUNTER';
+    persona?: 'FATHOM' | 'ABYSS';
     verificationChannelId?: string;
     verifiedRoleId?: string;
     unverifiedRoleId?: string;
@@ -36,26 +38,29 @@ export interface DiscordConfig {
     signalsChannelId?: string; // Channel for agent signals
     agentTreasury?: AgentTreasury;
     signalService?: AgentSignalService;
+    intelligenceCollector?: DiscordIntelligenceCollector; // Optional: for meta-prediction
 }
 
 export class DiscordService {
     private client: Client | null = null;
     private config: DiscordConfig | null = null;
-    private personalityService: PersonalityService;
     private moderationService: DiscordModerationService;
     private isConnected: boolean = false;
     private reconnectAttempts: number = 0;
     private maxReconnectAttempts: number = 5;
     private messageCache: Map<string, number[]> = new Map(); // For spam detection
+    private spamWarningCooldown: Map<string, number> = new Map(); // Track last spam warning per user
+    private spamWarnedUsers: Set<string> = new Set(); // Users who have been warned (snarky message sent)
     private walletLinks: Map<string, string> = new Map(); // Discord user ID -> Solana wallet
     private copyTradingEnabled: Map<string, boolean> = new Map(); // Discord user ID -> enabled
     private readonly SPAM_THRESHOLD = 5; // messages per 10 seconds
+    private readonly SPAM_WARNING_COOLDOWN = 60000; // 60 seconds between warnings
     private readonly MIN_ACCOUNT_AGE_MS = 3 * 24 * 60 * 60 * 1000; // 3 days in milliseconds
     private healthCheckInterval: NodeJS.Timeout | null = null;
     private lastHealthCheck: number = Date.now();
+    private lastMessageReceived: number = 0;
 
     constructor() {
-        this.personalityService = new PersonalityService();
         this.moderationService = new DiscordModerationService();
     }
 
@@ -290,7 +295,19 @@ export class DiscordService {
             return;
         }
 
+        this.lastMessageReceived = Date.now();
+
         try {
+            // Process message through intelligence collector if available
+            if (this.config?.intelligenceCollector) {
+                try {
+                    await this.config.intelligenceCollector.processMessage(message);
+                } catch (error: any) {
+                    // Don't fail message handling if intelligence collection fails
+                    console.warn('[DiscordService] Intelligence collection failed:', error.message);
+                }
+            }
+
             // Spam detection
             if (await this.detectSpam(message)) {
                 await this.handleSpam(message);
@@ -318,8 +335,13 @@ export class DiscordService {
                 return;
             }
 
-            // Concierge mode - DISABLED per user request (only respond to mentions)
-            /*
+            // Always respond to DMs (direct messages)
+            if (message.channel.isDMBased() && !message.author.bot) {
+                await this.handleConciergeMessage(message);
+                return;
+            }
+
+            // Concierge mode - respond occasionally (30% chance) in guild channels
             if (this.config?.conciergeMode &&
                 message.inGuild() &&
                 message.channel.isTextBased() &&
@@ -335,7 +357,6 @@ export class DiscordService {
                     return;
                 }
             }
-            */
         } catch (error: any) {
             console.error('[DiscordService] Error in handleMessage:', error.message);
             // Try to send error message to user if possible
@@ -369,12 +390,23 @@ export class DiscordService {
             const userMessage = message.content.replace(/<@!?\d+>/g, '').trim();
             if (userMessage.length < 3) return;
 
-            const persona = this.config?.persona || 'ARCHITECT';
+            const persona = this.config?.persona || 'FATHOM';
+            const channelId = message.channel.id;
+            const userId = message.author.id;
+            const userName = message.author.username;
+            const userDisplayName = message.author.displayName || message.author.username;
 
-            // Pass user message directly - PersonalityService now includes knowledge base context
-            // Add timeout to OpenAI call (30 seconds)
+            // Use ElizaOS for chat with cross-platform memory
+            // Add timeout to ElizaOS call (30 seconds)
             const response = await Promise.race([
-                this.personalityService.chatWithPersona(persona, userMessage, 'AUTO'),
+                elizaChatService.chat(
+                    persona,
+                    userMessage,
+                    userId,
+                    `discord-${channelId}`,
+                    userName,
+                    'discord'
+                ),
                 new Promise<string>((_, reject) =>
                     setTimeout(() => reject(new Error('Response timeout')), 30000)
                 )
@@ -508,7 +540,8 @@ export class DiscordService {
      * Status command
      */
     private async handleStatusCommand(message: Message): Promise<void> {
-        const systemInfo = await this.personalityService.analyzeSystem();
+        // System info - ElizaOS doesn't have analyzeSystem, use static info
+        const systemInfo = 'Fathom System v0.9.2 - ElizaOS Powered';
         const embed = new EmbedBuilder()
             .setColor(0x00f3ff)
             .setTitle('🤖 Fathom Status')
@@ -650,18 +683,51 @@ export class DiscordService {
      */
     private async handleSpam(message: Message): Promise<void> {
         try {
+            const userId = message.author.id;
+            const now = Date.now();
+            const lastWarning = this.spamWarningCooldown.get(userId) || 0;
+            const hasBeenWarned = this.spamWarnedUsers.has(userId);
+
             // Add timeout to member fetch (10 seconds)
             const member = await Promise.race([
-                message.guild?.members.fetch(message.author.id) as Promise<GuildMember>,
+                message.guild?.members.fetch(userId) as Promise<GuildMember>,
                 new Promise<GuildMember>((_, reject) =>
                     setTimeout(() => reject(new Error('Member fetch timeout')), 10000)
                 )
             ]).catch(() => null);
             if (!member) return;
 
-            await message.delete();
-            await this.moderationService.timeoutUser(member, 5, 'Spam detected');
-            await (message.channel as TextChannel).send(`⚠️ ${message.author.tag} has been timed out for spam.`);
+            // Always delete the spam message
+            await message.delete().catch(() => { });
+
+            // If user has been warned and cooldown hasn't passed, silently timeout
+            if (hasBeenWarned && now - lastWarning < this.SPAM_WARNING_COOLDOWN) {
+                // Silently timeout without sending message
+                await this.moderationService.timeoutUser(member, 5, 'Spam detected').catch(() => { });
+                return;
+            }
+
+            // First time or cooldown passed - send snarky message then timeout
+            const snarkyMessages = [
+                `🐌 Slow down there, speed demon. I'm not going anywhere.`,
+                `⏰ Take a breath, champ. Messages aren't going to expire.`,
+                `🚦 Red light! You're sending messages faster than I can process them.`,
+                `💨 Whoa there, turbo. One message at a time, please.`,
+                `🎯 I see you're excited, but let's pace ourselves, shall we?`
+            ];
+            const snarkyMessage = snarkyMessages[Math.floor(Math.random() * snarkyMessages.length)];
+
+            await (message.channel as TextChannel).send(snarkyMessage).catch(() => { });
+            await this.moderationService.timeoutUser(member, 5, 'Spam detected').catch(() => { });
+
+            // Mark user as warned and update cooldown
+            this.spamWarningCooldown.set(userId, now);
+            this.spamWarnedUsers.add(userId);
+
+            // Clean up old warned users (remove after 1 hour of no spam)
+            setTimeout(() => {
+                this.spamWarnedUsers.delete(userId);
+            }, 3600000); // 1 hour
         } catch (error: any) {
             console.error('[DiscordService] Error handling spam:', error.message);
         }
@@ -785,6 +851,13 @@ export class DiscordService {
         }
 
         await (channel as TextChannel).send(content);
+    }
+
+    /**
+     * Get timestamp of last message received
+     */
+    getLastMessageReceived(): number {
+        return this.lastMessageReceived;
     }
 
     /**

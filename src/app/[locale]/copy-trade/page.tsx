@@ -14,6 +14,7 @@ import { base } from 'wagmi/chains';
 import AgentWallets from "@/components/wallets/AgentWallets";
 import { FATHOM_TOKEN_ADDRESS } from "@/lib/constants";
 import { useNFTOwnership } from "@/hooks/useNFTOwnership";
+import { useStakingEVM } from "@/hooks/useStakingEVM";
 import Link from "next/link";
 
 export default function CopyTradePage() {
@@ -43,7 +44,7 @@ export default function CopyTradePage() {
     // Check NFT ownership
     const { ownsNFT, canAccess: canAccessNFT } = useNFTOwnership();
 
-    // Check FATHOM token balance
+    // Check FATHOM token balance (wallet)
     const { data: fthomBalance, isLoading: tokenBalanceLoading } = useReadContract({
         address: FATHOM_TOKEN_ADDRESS as `0x${string}`,
         abi: erc20Abi,
@@ -51,6 +52,10 @@ export default function CopyTradePage() {
         args: evmAddress ? [evmAddress] : undefined,
         query: { enabled: !!evmAddress && isMainnet }
     });
+
+    // Check FATHOM staked tokens
+    const { totalStaked, isLoading: stakingLoading } = useStakingEVM();
+    const stakedAmount = totalStaked ? Number(totalStaked) : 0;
 
     // Fetch SOL Balance
     useEffect(() => {
@@ -66,10 +71,11 @@ export default function CopyTradePage() {
         }
     }, [solConnected, publicKey, connection]);
 
-    // Token gating: Require 50 Million FATHOM tokens AND NFT
+    // Token gating: Require 50 Million FATHOM tokens (wallet + staked) AND NFT
     const REQUIRED_FTHM = 50_000_000; // 50 Million tokens
-    const fthomBalanceNumber = fthomBalance ? Number(formatUnits(fthomBalance as bigint, 18)) : 0;
-    const hasRequiredTokens = fthomBalanceNumber >= REQUIRED_FTHM && ownsNFT;
+    const fthomWalletBalance = fthomBalance ? Number(formatUnits(fthomBalance as bigint, 18)) : 0;
+    const fthomTotalBalance = fthomWalletBalance + stakedAmount; // Wallet + Staked
+    const hasRequiredTokens = fthomTotalBalance >= REQUIRED_FTHM && ownsNFT;
     const connected = solConnected || evmConnected;
 
     // Form State
@@ -117,8 +123,8 @@ export default function CopyTradePage() {
             return;
         }
 
-        if (tokenBalanceLoading || balanceLoading) {
-            setTokenGateError('Checking token balance and NFT ownership...');
+        if (tokenBalanceLoading || balanceLoading || stakingLoading) {
+            setTokenGateError('Checking token balance, staking, and NFT ownership...');
             setIsResolving(false);
             return;
         }
@@ -127,21 +133,25 @@ export default function CopyTradePage() {
             const requiredFTHM = (REQUIRED_FTHM / 1_000_000).toFixed(0);
             let errorMsg = '';
 
-            if (!ownsNFT && fthomBalanceNumber < REQUIRED_FTHM) {
-                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+            if (!ownsNFT && fthomTotalBalance < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomTotalBalance;
                 const neededM = (needed / 1_000_000).toFixed(2);
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: To add users, you need:\n\n• Fathom NFT (you don't have one)\n• ${requiredFTHM}M FTHM tokens (you have ${currentM}M, need ${neededM}M more)\n\nVisit the MINT page to get your NFT and acquire tokens.`;
+                const walletM = (fthomWalletBalance / 1_000_000).toFixed(2);
+                const stakedM = (stakedAmount / 1_000_000).toFixed(2);
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: To add users, you need:\n\n• Fathom NFT (you don't have one)\n• ${requiredFTHM}M FATHOM tokens (wallet: ${walletM}M + staked: ${stakedM}M = ${totalM}M total, need ${neededM}M more)\n\nVisit the MINT page to get your NFT and acquire tokens.`;
             } else if (!ownsNFT) {
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need a Fathom NFT.\n\nVisit the MINT page to mint your NFT.`;
-            } else if (fthomBalanceNumber < REQUIRED_FTHM) {
-                const needed = REQUIRED_FTHM - fthomBalanceNumber;
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${totalM}M FATHOM tokens (wallet + staked) but need a Fathom NFT.\n\nVisit the MINT page to mint your NFT.`;
+            } else if (fthomTotalBalance < REQUIRED_FTHM) {
+                const needed = REQUIRED_FTHM - fthomTotalBalance;
                 const neededM = (needed / 1_000_000).toFixed(2);
-                const currentM = (fthomBalanceNumber / 1_000_000).toFixed(2);
-                errorMsg = `🔒 Access Locked: You have ${currentM}M FTHM tokens but need ${requiredFTHM}M total.\n\nYou need ${neededM}M more FTHM tokens to add users.`;
+                const walletM = (fthomWalletBalance / 1_000_000).toFixed(2);
+                const stakedM = (stakedAmount / 1_000_000).toFixed(2);
+                const totalM = (fthomTotalBalance / 1_000_000).toFixed(2);
+                errorMsg = `🔒 Access Locked: You have ${totalM}M FATHOM (wallet: ${walletM}M + staked: ${stakedM}M) but need ${requiredFTHM}M total.\n\nYou need ${neededM}M more FATHOM tokens to add users.`;
             } else {
-                errorMsg = `🔒 Access Locked: You must hold a Fathom NFT AND ${requiredFTHM}M FTHM tokens to add users.`;
+                errorMsg = `🔒 Access Locked: You must hold a Fathom NFT AND ${requiredFTHM}M FATHOM tokens to add users.`;
             }
 
             setTokenGateError(errorMsg);

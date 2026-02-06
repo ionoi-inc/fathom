@@ -1,4 +1,4 @@
-import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@ai16z/eliza';
+import { Action, HandlerCallback, IAgentRuntime, Memory, State } from '@elizaos/core';
 
 /**
  * Custom Eliza Action: Generate Trading Signal
@@ -51,7 +51,7 @@ export const generateSignalAction: Action = {
         state: State | undefined,
         options: any,
         callback?: HandlerCallback
-    ): Promise<boolean> => {
+    ): Promise<void> => {
         console.log(`[${runtime.character.name}] Generating signal...`);
 
         // Extract symbol/token from message
@@ -95,30 +95,31 @@ export const generateSignalAction: Action = {
             timestamp: Date.now()
         };
 
-        // Create memory of this signal
-        await runtime.messageManager.createMemory({
-            userId: message.userId,
+        // Create        // Store signal in memory
+        // v1.7.2: createMemory(memory, tableName, unique)
+        await runtime.createMemory({
+            entityId: message.entityId,
             agentId: runtime.agentId,
             roomId: message.roomId,
             content: {
-                text: `Generated ${action} signal for ${symbol}`,
-                action: 'signal_generated',
-                metadata: signalContent
+                text: `Generated ${action} signal for ${symbol}`, // Reverted to original variable names
+                action: 'signal_generated', // Reverted to original action name
+                metadata: signalContent // Reverted to original variable name
             }
-        } as Memory);
+        } as Memory, 'messages');
 
         // Generate response based on character personality
         const response = isArchitect
             ? `**[SIGNAL GENERATED]**\n\n` +
-              `**Asset**: ${symbol}\n` +
-              `**Action**: ${action}\n` +
-              `**Confidence**: ${mockConfidence}%\n` +
-              `**Position Size**: ${positionSize}x base\n\n` +
-              `**Analysis**: ${reasoning}`
+            `**Asset**: ${symbol}\n` +
+            `**Action**: ${action}\n` +
+            `**Confidence**: ${mockConfidence}%\n` +
+            `**Position Size**: ${positionSize}x base\n\n` +
+            `**Analysis**: ${reasoning}`
             : `**[SIGNAL: ${action}]**\n\n` +
-              `${symbol} - ${mockConfidence}% confidence\n` +
-              `${action === 'BUY' ? `Strike with ${positionSize}x position` : 'Holding fire'}\n\n` +
-              `${reasoning}`;
+            `${symbol} - ${mockConfidence}% confidence\n` +
+            `${action === 'BUY' ? `Strike with ${positionSize}x position` : 'Holding fire'}\n\n` +
+            `${reasoning}`;
 
         if (callback) {
             callback({
@@ -129,20 +130,16 @@ export const generateSignalAction: Action = {
         }
 
         console.log(`[${runtime.character.name}] Signal generated: ${action} ${symbol} @ ${mockConfidence}%`);
-
-        return true;
     },
 
     examples: [
         [
-            {
-                user: '{{user1}}',
+            { name: '{{user1}}',
                 content: {
                     text: 'What do you think about $ETH right now?'
                 }
             },
-            {
-                user: '{{agent}}',
+            { name: '{{agent}}',
                 content: {
                     text: 'Analyzing ETH... Confidence at 68%. Position sizing calculated at 1.4x base. Recommend WATCH status pending additional confirmation.',
                     action: 'GENERATE_SIGNAL'
@@ -150,14 +147,12 @@ export const generateSignalAction: Action = {
             }
         ],
         [
-            {
-                user: '{{user1}}',
+            { name: '{{user1}}',
                 content: {
                     text: 'Should we buy SOL?'
                 }
             },
-            {
-                user: '{{agent}}',
+            { name: '{{agent}}',
                 content: {
                     text: 'SOL signal: 72% confidence with strong momentum. Moving in with 2.2x position. The market is turning - we strike now.',
                     action: 'GENERATE_SIGNAL'

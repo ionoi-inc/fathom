@@ -1,0 +1,66 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WETH BURN ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📍 KEY ADDRESSES:
+   Staking Contract: 0x933D048322066a8d3Bfce85cc23E03Bef3734f72
+   Burn Address: 0x000000000000000000000000000000000000dEaD
+   WETH Address: 0x4200000000000000000000000000000000000006
+
+💰 CURRENT BURN ADDRESS BALANCE: 3.597379795434470785 WETH
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOW WETH GETS BURNED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Backend calls distributeFeesWETH(amount) on staking contract
+2. Contract splits amount using CURRENT percentages:
+   - 60% to stakers (unclaimedFees)
+   - 25% to treasury
+   - 15% BURNED (sent to 0x000...dEaD)
+
+⚠️  PROBLEM: StakingFeeDistributor calls distributeFeesWETH()
+   WITHOUT updating burn percentage to 0 first!
+
+✅ SOLUTION: FeeClaimBurner updates contract to 0% burn
+   before calling distributeFeesWETH()
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHERE TO FIND TRANSACTIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Staking Contract Transactions:
+   https://basescan.org/address/0x933D048322066a8d3Bfce85cc23E03Bef3734f72#internaltx
+
+2. Burn Address (look for WETH transfers TO this address):
+   https://basescan.org/address/0x000000000000000000000000000000000000dEaD#tokentxns
+
+3. Look for 'FeesDistributedWETH' events:
+   https://basescan.org/address/0x933D048322066a8d3Bfce85cc23E03Bef3734f72#events
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTRACT CODE THAT BURNS WETH:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In FathomStaking.sol, distributeFeesWETH() function:
+
+  // Calculate splits
+  uint256 toStakers = (amount * stakerFeePercent) / 10000;
+  uint256 toTreasury = (amount * treasuryFeePercent) / 10000;
+  uint256 toBurn = amount - toStakers - toTreasury;
+
+  // Distribute to treasury and burn (in WETH)
+  if (toBurn > 0) {
+      wethToken.transfer(BURN_ADDRESS, toBurn);  // <-- BURNS WETH HERE!
+  }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SUMMARY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Total WETH burned: 3.597379795434470785 WETH
+This happened because:
+  - Contract burn percentage = 15%
+  - StakingFeeDistributor calls distributeFeesWETH()
+  - Contract automatically burns 15% of each distribution
+

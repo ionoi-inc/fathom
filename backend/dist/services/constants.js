@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DATA_PATHS = exports.PAPER_TRADING_CONFIG = exports.AERODROME_ROUTER_BASE = exports.UNISWAP_V3_FACTORY_BASE = exports.BASE_RPC_URL = exports.BASE_CHAIN_ID = exports.FATHOM_TOKEN_ADDRESS = void 0;
+exports.DATA_PATHS = exports.PAPER_TRADING_CONFIG = exports.AERODROME_ROUTER_BASE = exports.UNISWAP_V3_FACTORY_BASE = exports.BASE_RPC_URL = exports.BASE_CHAIN_ID = exports.PARIMUTUEL_CONTRACT_ADDRESS = exports.FATHOM_TOKEN_ADDRESS = void 0;
 // Token Addresses
 exports.FATHOM_TOKEN_ADDRESS = '0x945320509683cFC75190684A8D258e8711353B07';
+// Contract Addresses
+exports.PARIMUTUEL_CONTRACT_ADDRESS = process.env.PARIMUTUEL_CONTRACT_ADDRESS || '';
 // Base Network
 exports.BASE_CHAIN_ID = 8453;
 exports.BASE_RPC_URL = process.env.BASE_RPC_URL || 'https://mainnet.base.org';
@@ -23,14 +25,14 @@ exports.PAPER_TRADING_CONFIG = {
     TAKE_PROFIT_PERCENT: 10, // Take profit at +10%
     STOP_LOSS_PERCENT: 5, // Stop loss at -5%
     // Time-based exits
-    ARCHITECT_MAX_HOLD_HOURS: 7 * 24, // 7 days for Architect
-    HUNTER_MAX_HOLD_HOURS: 24, // 24 hours for Hunter
+    FATHOM_MAX_HOLD_HOURS: 7 * 24, // 7 days for Fathom
+    ABYSS_MAX_HOLD_HOURS: 24, // 24 hours for Abyss
     // Strategy parameters
-    ARCHITECT_MIN_CONFIDENCE: 0.70, // 70% confidence required
-    HUNTER_MIN_CONFIDENCE: 0.55, // 55% confidence required
+    FATHOM_MIN_CONFIDENCE: 0.70, // 70% confidence required
+    ABYSS_MIN_CONFIDENCE: 0.55, // 55% confidence required
     // Position sizing multipliers
-    ARCHITECT_SIZE_MULTIPLIER: 2.0, // 2x Hunter's size
-    HUNTER_SIZE_MULTIPLIER: 1.0, // Base size
+    FATHOM_SIZE_MULTIPLIER: 2.0, // 2x Abyss's size
+    ABYSS_SIZE_MULTIPLIER: 1.0, // Base size
 };
 // Data storage paths
 exports.DATA_PATHS = {

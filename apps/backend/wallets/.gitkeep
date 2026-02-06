@@ -1,0 +1,3 @@
+# This file ensures the wallets directory is tracked by git
+# Actual keypair files are ignored via .gitignore
+

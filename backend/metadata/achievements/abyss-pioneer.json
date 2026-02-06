@@ -1,0 +1,16 @@
+{
+  "name": "Fathom Abyss Pioneer",
+  "description": "Awarded to early explorers who demonstrated commitment through social engagement.",
+  "image": "ipfs://bafybeib67ftf76h3jddeshdfnlycalhbrftobbgkfvy7xy3qagfwascizy",
+  "external_url": "https://fathomtheabyss.xyz",
+  "attributes": [
+    {
+      "trait_type": "Achievement",
+      "value": "Abyss Pioneer"
+    },
+    {
+      "trait_type": "Tier",
+      "value": "Early Adopter"
+    }
+  ]
+}

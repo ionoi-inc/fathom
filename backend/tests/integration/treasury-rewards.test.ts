@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from '@jest/globals';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { AgentTreasury } from '../../src/services/AgentTreasury';
 
 describe('Treasury and Rewards Integration Tests', () => {

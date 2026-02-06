@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
 import CopyButton from '@/components/ui/CopyButton';
-import { BASE_EXPLORER_URL } from '@/lib/constants';
-import { SOLANA_EXPLORER_URL } from '@/lib/constants';
+import { BASE_EXPLORER_URL, SOLANA_EXPLORER_URL } from '@/lib/constants';
+import { useEffect, useState } from 'react';
 
 interface SolanaWallet {
     publicKey: string;
@@ -331,9 +330,9 @@ export default function AgentWallets() {
                                                 {agent.evm.fthmBalance !== undefined && agent.evm.fthmBalance > 0 && (
                                                     <div className="mt-2 pt-2 border-t border-white/5">
                                                         <div className="flex items-baseline gap-2">
-                                                            <div className="text-[10px] text-gray-500">FTHM</div>
+                                                            <div className="text-[10px] text-gray-500">FATHOM</div>
                                                             <div className="font-mono text-xs text-electric-blue font-bold">
-                                                                {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FTHM
+                                                                {agent.evm.fthmBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} FATHOM
                                                             </div>
                                                         </div>
                                                     </div>

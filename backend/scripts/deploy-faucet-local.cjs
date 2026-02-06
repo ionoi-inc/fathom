@@ -1,4 +1,4 @@
-const { ethers } = require("hardhat");
+const { ethers, upgrades } = require("hardhat");
 const { parseEther } = require("ethers");
 const fs = require("fs");
 const path = require("path");
@@ -57,17 +57,24 @@ async function main() {
         process.exit(1);
     }
 
-    // 1. Deploy FathomFaucet
-    console.log("1️⃣  Deploying FathomFaucet...");
+    // 1. Deploy FathomFaucet as upgradeable (UUPS proxy)
+    console.log("1️⃣  Deploying FathomFaucet (Upgradeable UUPS)...");
     const Faucet = await ethers.getContractFactory("FathomFaucet");
     const claimAmount = parseEther("100000"); // 100K FATHOM
 
-    const faucet = await Faucet.deploy(tokenAddress, claimAmount);
+    const faucet = await upgrades.deployProxy(
+        Faucet,
+        [tokenAddress, claimAmount, deployer.address],
+        { initializer: "initialize", kind: "uups" }
+    );
     await faucet.waitForDeployment();
     const faucetAddress = await faucet.getAddress();
+    const implementationAddress = await upgrades.erc1967.getImplementationAddress(faucetAddress);
 
-    console.log("   ✅ FathomFaucet:", faucetAddress);
+    console.log("   ✅ FathomFaucet (Proxy):", faucetAddress);
+    console.log("   ✅ Implementation:", implementationAddress);
     console.log("   ✅ Claim Amount: 100,000 FATHOM");
+    console.log("   ✅ Owner:", deployer.address);
     console.log("");
 
     // 2. Fund the faucet
@@ -112,16 +119,37 @@ async function main() {
     }
     console.log("");
 
-    // 4. Verify stats
-    console.log("4️⃣  Faucet Statistics...");
+    // 4. Set ETH claim amount (if needed)
+    console.log("4️⃣  Setting ETH claim amount...");
+    const ethClaimAmount = parseEther("0.00001"); // ~$0.02 worth of ETH
+    try {
+        await faucet.connect(deployer).setEthClaimAmount(ethClaimAmount);
+        console.log(`   ✅ ETH Claim Amount: ${ethers.formatEther(ethClaimAmount)} ETH`);
+
+        // Fund faucet with ETH
+        await deployer.sendTransaction({
+            to: faucetAddress,
+            value: parseEther("1") // 1 ETH for testing
+        });
+        console.log("   ✅ Funded faucet with 1 ETH");
+    } catch (error) {
+        console.warn(`   ⚠️  Could not set ETH claim amount: ${error.message}`);
+    }
+    console.log("");
+
+    // 5. Verify stats
+    console.log("5️⃣  Faucet Statistics...");
     const stats = await faucet.getFaucetStats();
     console.log(`   Total Claims: ${stats.claims}`);
     console.log(`   Total Distributed: ${ethers.formatEther(stats.distributed)} FATHOM`);
+    console.log(`   Total ETH Distributed: ${ethers.formatEther(stats.ethDistributed)} ETH`);
     console.log(`   Remaining Balance: ${ethers.formatEther(stats.balance)} FATHOM`);
+    console.log(`   ETH Balance: ${ethers.formatEther(stats.ethBalance)} ETH`);
     console.log(`   Claim Amount: ${ethers.formatEther(stats.amount)} FATHOM`);
+    console.log(`   ETH Claim Amount: ${ethers.formatEther(stats.ethAmount)} ETH`);
     console.log("");
 
-    // 5. Save deployment info
+    // 6. Save deployment info
     const deploymentInfo = {
         network: "localhost",
         chainId: 31337,
@@ -137,7 +165,9 @@ async function main() {
         faucetConfig: {
             tokenAddress: tokenAddress,
             claimAmount: claimAmount.toString(),
-            initialFunding: faucetBalance.toString()
+            ethClaimAmount: ethClaimAmount.toString(),
+            initialFunding: faucetBalance.toString(),
+            implementationAddress: implementationAddress
         }
     };
 
@@ -156,13 +186,15 @@ async function main() {
             chainId: 31337,
             timestamp: new Date().toISOString(),
             faucetAddress: faucetAddress,
+            implementationAddress: implementationAddress,
             tokenAddress: tokenAddress,
             claimAmount: claimAmount.toString(),
+            ethClaimAmount: ethClaimAmount.toString(),
             initialFunding: faucetBalance.toString()
         }, null, 2)
     );
 
-    // 6. Summary
+    // 7. Summary
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     console.log("✅ FAUCET DEPLOYMENT COMPLETE!");
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");

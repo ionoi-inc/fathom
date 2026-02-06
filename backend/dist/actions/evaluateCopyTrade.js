@@ -95,7 +95,7 @@ exports.evaluateCopyTradeAction = {
         let reasoning = '';
         let riskAssessment = '';
         if (isArchitect) {
-            // ARCHITECT: Conservative evaluation
+            // FATHOM: Conservative evaluation
             if (shouldCopy) {
                 positionSize = basePositionSize;
                 reasoning = `Wallet performance validated: ${(mockOpportunity.walletPerformance.winRate * 100).toFixed(0)}% win rate, ${mockOpportunity.confidence}% signal confidence exceeds threshold. Position sizing: ${positionSize}x (conservative).`;
@@ -115,7 +115,7 @@ exports.evaluateCopyTradeAction = {
             }
         }
         else {
-            // HUNTER: Aggressive evaluation
+            // ABYSS: Aggressive evaluation
             if (shouldCopy) {
                 // Hunter may increase position size on high conviction
                 positionSize = mockOpportunity.confidence >= 75 ? basePositionSize * 1.5 : basePositionSize;

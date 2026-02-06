@@ -20,26 +20,96 @@ class FathomPriceService {
     provider;
     baseRpcUrl;
     historicalData = new Map(); // timeframe -> candles
+    // Price cache with 15-minute TTL
+    priceCache = null;
+    PRICE_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
     // Base Network DEX Pool Addresses (will need to be updated with actual deployed pools)
     UNISWAP_V3_POOL = '0x0000000000000000000000000000000000000000'; // TODO: Update with actual pool
     WETH_ADDRESS = '0x4200000000000000000000000000000000000006'; // Base WETH
+    BASE_CHAIN_ID = 8453;
     constructor(baseRpcUrl) {
         this.baseRpcUrl = baseRpcUrl;
         this.provider = new ethers_1.ethers.JsonRpcProvider(baseRpcUrl);
     }
     /**
-     * Get current FATHOM price in USD
+     * Get current FATHOM price in USD (with 15-minute caching)
      */
     async getCurrentPrice() {
+        // Check cache first
+        if (this.priceCache && (Date.now() - this.priceCache.timestamp) < this.PRICE_CACHE_TTL_MS) {
+            return this.priceCache.price;
+        }
+        // Try DexScreener first (free, fast)
         try {
-            // For now, use a mock implementation until pools are live
-            // In production, this will query Uniswap V3 pool
-            return await this.fetchPriceFromDEX();
+            const price = await this.fetchPriceFromDexScreener();
+            this.priceCache = { price, timestamp: Date.now() };
+            return price;
         }
         catch (error) {
-            console.error('[FathomPriceService] Error fetching current price:', error.message);
-            // Fallback to CoinGecko/DexScreener API if on-chain fails
-            return await this.fetchPriceFromAPI();
+            console.warn('[FathomPriceService] DexScreener failed, trying 0x API...');
+        }
+        // Fallback to 0x API swap simulation
+        try {
+            const price = await this.fetchPriceFrom0xAPI();
+            this.priceCache = { price, timestamp: Date.now() };
+            return price;
+        }
+        catch (error) {
+            console.error('[FathomPriceService] All price sources failed:', error.message);
+            // Return cached price if available (even if stale)
+            if (this.priceCache) {
+                console.warn('[FathomPriceService] Using stale cached price');
+                return this.priceCache.price;
+            }
+            // Last resort: return mock price
+            return 0.05;
+        }
+    }
+    /**
+     * Get FATHOM price in USD (alias for getCurrentPrice)
+     */
+    async getFathomPriceUSD() {
+        return this.getCurrentPrice();
+    }
+    /**
+     * Get FATHOM total supply
+     */
+    async getTotalSupply() {
+        return 1000000000; // 1 Billion FTHM
+    }
+    /**
+     * Get current FATHOM Market Cap in USD
+     * Uses market cap from DexScreener (actual circulating supply) if available,
+     * otherwise falls back to price × total supply
+     */
+    async getMarketCap() {
+        // Check if we have a cached market cap from DexScreener
+        if (this.marketCapCache && (Date.now() - this.marketCapCache.timestamp) < this.MARKET_CAP_CACHE_TTL_MS) {
+            return this.marketCapCache.mcap;
+        }
+        // Fetch price (which will also cache market cap if available)
+        const price = await this.getCurrentPrice();
+        // If we got market cap from the fetch, use it
+        if (this.marketCapCache && (Date.now() - this.marketCapCache.timestamp) < this.MARKET_CAP_CACHE_TTL_MS) {
+            return this.marketCapCache.mcap;
+        }
+        // Fallback: calculate from price × total supply (less accurate)
+        const supply = await this.getTotalSupply();
+        return price * supply;
+    }
+    /**
+     * Get FATHOM price at a specific timestamp (for historical calculations)
+     * For now, uses current price as approximation (could be enhanced with historical data)
+     */
+    async getFathomPriceUSDAtTimestamp(timestamp) {
+        // For historical prices, we'd need to query historical data
+        // For now, use current price as approximation
+        // TODO: Implement proper historical price lookup
+        try {
+            return await this.getCurrentPrice();
+        }
+        catch (error) {
+            return null;
         }
     }
     /**
@@ -68,11 +138,13 @@ class FathomPriceService {
         }
     }
     /**
-     * Fetch price from DexScreener API (fallback)
+     * Fetch price from DexScreener API (primary method)
+     * Also caches market cap for direct use
      */
-    async fetchPriceFromAPI() {
+    marketCapCache = null;
+    MARKET_CAP_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+    async fetchPriceFromDexScreener() {
         try {
-            // DexScreener API for Base tokens
             const response = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${constants_1.FATHOM_TOKEN_ADDRESS}`);
             if (!response.ok) {
                 throw new Error(`API returned ${response.status}`);
@@ -80,16 +152,82 @@ class FathomPriceService {
             const data = await response.json();
             if (data.pairs && data.pairs.length > 0) {
                 // Find the pair with highest liquidity
-                const bestPair = data.pairs.reduce((max, pair) => pair.liquidity.usd > (max.liquidity?.usd || 0) ? pair : max);
-                return parseFloat(bestPair.priceUsd);
+                const bestPair = data.pairs.reduce((max, pair) => (pair.liquidity?.usd || 0) > (max.liquidity?.usd || 0) ? pair : max);
+                const price = parseFloat(bestPair.priceUsd);
+                if (isNaN(price) || price <= 0) {
+                    throw new Error('Invalid price from DexScreener');
+                }
+                // Cache market cap from DexScreener (uses actual circulating supply)
+                const mcap = bestPair.fdv || bestPair.marketCap;
+                if (mcap && parseFloat(mcap) > 0) {
+                    this.marketCapCache = {
+                        mcap: parseFloat(mcap),
+                        timestamp: Date.now()
+                    };
+                }
+                return price;
             }
             throw new Error('No pairs found');
         }
         catch (error) {
-            console.error('[FathomPriceService] API fetch failed:', error.message);
-            // Return mock price for development
-            return 0.05; // $0.05 mock price
+            console.error('[FathomPriceService] DexScreener fetch failed:', error.message);
+            throw error;
         }
+    }
+    /**
+     * Fetch price via 0x API swap simulation (fallback)
+     */
+    async fetchPriceFrom0xAPI() {
+        try {
+            // Simulate swap: 1 WETH → FATHOM
+            const sellAmount = '1000000000000000000'; // 1 WETH (18 decimals)
+            const oxApiKey = process.env.OX_API_KEY || '';
+            const params = new URLSearchParams({
+                sellToken: this.WETH_ADDRESS,
+                buyToken: constants_1.FATHOM_TOKEN_ADDRESS,
+                sellAmount,
+                chainId: this.BASE_CHAIN_ID.toString(),
+                slippagePercentage: '1'
+            });
+            const url = `https://api.0x.org/swap/v1/quote?${params.toString()}`;
+            const headers = { 'accept': 'application/json' };
+            if (oxApiKey) {
+                headers['0x-api-key'] = oxApiKey;
+            }
+            const response = await fetch(url, { headers });
+            if (!response.ok) {
+                throw new Error(`0x API returned ${response.status}`);
+            }
+            const data = await response.json();
+            const buyAmount = data.buyAmount;
+            if (!buyAmount) {
+                throw new Error('No buyAmount in 0x response');
+            }
+            // Get ETH price
+            const ethPriceResponse = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+            let ethPrice = 3000; // Default fallback
+            if (ethPriceResponse.ok) {
+                const ethData = await ethPriceResponse.json();
+                ethPrice = ethData?.ethereum?.usd || 3000;
+            }
+            // Calculate FATHOM price: (1 WETH in USD) / (FATHOM received)
+            const fathomReceived = parseFloat(buyAmount) / 1e18;
+            const fathomPriceUSD = ethPrice / fathomReceived;
+            if (isNaN(fathomPriceUSD) || fathomPriceUSD <= 0) {
+                throw new Error('Invalid price calculation from 0x');
+            }
+            return fathomPriceUSD;
+        }
+        catch (error) {
+            console.error('[FathomPriceService] 0x API fetch failed:', error.message);
+            throw error;
+        }
+    }
+    /**
+     * Fetch price from DexScreener API (fallback - kept for backward compatibility)
+     */
+    async fetchPriceFromAPI() {
+        return this.fetchPriceFromDexScreener();
     }
     /**
      * Get current price data with metadata
