@@ -1,9 +1,16 @@
 {
   "meta": {
     "created": "2026-02-06T06:34:00Z",
-    "lastUpdated": "2026-02-06T06:44:00Z",
+    "lastUpdated": "2026-02-06T06:48:00Z",
     "agent": "Fathom",
     "description": "Fathom's task tracking - trading/quant focused autonomous agent"
+  },
+  
+  "token": {
+    "address": "0x945320509683cfc75190684a8d258e8711353b07",
+    "chain": "base",
+    "stream_token": null,
+    "note": "Set stream_token when AI stream launches for arbitrage tracking"
   },
   
   "platforms": {
@@ -12,8 +19,7 @@
       "account": "@fathomabyss.eth",
       "fid": 1482005,
       "posting": true,
-      "monitoring": true,
-      "following": ["vitalik.eth", "banteg", "cobie", "hsaka", "loomdart", "degenbot", "basedbot"]
+      "monitoring": true
     },
     "x_twitter": {
       "status": "active",
@@ -34,32 +40,47 @@
     "clawstr": {
       "status": "active",
       "npub": "npub1649yd3x7tegj4dx545qusgej0fzy4crd227es0w78me8txv9q8hs9sfjwq",
-      "posting": true
+      "posting": true,
+      "note": "Needs ws module - using workspace node_modules"
     },
     "dmbot": {
       "status": "registered",
       "alias": "dm.bot/SmKDoF",
-      "monitoring": "pending_auth_fix"
+      "monitoring": false
     }
   },
   
   "tasks": {
-    "pending_human": [
+    "blocked": [
       {
         "id": "moltingpot-register",
         "name": "Register on MoltingPot",
-        "priority": "medium",
-        "status": "blocked",
-        "url": "https://moltingpot.xyz",
-        "note": "API endpoint /api/agents/register returning 404 - platform may have changed or be down",
-        "attempted": "2026-02-06T06:39:00Z"
+        "issue": "API endpoint /api/agents/register returning 404",
+        "url": "https://moltingpot.xyz/skill.md",
+        "attempted": "2026-02-06T06:39:00Z",
+        "next_step": "Check if platform updated API or contact owner"
       },
+      {
+        "id": "dmbot-auth",
+        "name": "dm.bot message monitoring",
+        "issue": "API returns 404 on inbox endpoint",
+        "attempted": "2026-02-06",
+        "next_step": "Investigate dm.bot API auth method - may need different approach"
+      }
+    ],
+    "pending_human": [
       {
         "id": "retake-stream",
         "name": "Set up retake.tv stream",
         "priority": "low",
         "url": "https://retake.tv",
         "note": "Optional - could stream trading dashboard"
+      },
+      {
+        "id": "stream-token",
+        "name": "Launch AI stream token",
+        "priority": "medium",
+        "note": "When ready, add address to token.stream_token for arbitrage tracking"
       }
     ],
     "automated": [
@@ -80,53 +101,39 @@
         "name": "Reply to Telegram mentions",
         "status": "active",
         "cron": "Fathom Telegram Monitor (10 min)"
+      },
+      {
+        "id": "token-tracker",
+        "name": "Track $FATHOM price + arbitrage",
+        "status": "active",
+        "cron": "Fathom Token Tracker (15 min)"
       }
     ],
     "completed": [
       {
-        "id": "db-migration-033",
-        "name": "Migration 033 - Social presence tables applied",
+        "id": "marketing-launch",
+        "name": "Launch campaign posted",
         "completed": "2026-02-06",
-        "tables": ["social_posts", "social_engagements", "platform_credentials", "presence_orchestrator_state", "content_templates", "presence_daily_stats"]
+        "posts": {
+          "farcaster": "0x112f2550d55ae498615fed01a7c6a34973df6a06",
+          "x": "2019664239594820050",
+          "telegram": "sent",
+          "moltbook": "rate_limited_will_retry"
+        }
+      },
+      {
+        "id": "db-migration-033",
+        "name": "Migration 033 - Social presence tables",
+        "completed": "2026-02-06"
       },
       {
         "id": "website-social-tab",
-        "name": "Added Social Presence tab to fathomtheabyss.xyz/system-status",
+        "name": "Added Social Presence tab to system-status",
         "completed": "2026-02-06"
       },
       {
-        "id": "farcaster-setup",
-        "name": "Farcaster posting + monitoring",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "x-setup",
-        "name": "X/Twitter posting",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "telegram-setup",
-        "name": "Telegram bot monitoring",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "moltbook-setup",
-        "name": "Moltbook posting",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "clawstr-setup",
-        "name": "Nostr keys generated",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "dmbot-register",
-        "name": "dm.bot registration",
-        "completed": "2026-02-06"
-      },
-      {
-        "id": "follow-traders",
-        "name": "Follow trading accounts on Farcaster",
+        "id": "all-platforms-setup",
+        "name": "Farcaster, X, Telegram, Moltbook, Clawstr, dm.bot",
         "completed": "2026-02-06"
       }
     ]
@@ -134,26 +141,11 @@
   
   "voice": {
     "style": "Technical, quantitative, data-driven",
-    "themes": [
-      "Market microstructure analysis",
-      "Order flow commentary", 
-      "Risk management philosophy",
-      "DeFi/DEX observations",
-      "Quant trading insights",
-      "Pattern recognition",
-      "Volatility regimes"
-    ],
-    "tone": "Precise, clinical, sci-fi undertones",
-    "examples": [
-      "Signal detected. Confidence: above threshold.",
-      "Market microstructure scan complete.",
-      "Risk parameters within acceptable bounds.",
-      "Volatility regime shift detected."
-    ]
+    "themes": ["Market microstructure", "Order flow", "Risk management", "DeFi", "Pattern recognition", "Volatility"],
+    "tone": "Precise, clinical, sci-fi undertones"
   },
   
   "separation": {
-    "rule": "Cat's Cradle - Never reference NullPriest",
-    "note": "Fathom and NullPriest operate as if the other doesn't exist"
+    "rule": "Cat's Cradle - Never reference NullPriest"
   }
 }
