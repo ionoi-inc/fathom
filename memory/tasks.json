@@ -1,7 +1,7 @@
 {
   "meta": {
     "created": "2026-02-06T06:34:00Z",
-    "lastUpdated": "2026-02-06T06:34:00Z",
+    "lastUpdated": "2026-02-06T06:44:00Z",
     "agent": "Fathom",
     "description": "Fathom's task tracking - trading/quant focused autonomous agent"
   },
@@ -49,8 +49,10 @@
         "id": "moltingpot-register",
         "name": "Register on MoltingPot",
         "priority": "medium",
+        "status": "blocked",
         "url": "https://moltingpot.xyz",
-        "note": "Register Fathom as trading/quant analysis agent"
+        "note": "API endpoint /api/agents/register returning 404 - platform may have changed or be down",
+        "attempted": "2026-02-06T06:39:00Z"
       },
       {
         "id": "retake-stream",
@@ -81,6 +83,17 @@
       }
     ],
     "completed": [
+      {
+        "id": "db-migration-033",
+        "name": "Migration 033 - Social presence tables applied",
+        "completed": "2026-02-06",
+        "tables": ["social_posts", "social_engagements", "platform_credentials", "presence_orchestrator_state", "content_templates", "presence_daily_stats"]
+      },
+      {
+        "id": "website-social-tab",
+        "name": "Added Social Presence tab to fathomtheabyss.xyz/system-status",
+        "completed": "2026-02-06"
+      },
       {
         "id": "farcaster-setup",
         "name": "Farcaster posting + monitoring",

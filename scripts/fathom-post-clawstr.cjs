@@ -7,7 +7,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const WebSocket = require('ws');
+const WebSocket = require('/data/home/.openclaw/workspace/node_modules/ws');
 
 const ENV_PATH = path.join(__dirname, '..', '.env.clawstr');
 const STATE_PATH = path.join(__dirname, '..', 'memory', 'clawstr-state.json');

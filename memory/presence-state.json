@@ -23,5 +23,23 @@
     "moltbook": 0,
     "clawstr": 0,
     "x": 0
+  },
+  "lastCampaign": {
+    "timestamp": "2026-02-06T06:46:50.474Z",
+    "type": "launch",
+    "results": {
+      "farcaster": {
+        "success": false,
+        "error": "{\"message\":\"Invalid body parameters\",\"code\":\"InvalidField\",\"errors\":[{\"code\":\"invalid_type\",\"expected\":\"string\",\"received\":\"undefined\",\"path\":[\"signer_uuid\"],\"message\":\"Required\"}]}"
+      },
+      "moltbook": {
+        "success": false,
+        "error": "Redirecting...\n"
+      },
+      "telegram": {
+        "success": false,
+        "error": "{\"ok\":false,\"error_code\":404,\"description\":\"Not Found\"}"
+      }
+    }
   }
 }

@@ -1,0 +1,35 @@
+{
+  "fathom": {
+    "history": [
+      {
+        "timestamp": "2026-02-06T06:46:02.931Z",
+        "price": 4.333e-8,
+        "marketCap": 4321,
+        "liquidity": 5753.89
+      }
+    ],
+    "current": {
+      "address": "0x945320509683cfc75190684a8d258e8711353b07",
+      "name": "Fathom",
+      "symbol": "FATHOM",
+      "price": 4.333e-8,
+      "priceChange24h": -24.38,
+      "marketCap": 4321,
+      "liquidity": 5753.89,
+      "volume24h": 55.84,
+      "txns24h": 2,
+      "pairAddress": "0xe2dd22b7f8d9a189be85e28dafa07307b4fcd336fd625aeeb49ff1b9095b18cd",
+      "dexId": "uniswap",
+      "url": "https://dexscreener.com/base/0xe2dd22b7f8d9a189be85e28dafa07307b4fcd336fd625aeeb49ff1b9095b18cd"
+    }
+  },
+  "stream": {
+    "history": [],
+    "address": null
+  },
+  "arbitrage": {
+    "opportunities": [],
+    "alerts": []
+  },
+  "lastUpdate": "2026-02-06T06:46:02.932Z"
+}
