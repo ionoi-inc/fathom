@@ -207,6 +207,15 @@ export default function Footer() {
                         {t('privacy')}
                     </Link>
                     <span className="text-gray-700">v0.9.3</span>
+                    <a
+                        href="https://bot-usert74p62.seafloor.bot/ring/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-400 hover:text-biolum-cyan transition-colors"
+                        title="The Claw Ring"
+                    >
+                        🐾
+                    </a>
                 </div>
             </div>
         </footer>
