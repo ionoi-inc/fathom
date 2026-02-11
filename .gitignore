@@ -129,3 +129,7 @@ coverage/
 test-results/
 playwright-report/
 playwright/.cache/
+memory/wallets-backup.md
+-e 
+# Wallet instructions (contains private keys!)
+**/wallets/IMPORT_INSTRUCTIONS.md
